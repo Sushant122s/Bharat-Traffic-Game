@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <title>Bharat Traffic Escape</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Live 3D WebGL World -->
+  <div id="scene-container"></div>
+
+  <!-- All 15 Functional UI Screens -->
+  <div id="ui-root">
+
+    <!-- 1. Splash Screen -->
+    <section id="screen-splash" class="screen active">
+      <div class="splash-badge">🚗</div>
+      <h1 class="brand-title">Bharat <span class="accent">Traffic Escape</span></h1>
+      <div class="tricolor-bar"></div>
+      <p class="splash-sub">3D Indian City Traffic Puzzle</p>
+      <div class="splash-loader"><div id="splash-fill" class="splash-loader-fill"></div></div>
+    </section>
+
+    <!-- 2. Main Menu -->
+    <section id="screen-menu" class="screen">
+      <div class="menu-top-bar">
+        <button id="btn-menu-coins" class="pill coin-pill" data-nav="shop">🪙 <span id="menu-coins-val">120</span></button>
+        <button id="btn-menu-stars" class="pill star-pill" data-nav="stats">⭐ <span id="menu-stars-val">0/90</span></button>
+        <button id="btn-menu-settings" class="icon-btn" data-nav="settings" aria-label="Settings">⚙️</button>
+      </div>
+
+      <div class="menu-hero">
+        <h1 class="brand-title">Bharat <span class="accent">Traffic Escape</span></h1>
+        <div class="tricolor-bar"></div>
+        <div class="menu-tagline">30 Verified 3D Puzzles • Offline Ready</div>
+      </div>
+
+      <div class="menu-bottom">
+        <button id="btn-menu-play" class="btn btn-primary" data-nav="play">▶ PLAY NOW</button>
+        <div class="btn-row">
+          <button class="btn btn-indigo" data-nav="levels">🗺️ Levels</button>
+          <button class="btn btn-emerald" data-nav="daily">🎁 Daily <span id="menu-daily-badge" class="hidden">•</span></button>
+        </div>
+        <div class="menu-grid-nav">
+          <button class="nav-tile" data-nav="skins"><span class="tile-ico">🚙</span><span>Skins</span></button>
+          <button class="nav-tile" data-nav="achievements"><span class="tile-ico">🏆</span><span>Goals</span><span id="dot-ach" class="notif-dot hidden">!</span></button>
+          <button class="nav-tile" data-nav="shop"><span class="tile-ico">🛒</span><span>Shop</span></button>
+          <button class="nav-tile" data-nav="about"><span class="tile-ico">ℹ️</span><span>About</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Play Screen -->
+    <section id="screen-play" class="screen panel-backdrop">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" data-nav="menu">←</button>
+          <h2>Choose Mode</h2>
+          <span class="hdr-spacer">🪙 <span id="play-coins-val">120</span></span>
+        </div>
+        <div class="panel-body">
+          <div id="mode-career" class="mode-card career">
+            <div>
+              <h3>Classic Career</h3>
+              <p id="career-progress-txt">Continue from Level 1 • 0/30 Cleared</p>
+            </div>
+            <div class="mode-ico">🚦</div>
+          </div>
+          <div id="mode-daily" class="mode-card daily">
+            <div>
+              <h3>Daily Challenge</h3>
+              <p id="daily-mode-txt">Today's verified puzzle • Bonus +120 coins</p>
+            </div>
+            <div class="mode-ico">📅</div>
+          </div>
+          <div id="mode-levels" class="mode-card levels">
+            <div>
+              <h3>All 30 Levels</h3>
+              <p>Indian City • Modern Metro • Highway Traffic</p>
+            </div>
+            <div class="mode-ico">🗺️</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-light" data-nav="stats">📊 Statistics</button>
+            <button class="btn btn-light" data-nav="skins">🎨 Vehicle Skins</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Level Selection -->
+    <section id="screen-levels" class="screen panel-backdrop">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" data-nav="menu">←</button>
+          <h2>Select Level</h2>
+          <span class="hdr-spacer">⭐ <span id="levels-stars-val">0/90</span></span>
+        </div>
+        <div class="panel-body">
+          <div class="env-tabs">
+            <button class="env-tab active" data-env="all">All (30)</button>
+            <button class="env-tab" data-env="indian_city">City (1–10)</button>
+            <button class="env-tab" data-env="metro_city">Metro (11–20)</button>
+            <button class="env-tab" data-env="highway">Hwy (21–30)</button>
+          </div>
+          <div id="level-grid" class="level-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Gameplay HUD Screen -->
+    <section id="screen-gameplay" class="screen hud-screen">
+      <div>
+        <div class="hud-top">
+          <button id="btn-hud-pause" class="icon-btn" aria-label="Pause">⏸</button>
+          <div class="hud-center">
+            <div id="hud-level-name" class="hud-level-title">Level 1 • Morning Chai Lane</div>
+            <div class="hud-meta">
+              <span id="hud-moves">Moves: 0 / 14</span>
+              <span id="hud-par">Par: 2</span>
+              <span id="hud-env">Indian City</span>
+            </div>
+          </div>
+          <button id="btn-hud-coins" class="pill coin-pill" data-nav="shop">🪙 <span id="hud-coins-val">120</span></button>
+        </div>
+        <div id="hud-tip" class="hud-hint-tip">Slide cars to clear the saffron car to EXIT →</div>
+      </div>
+
+      <div class="hud-bottom">
+        <button id="btn-hud-undo" class="hud-action-btn"><span class="ico">↩️</span><span>Undo</span></button>
+        <button id="btn-hud-restart" class="hud-action-btn"><span class="ico">🔄</span><span>Restart</span></button>
+        <button id="btn-hud-hint" class="hud-action-btn hint-btn"><span class="ico">💡</span><span id="hud-hint-label">Hint (3 Free)</span></button>
+      </div>
+    </section>
+
+    <!-- 6. Pause Menu -->
+    <section id="screen-pause" class="screen modal-backdrop">
+      <div class="modal-card">
+        <h2>Game Paused</h2>
+        <p id="pause-subtitle">Level 1 • Morning Chai Lane</p>
+        <button id="btn-pause-resume" class="btn btn-primary">▶ Resume</button>
+        <div class="btn-row">
+          <button id="btn-pause-restart" class="btn btn-light">🔄 Restart</button>
+          <button id="btn-pause-settings" class="btn btn-light">⚙️ Settings</button>
+        </div>
+        <button id="btn-pause-levels" class="btn btn-indigo">🗺️ Level Select</button>
+        <button id="btn-pause-menu" class="btn btn-ghost">🏠 Main Menu</button>
+      </div>
+    </section>
+
+    <!-- 7. Level Completed Screen -->
+    <section id="screen-win" class="screen modal-backdrop">
+      <div class="modal-card">
+        <h2 id="win-title">Exit Cleared! 🎉</h2>
+        <p id="win-subtitle">Level 1 • Morning Chai Lane</p>
+        <div id="win-stars" class="stars-row">
+          <span class="star-icon">★</span>
+          <span class="star-icon">★</span>
+          <span class="star-icon">★</span>
+        </div>
+        <div class="stat-pair">
+          <div class="stat-box"><div id="win-moves-val" class="val">2</div><div class="lbl">Your Moves</div></div>
+          <div class="stat-box"><div id="win-opt-val" class="val">2</div><div class="lbl">Optimal</div></div>
+        </div>
+        <div class="notice-box amber" id="win-reward-txt">+90 Coins Earned!</div>
+        <button id="btn-win-next" class="btn btn-primary">Next Level →</button>
+        <div class="btn-row">
+          <button id="btn-win-replay" class="btn btn-light">🔄 Replay</button>
+          <button id="btn-win-menu" class="btn btn-indigo">🏠 Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Level Failed Screen -->
+    <section id="screen-fail" class="screen modal-backdrop">
+      <div class="modal-card">
+        <h2>Out of Moves! 🚦</h2>
+        <p id="fail-subtitle">You reached the move limit. Undo a move or try a fresh strategy!</p>
+        <button id="btn-fail-undo" class="btn btn-emerald">↩️ Undo Last Move</button>
+        <button id="btn-fail-retry" class="btn btn-primary">🔄 Retry Level</button>
+        <div class="btn-row">
+          <button id="btn-fail-hint" class="btn btn-indigo">💡 Hint</button>
+          <button id="btn-fail-levels" class="btn btn-light">🗺️ Levels</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Settings -->
+    <section id="screen-settings" class="screen panel-backdrop">
+      <div class="panel">
+        <div class="panel-header">
+          <button id="btn-settings-back" class="back-btn">←</button>
+          <h2>Settings</h2>
+          <span class="hdr-spacer"></span>
+        </div>
+        <div class="panel-body">
+          <div class="setting-row">
+            <div class="setting-top"><span>🎵 Music</span><button id="tog-music" class="toggle on" aria-label="Toggle Music"></button></div>
+            <input id="rng-music" type="range" min="0" max="100" value="45" />
+          </div>
+          <div class="setting-row">
+            <div class="setting-top"><span>🔊 Sound Effects</span><button id="tog-sfx" class="toggle on" aria-label="Toggle SFX"></button></div>
+            <input id="rng-sfx" type="range" min="0" max="100" value="85" />
+          </div>
+          <div class="setting-row">
+            <div class="setting-top"><span>📳 Vibration / Haptics</span><button id="tog-haptics" class="toggle on" aria-label="Toggle Haptics"></button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-top"><span>🎮 Graphics Quality</span></div>
+            <div class="seg-group">
+              <button class="seg-btn" data-quality="low">Low</button>
+              <button class="seg-btn active" data-quality="balanced">Balanced</button>
+              <button class="seg-btn" data-quality="high">High</button>
+            </div>
+          </div>
+          <button class="btn btn-light" data-nav="stats">📊 View Game Statistics</button>
+          <button id="btn-reset-save" class="btn btn-danger">🗑️ Reset All Progress</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Daily Rewards -->
+    <section id="screen-daily" class="screen panel-backdrop">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" data-nav="menu">←</button>
+          <h2>Daily Rewards</h2>
+          <span class="hdr-spacer">🪙 <span id="daily-coins-val">120</span></span>
+        </div>
+        <div class="panel-body">
+          <div id="daily-grid" class="daily-grid"></div>
+          <button id="btn-claim-daily" class="btn btn-primary">Claim Today's Reward</button>
+          <div class="list-card">
+            <div class="lc-ico">📅</div>
+            <div class="lc-info">
+              <div class="lc-title">Daily Challenge</div>
+              <div id="daily-chal-desc" class="lc-desc">Play today's featured puzzle for +120 bonus coins!</div>
+            </div>
+            <button id="btn-play-daily-card" class="mini-btn green">Play</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Achievements -->
+    <section id="screen-achievements" class="screen panel-backdrop">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" data-nav="menu">←</button>
+          <h2>Achievements</h2>
+          <span class="hdr-spacer" id="ach-count-val">0/10</span>
+        </div>
+        <div id="ach-list" class="panel-body"></div>
+      </div>
+    </section>
+
+    <!-- 12. Vehicle Skins -->
+    <section id="screen-skins" class="screen panel-backdrop">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" data-nav="menu">←</button>
+          <h2>Vehicle Skins</h2>
+          <span class="hdr-spacer">🪙 <span id="skins-coins-val">120</span></span>
+        </div>
+        <div id="skins-list" class="panel-body"></div>
+      </div>
+    </section>
+
+    <!-- 13. Coin Shop -->
+    <section id="screen-shop" class="screen panel-backdrop">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" data-nav="menu">←</button>
+          <h2>Coin Shop</h2>
+          <span class="hdr-spacer">🪙 <span id="shop-coins-val">120</span></span>
+        </div>
+        <div class="panel-body">
+          <div id="shop-status-box" class="notice-box amber">
+            Offline Release Mode: In-app purchases and AdMob rewarded ads are cleanly prepared but disabled in this build. You can play 100% free and earn coins from Levels, Daily Rewards, and Achievements!
+          </div>
+          <div class="list-card">
+            <div class="lc-ico">🎁</div>
+            <div class="lc-info">
+              <div class="lc-title">Free Daily Bonus</div>
+              <div class="lc-desc">Claim 60–350 coins every day for logging in.</div>
+            </div>
+            <button class="mini-btn green" data-nav="daily">Open</button>
+          </div>
+          <div class="list-card">
+            <div class="lc-ico">📺</div>
+            <div class="lc-info">
+              <div class="lc-title">Rewarded Ad (+50 Coins)</div>
+              <div class="lc-desc">AdMob adapter ready • Disabled in offline build</div>
+            </div>
+            <button id="btn-shop-ad" class="mini-btn gray">Status</button>
+          </div>
+          <div id="shop-packs-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Game Statistics -->
+    <section id="screen-stats" class="screen panel-backdrop">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" data-nav="menu">←</button>
+          <h2>Game Statistics</h2>
+          <span class="hdr-spacer"></span>
+        </div>
+        <div class="panel-body">
+          <div id="stats-grid" class="stats-grid"></div>
+          <div class="notice-box" id="stats-rank-box">Current Rank: Street Rookie</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. About & Support -->
+    <section id="screen-about" class="screen panel-backdrop">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="back-btn" data-nav="menu">←</button>
+          <h2>About & Support</h2>
+          <span class="hdr-spacer">v1.0.0</span>
+        </div>
+        <div class="panel-body">
+          <div class="notice-box">
+            <strong>Bharat Traffic Escape</strong><br/>
+            Version 1.0.0 • Offline 3D Traffic Puzzle<br/>
+            Package: <code>com.bharattrafficescape.game</code>
+          </div>
+          <div class="list-card">
+            <div class="lc-ico">🔒</div>
+            <div class="lc-info">
+              <div class="lc-title">Privacy First</div>
+              <div class="lc-desc">Works 100% offline. Progress is stored locally on your device with backup recovery. No login required.</div>
+            </div>
+          </div>
+          <div class="list-card">
+            <div class="lc-ico">🧱</div>
+            <div class="lc-info">
+              <div class="lc-title">Open-Source Credits</div>
+              <div class="lc-desc">3D rendering powered by Three.js (MIT License). All vehicle geometry, environments, UI, and procedural audio are original assets.</div>
+            </div>
+          </div>
+          <div class="list-card">
+            <div class="lc-ico">📩</div>
+            <div class="lc-info">
+              <div class="lc-title">Support & Feedback</div>
+              <div class="lc-desc">Configure your official support email before Google Play launch in DOCUMENTATION/PLAY_STORE_CHECKLIST.md.</div>
+            </div>
+          </div>
+          <button class="btn btn-indigo" data-nav="stats">📊 Player Statistics</button>
+          <button class="btn btn-light" data-nav="menu">Back to Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Confirm Reset Modal -->
+    <div id="confirm-reset" class="screen modal-backdrop">
+      <div class="modal-card">
+        <h2>Reset Progress?</h2>
+        <p>This will erase all unlocked levels, stars, coins, skins, and statistics stored on this device.</p>
+        <div class="btn-row">
+          <button id="btn-confirm-cancel" class="btn btn-light">Cancel</button>
+          <button id="btn-confirm-yes" class="btn btn-danger">Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Local Offline Libraries & Modular Game Engine -->
+  <script src="vendor/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/solver.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/monetization.js"></script>
+  <script src="js/achievements.js"></script>
+  <script src="js/rewards.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

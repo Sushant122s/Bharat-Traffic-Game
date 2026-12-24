@@ -1,0 +1,295 @@
+/* Bharat Traffic Escape - Reliable Local SaveManager with Backup & Corruption Recovery */
+(function (root) {
+  'use strict';
+
+  var Config = (typeof module !== 'undefined' && module.exports)
+    ? require('./config.js')
+    : root.GameConfig;
+
+  function todayStr() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function createDefaultSave() {
+    return {
+      schemaVersion: Config.SCHEMA_VERSION,
+      updatedAt: Date.now(),
+      unlockedLevel: 1,
+      coins: 120,
+      freeHints: 3,
+      selectedSkin: 'saffron_classic',
+      unlockedSkins: ['saffron_classic'],
+      completedLevels: {}, // { "1": { stars: 3, bestMoves: 2, clears: 1 } }
+      claimedAchievements: {}, // { "first_escape": true }
+      dailyReward: {
+        lastClaimDate: '',
+        streak: 0
+      },
+      dailyChallenges: {}, // { "2026-12-25": { completed: true, moves: 9, stars: 3 } }
+      settings: {
+        musicEnabled: true,
+        musicVolume: 0.45,
+        sfxEnabled: true,
+        sfxVolume: 0.85,
+        hapticsEnabled: true,
+        quality: 'balanced'
+      },
+      stats: {
+        totalMoves: 0,
+        totalUndos: 0,
+        totalHints: 0,
+        totalRestarts: 0,
+        totalCoinsEarned: 120,
+        totalCarsCleared: 0,
+        bestWinStreak: 0,
+        currentWinStreak: 0
+      },
+      monetization: {
+        adsRemoved: false
+      }
+    };
+  }
+
+  function sanitizeSave(raw) {
+    var def = createDefaultSave();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return def;
+
+    var out = createDefaultSave();
+    out.schemaVersion = Config.SCHEMA_VERSION;
+    out.updatedAt = Number.isFinite(raw.updatedAt) ? raw.updatedAt : Date.now();
+    out.unlockedLevel = Math.max(1, Math.min(300, parseInt(raw.unlockedLevel, 10) || 1));
+    out.coins = Math.max(0, Math.min(9999999, parseInt(raw.coins, 10) || 0));
+    out.freeHints = Math.max(0, Math.min(999, Number.isFinite(raw.freeHints) ? parseInt(raw.freeHints, 10) : def.freeHints));
+
+    // Validate skins
+    var validSkinIds = Config.SKINS.map(function (s) { return s.id; });
+    if (Array.isArray(raw.unlockedSkins)) {
+      var uniq = new Set(['saffron_classic']);
+      raw.unlockedSkins.forEach(function (id) {
+        if (validSkinIds.indexOf(id) !== -1) uniq.add(id);
+      });
+      out.unlockedSkins = Array.from(uniq);
+    }
+    if (validSkinIds.indexOf(raw.selectedSkin) !== -1 && out.unlockedSkins.indexOf(raw.selectedSkin) !== -1) {
+      out.selectedSkin = raw.selectedSkin;
+    }
+
+    // Validate completedLevels
+    if (raw.completedLevels && typeof raw.completedLevels === 'object' && !Array.isArray(raw.completedLevels)) {
+      Object.keys(raw.completedLevels).forEach(function (k) {
+        var entry = raw.completedLevels[k];
+        var id = parseInt(k, 10);
+        if (id >= 1 && id <= 500 && entry && typeof entry === 'object') {
+          out.completedLevels[String(id)] = {
+            stars: Math.max(1, Math.min(3, parseInt(entry.stars, 10) || 1)),
+            bestMoves: Math.max(1, parseInt(entry.bestMoves, 10) || 1),
+            clears: Math.max(1, parseInt(entry.clears, 10) || 1)
+          };
+        }
+      });
+    }
+
+    // Ensure unlockedLevel matches highest completed + 1
+    var highestCompleted = 0;
+    Object.keys(out.completedLevels).forEach(function (k) {
+      var n = parseInt(k, 10);
+      if (n > highestCompleted) highestCompleted = n;
+    });
+    if (highestCompleted + 1 > out.unlockedLevel) {
+      out.unlockedLevel = Math.min(30, highestCompleted + 1);
+    }
+
+    if (raw.claimedAchievements && typeof raw.claimedAchievements === 'object' && !Array.isArray(raw.claimedAchievements)) {
+      Object.keys(raw.claimedAchievements).forEach(function (k) {
+        if (raw.claimedAchievements[k] === true) out.claimedAchievements[k] = true;
+      });
+    }
+
+    if (raw.dailyReward && typeof raw.dailyReward === 'object') {
+      out.dailyReward.lastClaimDate = typeof raw.dailyReward.lastClaimDate === 'string' ? raw.dailyReward.lastClaimDate : '';
+      out.dailyReward.streak = Math.max(0, Math.min(7, parseInt(raw.dailyReward.streak, 10) || 0));
+    }
+
+    if (raw.dailyChallenges && typeof raw.dailyChallenges === 'object' && !Array.isArray(raw.dailyChallenges)) {
+      Object.keys(raw.dailyChallenges).forEach(function (d) {
+        var c = raw.dailyChallenges[d];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d) && c && c.completed) {
+          out.dailyChallenges[d] = {
+            completed: true,
+            moves: Math.max(1, parseInt(c.moves, 10) || 1),
+            stars: Math.max(1, Math.min(3, parseInt(c.stars, 10) || 1))
+          };
+        }
+      });
+    }
+
+    if (raw.settings && typeof raw.settings === 'object') {
+      out.settings.musicEnabled = typeof raw.settings.musicEnabled === 'boolean' ? raw.settings.musicEnabled : def.settings.musicEnabled;
+      out.settings.musicVolume = Math.max(0, Math.min(1, Number.isFinite(raw.settings.musicVolume) ? raw.settings.musicVolume : def.settings.musicVolume));
+      out.settings.sfxEnabled = typeof raw.settings.sfxEnabled === 'boolean' ? raw.settings.sfxEnabled : def.settings.sfxEnabled;
+      out.settings.sfxVolume = Math.max(0, Math.min(1, Number.isFinite(raw.settings.sfxVolume) ? raw.settings.sfxVolume : def.settings.sfxVolume));
+      out.settings.hapticsEnabled = typeof raw.settings.hapticsEnabled === 'boolean' ? raw.settings.hapticsEnabled : def.settings.hapticsEnabled;
+      out.settings.quality = Config.GRAPHICS_PRESETS[raw.settings.quality] ? raw.settings.quality : 'balanced';
+    }
+
+    if (raw.stats && typeof raw.stats === 'object') {
+      Object.keys(out.stats).forEach(function (k) {
+        var val = parseInt(raw.stats[k], 10);
+        out.stats[k] = Number.isFinite(val) && val >= 0 ? val : def.stats[k];
+      });
+    }
+
+    if (raw.monetization && typeof raw.monetization === 'object') {
+      out.monetization.adsRemoved = !!raw.monetization.adsRemoved;
+    }
+
+    return out;
+  }
+
+  var memoryFallback = {};
+
+  function hasNativeBridge() {
+    return typeof window !== 'undefined' && window.AndroidBridge &&
+      typeof window.AndroidBridge.loadSave === 'function' &&
+      typeof window.AndroidBridge.writeSave === 'function';
+  }
+
+  function readRawString(key) {
+    try {
+      if (key === Config.SAVE_KEY && hasNativeBridge()) {
+        var nativeStr = window.AndroidBridge.loadSave();
+        if (nativeStr && typeof nativeStr === 'string' && nativeStr.length > 0) return nativeStr;
+      }
+    } catch (e) { /* fall back */ }
+    try {
+      if (typeof localStorage !== 'undefined') return localStorage.getItem(key);
+    } catch (e) { /* ignore */ }
+    return memoryFallback[key] || null;
+  }
+
+  function writeRawString(key, value) {
+    var ok = false;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(key, value);
+        ok = true;
+      } else {
+        memoryFallback[key] = value;
+        ok = true;
+      }
+    } catch (e) { /* ignore */ }
+    if (key === Config.SAVE_KEY && hasNativeBridge()) {
+      try {
+        window.AndroidBridge.writeSave(value);
+        ok = true;
+      } catch (e) { /* ignore */ }
+    }
+    return ok;
+  }
+
+  var SaveManager = {
+    data: createDefaultSave(),
+    recoveredFromBackup: false,
+    resetDueToCorruption: false,
+    _lastGoodJson: '',
+
+    createDefaultSave: createDefaultSave,
+    sanitizeSave: sanitizeSave,
+    getTodayStr: todayStr,
+
+    load: function () {
+      this.recoveredFromBackup = false;
+      this.resetDueToCorruption = false;
+      var raw = readRawString(Config.SAVE_KEY);
+      if (raw) {
+        try {
+          var parsed = JSON.parse(raw);
+          this.data = sanitizeSave(parsed);
+          this._lastGoodJson = JSON.stringify(this.data);
+          return this.data;
+        } catch (e) {
+          // Try backup
+          var bak = readRawString(Config.SAVE_BACKUP_KEY);
+          if (bak) {
+            try {
+              var bakParsed = JSON.parse(bak);
+              this.data = sanitizeSave(bakParsed);
+              this.recoveredFromBackup = true;
+              this.save();
+              return this.data;
+            } catch (e2) { /* both corrupted */ }
+          }
+          this.resetDueToCorruption = true;
+          this.data = createDefaultSave();
+          this.save();
+          return this.data;
+        }
+      }
+      // Fresh install: check if backup exists anyway
+      var bakOnly = readRawString(Config.SAVE_BACKUP_KEY);
+      if (bakOnly) {
+        try {
+          this.data = sanitizeSave(JSON.parse(bakOnly));
+          this.recoveredFromBackup = true;
+          this.save();
+          return this.data;
+        } catch (e3) { /* ignore */ }
+      }
+      this.data = createDefaultSave();
+      this.save();
+      return this.data;
+    },
+
+    save: function () {
+      this.data.updatedAt = Date.now();
+      var json = JSON.stringify(this.data);
+      if (this._lastGoodJson) {
+        writeRawString(Config.SAVE_BACKUP_KEY, this._lastGoodJson);
+      }
+      var ok = writeRawString(Config.SAVE_KEY, json);
+      if (ok) this._lastGoodJson = json;
+      return ok;
+    },
+
+    resetAll: function () {
+      this.data = createDefaultSave();
+      this._lastGoodJson = '';
+      var json = JSON.stringify(this.data);
+      writeRawString(Config.SAVE_KEY, json);
+      writeRawString(Config.SAVE_BACKUP_KEY, json);
+      this._lastGoodJson = json;
+      return this.data;
+    },
+
+    // Computed summary helpers
+    getCompletedCount: function () {
+      return Object.keys(this.data.completedLevels).length;
+    },
+    getTotalStars: function () {
+      var sum = 0;
+      var cl = this.data.completedLevels;
+      Object.keys(cl).forEach(function (k) { sum += cl[k].stars || 0; });
+      return sum;
+    },
+    getThreeStarCount: function () {
+      var cnt = 0;
+      var cl = this.data.completedLevels;
+      Object.keys(cl).forEach(function (k) { if (cl[k].stars === 3) cnt++; });
+      return cnt;
+    },
+    getDailyCompletedCount: function () {
+      return Object.keys(this.data.dailyChallenges).length;
+    },
+    // Test helper to reset memory store
+    _resetMemoryStore: function () {
+      memoryFallback = {};
+    }
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = SaveManager;
+  else root.SaveManager = SaveManager;
+})(typeof window !== 'undefined' ? window : globalThis);
