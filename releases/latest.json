@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 6,
-  "versionName": "4.0.1",
-  "title": "Bharat Traffic Escape v4.0.1 \u2014 OTA Download Fix",
-  "releaseNotes": "Critical OTA fix: UpdateManager now includes packageName in the update_available bridge event, fixing the 'Package identity mismatch' error when tapping Download Update. Includes all V4.0 features (8 modes, 100 ascending levels, 18 vehicles, wheel rotation, headlights, dynamic weather, 4 quality presets).",
+  "versionCode": 7,
+  "versionName": "4.1.0",
+  "title": "Bharat Traffic Escape v4.1.0 \u2014 Clear Vehicles, 3D Lock & Animations",
+  "releaseNotes": "Ultra-clear automotive glass with sky-glare & B/C pillars, front grilles/chrome emblems/rocker skirts across all vehicles, floating 3D golden padlock badge with unlock pop burst, staggered drop-in bounce, idle engine purr, pulsing hero halo, brake-light flare, expanding honk soundwave ring, and exit tire puffs.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.0.1/bharat-traffic-escape-v4.0.1.apk",
-  "apkSize": 1046103,
-  "sha256": "9277ff6a4b2c01e4149f333c4d12549ce1ef960906ff4b9b9d48be757848b8f9",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.1.0/bharat-traffic-escape-v4.1.0.apk",
+  "apkSize": 1048295,
+  "sha256": "2319db2ce6ca0944d2cf33df4398e17b79877adb895ff1bb98d7bb8fe205e61f",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-25T18:11:09Z"
+  "publishedAt": "2026-12-25T18:26:12Z"
 }
