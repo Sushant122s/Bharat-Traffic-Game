@@ -1,26 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 5,
-  "versionName": "4.0.0",
-  "title": "Bharat Traffic Escape v4.0.0 — Ultra Realistic Upgrade",
-  "releaseNotes": "Major V4.0 upgrade: 8 consolidated game modes, 100 strictly ascending BFS-verified levels (Easy to Extreme), strict sequential progression, 18 Indian vehicles with rotating wheels & headlight beams, dynamic weather, vehicle-specific horns, 4 quality presets (Low/Medium/High/Ultra), and hardened Play Store isolation.",
-  "newFeatures": [
-    "8 consolidated game modes: Classic, Extreme Challenge, Time Attack, Indian City, Emergency Rescue, Monsoon, Night Drive & Daily",
-    "100 strictly ascending BFS-verified levels (Easy avg 3.1 to Extreme avg 13.7 moves, zero duplicates)",
-    "Strict sequential level unlocking with anti-tamper save validation & fair Undo limits",
-    "18 Indian vehicles with rotating spoke wheels, chassis suspension pitch & headlight beam cones",
-    "Dynamic weather (fog, light/heavy rain, sunset), BHARAT FUEL pump, BUS STOP shelter & road dividers",
-    "Vehicle-specific horns, synthesized rain ambience & 4 quality presets (Low/Medium/High/Ultra)"
-  ],
-  "bugFixes": [
-    "Fixed v3.0 difficulty regression on Levels 81–100",
-    "Fixed scene3d fallback crash after migrating balanced preset to medium",
-    "Cleaned stale UI version/star defaults across index.html"
-  ],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.0.0/bharat-traffic-escape-v4.0.0.apk",
-  "apkSize": 1046135,
-  "sha256": "b86a64282f2d6287f01fdc5dbb25592220368bf757f6abfe94b3b20c92a6557d",
+  "versionCode": 6,
+  "versionName": "4.0.1",
+  "title": "Bharat Traffic Escape v4.0.1 \u2014 OTA Download Fix",
+  "releaseNotes": "Critical OTA fix: UpdateManager now includes packageName in the update_available bridge event, fixing the 'Package identity mismatch' error when tapping Download Update. Includes all V4.0 features (8 modes, 100 ascending levels, 18 vehicles, wheel rotation, headlights, dynamic weather, 4 quality presets).",
+  "newFeatures": [],
+  "bugFixes": [],
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.0.1/bharat-traffic-escape-v4.0.1.apk",
+  "apkSize": 1046103,
+  "sha256": "9277ff6a4b2c01e4149f333c4d12549ce1ef960906ff4b9b9d48be757848b8f9",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-25T17:34:33Z"
+  "publishedAt": "2026-12-25T18:11:09Z"
 }
