@@ -1,7 +1,18 @@
-/* Bharat Traffic Escape - Clean Monetization Adapter (Safe Disabled Mode) */
-/* Never shows fake ads, never interrupts gameplay, ready for AdMob + Play Billing. */
+/* Bharat Traffic Escape v4.0 - Clean Monetization & Billing Architecture (Sandbox Mode) */
+/* Never shows fake ads, never fakes purchase success, never hardcodes secret keys.
+   Play Store builds use Google Play Billing (server-verified entitlements).
+   Direct APK builds keep digital IAP cleanly disabled unless an approved provider is configured. */
 (function (root) {
   'use strict';
+
+  var PRODUCT_CATALOG = [
+    { id: 'premium_upgrade', title: 'Premium Upgrade', type: 'non_consumable', priceLabel: 'Sandbox Pending', desc: 'Unlocks full ad-free experience, bonus garage skins & supporter badge.' },
+    { id: 'remove_ads', title: 'Remove Ads', type: 'non_consumable', priceLabel: 'Sandbox Pending', desc: 'Removes all optional interstitial breaks permanently.' },
+    { id: 'vehicle_pack', title: 'Premium Vehicle Pack', type: 'non_consumable', priceLabel: 'Sandbox Pending', desc: 'Cosmetic fleet pack: Premium SUV, EV Car, Fire Engine & Tractor skins.' },
+    { id: 'skin_pack', title: 'Royal Skin Pack', type: 'non_consumable', priceLabel: 'Sandbox Pending', desc: 'Unlocks all 8 premium tricolor & coastal paint liveries.' },
+    { id: 'extra_levels', title: 'Festival & Highway Pack', type: 'non_consumable', priceLabel: 'Sandbox Pending', desc: 'Future curated bonus puzzle expansion pack.' },
+    { id: 'supporter_edition', title: 'Supporter Edition', type: 'non_consumable', priceLabel: 'Sandbox Pending', desc: 'Support indie creator Sushant Pandey — cosmetic badge only, zero pay-to-win.' }
+  ];
 
   function getNativeMonetization() {
     if (typeof window !== 'undefined' && window.AndroidBridge &&
@@ -12,15 +23,25 @@
     }
     return {
       provider: 'disabled',
+      channel: 'offline',
       adsEnabled: false,
       billingEnabled: false,
       testMode: true,
-      note: 'Offline build: AdMob and Google Play Billing SDKs are not linked yet.'
+      note: 'Sandbox architecture ready. Live Google Play Billing & AdMob SDKs are disabled pending Play Console setup.'
     };
   }
 
   var MonetizationAdapter = {
     status: getNativeMonetization(),
+    entitlements: {}, // Populated strictly by verified native billing responses
+
+    getCatalog: function () {
+      return PRODUCT_CATALOG.slice();
+    },
+
+    getChannel: function () {
+      return (this.status && this.status.channel) || 'offline';
+    },
 
     refreshStatus: function () {
       this.status = getNativeMonetization();
@@ -39,6 +60,10 @@
       return this.isAdsEnabled();
     },
 
+    isEntitled: function (productId) {
+      return !!(this.entitlements && this.entitlements[productId] === true);
+    },
+
     /**
      * Request a rewarded ad for an optional hint or bonus coins.
      * In safe disabled mode, returns rewarded:false with an honest message.
@@ -49,7 +74,7 @@
           shown: false,
           rewarded: false,
           placement: placement,
-          reason: 'Ads are not connected in this offline build. Earn free coins by completing levels, Daily Rewards, and Achievements.'
+          reason: 'Ads are disabled in this build. Earn free coins via levels, Daily Rewards & Goals.'
         });
       }
       if (typeof window !== 'undefined' && window.AndroidBridge &&
@@ -69,10 +94,10 @@
 
     /**
      * Interstitial ad hook placed strictly at natural level-end breaks.
-     * Respects Remove Ads flag and never fires during active gameplay.
+     * Respects Remove Ads entitlement and never fires during active gameplay.
      */
     maybeShowInterstitial: function (adsRemoved) {
-      if (adsRemoved || !this.isAdsEnabled()) {
+      if (adsRemoved || this.isEntitled('remove_ads') || this.isEntitled('premium_upgrade') || !this.isAdsEnabled()) {
         return Promise.resolve({ shown: false, reason: adsRemoved ? 'ads_removed' : 'disabled' });
       }
       return Promise.resolve({ shown: false, reason: 'no_adapter' });
@@ -80,16 +105,36 @@
 
     /**
      * Purchase hook for Google Play Billing products.
+     * NEVER returns success without real billing provider + server verification.
      */
     purchaseProduct: function (productId) {
+      var exists = PRODUCT_CATALOG.some(function (p) { return p.id === productId; });
+      if (!exists) {
+        return Promise.resolve({ success: false, pending: false, productId: productId, reason: 'Unknown product ID.' });
+      }
       if (!this.isBillingEnabled()) {
         return Promise.resolve({
           success: false,
+          pending: false,
           productId: productId,
-          reason: 'Google Play Billing is not configured in this offline build. See MONETIZATION_SETUP.md to enable live billing.'
+          reason: 'Billing is in sandbox/disabled mode. See docs/PAYMENT_SETUP_GUIDE.md to connect Google Play Billing.'
         });
       }
-      return Promise.resolve({ success: false, productId: productId, reason: 'Billing adapter not bound.' });
+      return Promise.resolve({ success: false, pending: false, productId: productId, reason: 'Native billing bridge not bound.' });
+    },
+
+    /**
+     * Restore previously verified purchases from the platform billing store.
+     */
+    restorePurchases: function () {
+      if (!this.isBillingEnabled()) {
+        return Promise.resolve({
+          ok: false,
+          restored: [],
+          reason: 'Purchase restore requires Google Play Billing to be configured on Play Console.'
+        });
+      }
+      return Promise.resolve({ ok: false, restored: [], reason: 'Native billing bridge not bound.' });
     }
   };
 

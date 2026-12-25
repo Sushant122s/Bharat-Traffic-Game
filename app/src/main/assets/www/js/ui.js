@@ -83,12 +83,16 @@
         if (el) el.classList.toggle('active', s === name);
       });
       $('confirm-reset').classList.remove('active');
+      if ($('confirm-restart')) $('confirm-restart').classList.remove('active');
 
       if (window.Scene3D && Scene3D._initialized) {
         Scene3D.setOrbitMode(name === 'menu' || name === 'splash');
       }
       if (name === 'pause' && $('pause-subtitle') && GameManager.currentLevel) {
         $('pause-subtitle').textContent = GameManager.currentLevel.name;
+      }
+      if (name !== 'gameplay' && window.AudioManager && AudioManager.setRainAmbience) {
+        AudioManager.setRainAmbience(false);
       }
 
       this.refreshAllCounters();
@@ -154,7 +158,7 @@
       this.showScreen('gameplay');
       this.renderHUD();
       AudioManager.play('click');
-      if (res.mode && res.mode.id !== 'career') {
+      if (res.mode && res.mode.id !== 'classic') {
         showToast(res.mode.name + ' started!', 1800);
       }
     },
@@ -201,7 +205,7 @@
       if ($('menu-stars-val')) $('menu-stars-val').textContent = stars + '/' + maxStars;
       if ($('levels-stars-val')) $('levels-stars-val').textContent = stars + '/' + maxStars;
       if ($('menu-next-lvl-tag')) {
-        $('menu-next-lvl-tag').textContent = (GameConfig.GAME_MODES ? GameConfig.GAME_MODES.length : 26) + ' MODES';
+        $('menu-next-lvl-tag').textContent = (GameConfig.GAME_MODES ? GameConfig.GAME_MODES.length : 8) + ' MODES';
       }
       if ($('lbl-menu-play') && window.I18n) {
         $('lbl-menu-play').textContent = I18n.t('play', 'Play Modes');
@@ -293,14 +297,17 @@
       var lv = snap.level;
       if (!lv) return;
       var env = GameConfig.ENVIRONMENTS[lv.environment] || GameConfig.ENVIRONMENTS.indian_city;
-      var modeTag = (snap.mode && snap.mode.id !== 'career' && !lv.isDaily) ? (snap.mode.name + ' ') : '';
+      var modeTag = (snap.mode && snap.mode.id !== 'classic' && !lv.isDaily) ? (snap.mode.name + ' ') : '';
       var chainTag = snap.chainProgress ? ('[' + snap.chainProgress + '] ') : '';
       $('hud-level-name').textContent = chainTag + (lv.isDaily ? 'Daily' : (modeTag || ('Level ' + lv.id)));
       var mLimit = lv.effectiveMoveLimit || lv.moveLimit;
       $('hud-moves').textContent = mLimit >= 999 ? ('Moves: ' + snap.moves + ' / ∞') : ('Moves: ' + snap.moves + '/' + mLimit);
       $('hud-par').textContent = 'Par: ' + lv.optimalMoves;
-      $('hud-env').textContent = env.name;
+      $('hud-env').textContent = env.name + (lv.difficulty ? (' • ' + lv.difficulty) : '');
       this.updateTimerDisplay(snap.timeRemaining);
+      if (window.AudioManager && AudioManager.setRainAmbience) {
+        AudioManager.setRainAmbience(lv.environment === 'rainy_city');
+      }
 
       // Live projected 3-star indicator
       var projStars = GameManager.computeStars(snap.moves, lv);
@@ -309,6 +316,10 @@
       }
 
       $('btn-hud-undo').disabled = !snap.canUndo;
+      var undoSpan = $('btn-hud-undo').querySelector('span');
+      if (undoSpan) {
+        undoSpan.textContent = snap.undosLeft >= 0 ? ('Undo (' + snap.undosLeft + ')') : 'Undo';
+      }
       var hintsLocked = snap.mode && snap.mode.hints === false;
       $('btn-hud-hint').disabled = !!hintsLocked;
       var freeH = SaveManager.data.freeHints;
@@ -356,6 +367,11 @@
       $('win-subtitle').textContent = res.isDaily ? res.levelName : ('Level ' + res.levelId + ' • ' + res.levelName);
       $('win-moves-val').textContent = res.moves;
       $('win-opt-val').textContent = res.optimalMoves;
+      if ($('win-delta')) {
+        var delta = res.moves - res.optimalMoves;
+        $('win-delta').textContent = delta <= 0 ? 'Optimal Solution!' : ('+' + delta + ' move(s) over optimal');
+        $('win-delta').style.color = delta <= 0 ? '#4ade80' : '#fde047';
+      }
       $('win-reward-txt').textContent = '+' + res.coins + ' Coins Earned' + (res.isFirstClear ? '!' : ' (Replay)');
       var stars = $('win-stars').querySelectorAll('.star-icon');
       stars.forEach(function (el, idx) {
@@ -714,17 +730,40 @@
           Scene3D.clearHint();
           Scene3D.syncVehicles(GameManager.vehicles);
           self.renderHUD();
+        } else if (r.reason && GameManager.history.length > 0) {
+          AudioManager.play('bump');
+          showToast(r.reason, 2200);
         }
       });
       $('btn-hud-restart').addEventListener('click', function () {
         AudioManager.play('click');
+        if (GameManager.moves > 0 && $('confirm-restart')) {
+          $('confirm-restart').classList.add('active');
+          return;
+        }
         GameManager.restart();
         Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, getSelectedSkinObj());
         self.renderHUD();
       });
+      if ($('btn-restart-cancel')) {
+        $('btn-restart-cancel').addEventListener('click', function () {
+          $('confirm-restart').classList.remove('active');
+        });
+      }
+      if ($('btn-restart-yes')) {
+        $('btn-restart-yes').addEventListener('click', function () {
+          $('confirm-restart').classList.remove('active');
+          AudioManager.play('click');
+          GameManager.restart();
+          Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, getSelectedSkinObj());
+          self.renderHUD();
+        });
+      }
       $('btn-hud-horn').addEventListener('click', function () {
         AudioManager.unlock();
-        AudioManager.play('horn');
+        var hType = (GameManager.currentLevel && GameManager.currentLevel.heroVehicle) || 'sedan';
+        if (AudioManager.playHornFor) AudioManager.playHornFor(hType);
+        else AudioManager.play('horn');
         if (window.Scene3D && Scene3D.honkHeroBounce) Scene3D.honkHeroBounce();
       });
       if ($('btn-hud-signal')) {
@@ -815,7 +854,14 @@
       $('btn-win-replay').addEventListener('click', function () {
         var lv = GameManager.currentLevel;
         if (lv && lv.isDaily) self.startDailyChallenge();
-        else if (lv) self.startLevel(lv.id);
+        else if (lv) {
+          var rr = GameManager.loadLevelById(lv.id, GameManager.activeMode);
+          if (rr.ok) {
+            Scene3D.loadBoard(rr.level, GameManager.vehicles, getSelectedSkinObj());
+            self.showScreen('gameplay');
+            self.renderHUD();
+          }
+        }
       });
       $('btn-win-menu').addEventListener('click', function () {
         AudioManager.play('click'); self.showScreen('menu');
@@ -915,11 +961,13 @@
       });
       $('btn-confirm-cancel').addEventListener('click', function () {
         $('confirm-reset').classList.remove('active');
+      if ($('confirm-restart')) $('confirm-restart').classList.remove('active');
       });
       $('btn-confirm-yes').addEventListener('click', function () {
         SaveManager.resetAll(); AudioManager.applySettings(SaveManager.data.settings);
         if (window.Scene3D) { Scene3D.setQuality(SaveManager.data.settings.quality); Scene3D.refreshHeroSkin(GameConfig.SKINS[0]); }
-        $('confirm-reset').classList.remove('active'); self.refreshAllCounters();
+        $('confirm-reset').classList.remove('active');
+      if ($('confirm-restart')) $('confirm-restart').classList.remove('active'); self.refreshAllCounters();
         showToast('Progress reset.'); self.showScreen('menu');
       });
 

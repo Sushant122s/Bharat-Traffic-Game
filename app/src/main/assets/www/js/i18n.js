@@ -1,4 +1,4 @@
-/* Bharat Traffic Escape v3.0 - English & Hindi (EN / हिन्दी) Localization */
+/* Bharat Traffic Escape v4.0 - English & Hindi (EN / हिन्दी) Localization */
 (function (root) {
   'use strict';
 

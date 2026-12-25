@@ -41,7 +41,7 @@
         sfxEnabled: true,
         sfxVolume: 0.85,
         hapticsEnabled: true,
-        quality: 'balanced',
+        quality: 'medium',
         language: 'en',
         reduceMotion: false,
         batterySaver: false
@@ -101,15 +101,14 @@
       });
     }
 
-    // Ensure unlockedLevel matches highest completed + 1
-    var highestCompleted = 0;
-    Object.keys(out.completedLevels).forEach(function (k) {
-      var n = parseInt(k, 10);
-      if (n > highestCompleted) highestCompleted = n;
-    });
-    if (highestCompleted + 1 > out.unlockedLevel) {
-      out.unlockedLevel = Math.min(100, highestCompleted + 1);
+    // STRICT SEQUENTIAL PROGRESSION (V4.0):
+    // Walk 1..100 and stop at the FIRST level ID missing from completedLevels!
+    // Prevents direct localStorage tampering from skipping locked levels.
+    var strictUnlocked = 1;
+    while (strictUnlocked < 100 && out.completedLevels[String(strictUnlocked)]) {
+      strictUnlocked++;
     }
+    out.unlockedLevel = strictUnlocked;
 
     // Backwards-compatible v3 migration for Garage vehicles, weekly missions & local scores
     if (Array.isArray(raw.ownedVehicles)) {
@@ -169,7 +168,8 @@
       out.settings.sfxEnabled = typeof raw.settings.sfxEnabled === 'boolean' ? raw.settings.sfxEnabled : def.settings.sfxEnabled;
       out.settings.sfxVolume = Math.max(0, Math.min(1, Number.isFinite(raw.settings.sfxVolume) ? raw.settings.sfxVolume : def.settings.sfxVolume));
       out.settings.hapticsEnabled = typeof raw.settings.hapticsEnabled === 'boolean' ? raw.settings.hapticsEnabled : def.settings.hapticsEnabled;
-      out.settings.quality = Config.GRAPHICS_PRESETS[raw.settings.quality] ? raw.settings.quality : 'balanced';
+      var q = raw.settings.quality === 'balanced' ? 'medium' : raw.settings.quality;
+      out.settings.quality = Config.GRAPHICS_PRESETS[q] ? q : 'medium';
       out.settings.language = (raw.settings.language === 'hi' || raw.settings.language === 'en') ? raw.settings.language : 'en';
       out.settings.reduceMotion = !!raw.settings.reduceMotion;
       out.settings.batterySaver = !!raw.settings.batterySaver;

@@ -53,9 +53,11 @@
           }
           if (res.moved) {
             Scene3D.clearHint();
+            AudioManager.play('engine');
             AudioManager.play('snap');
             if (res.unlocked) { AudioManager.play('coin'); UIManager.toast('Vehicle UNLOCKED!', 1800); }
           } else if (res.hitBoundary) {
+            AudioManager.play('brake');
             AudioManager.play('bump');
             Scene3D.triggerBump(vid);
           }

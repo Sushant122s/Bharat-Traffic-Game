@@ -1,0 +1,5 @@
+# Graphics, Vehicle & Payment Baseline Audit (V4.0)
+
+- **Graphics & Realism:** `scene3d.js` already uses beveled `ExtrudeGeometry` vehicles, 1024px asphalt + bump maps, 4→8 environments, `preserveDrawingBuffer: false`, and WebGL context recovery. **V4.0 adds:** live wheel rotation during slides, chassis suspension dip/bob, glowing headlight beam cones on Night/Rain/Festival scenes, `BHARAT FUEL` petrol pump prop, `BUS STOP` shelter prop, road dividers, light/heavy rain presets, and **4 quality presets (`Low`, `Medium`, `High`, `Ultra`)**.
+- **Vehicle Audit:** All 18 original Indian vehicle categories exist in `VEHICLE_CATALOG` and `scene3d.js` procedural builders; V4.0 adds wheel-node tracking for spin animation and suspension bobbing.
+- **Payment Architecture Audit:** `MonetizationAdapter.java` + `js/monetization.js` are safely disabled (`ADS_ENABLED=false`, `BILLING_ENABLED=false`). V4.0 adds a structured **6-product catalog**, clean `direct` vs `playStore` billing separation, **sandbox/test flow architecture**, entitlement state schema (zero fake success, zero hardcoded secrets), and `PAYMENT_SETUP_GUIDE.md`.

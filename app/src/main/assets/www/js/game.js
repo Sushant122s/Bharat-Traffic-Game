@@ -1,4 +1,4 @@
-/* Bharat Traffic Escape v2.0 - GameManager supporting 22 Playable Game Modes & Live Timers */
+/* Bharat Traffic Escape v4.0 - GameManager (8 Core Modes, Strict Progression, Fair Undo Limits) */
 (function (root) {
   'use strict';
 
@@ -40,6 +40,8 @@
     failReason: 'moves', // moves | time
     signalOpen: true, // true = GREEN (or no signal); false = RED blocks exit!
     lockMovesLeft: 0, // moves remaining before lockedVehicleId unlocks
+    undosUsed: 0,
+    undoLimit: 0, // 0 = unlimited
     activeHint: null,
     hintUsedThisLevel: false,
     lastResult: null,
@@ -54,6 +56,24 @@
       return level.moveLimit;
     },
 
+    isLevelUnlocked: function (levelId) {
+      var id = Number(levelId);
+      if (id <= 1) return true;
+      var cl = (SaveMgr.data && SaveMgr.data.completedLevels) || {};
+      return !!cl[String(id - 1)];
+    },
+
+    getUndoLimitFor: function (level, mode) {
+      if (mode && mode.undo === false) return 0;
+      if (mode && mode.undoLimit > 0) return mode.undoLimit;
+      if (!level) return 0;
+      var d = level.difficulty;
+      if (d === 'Extreme') return 3;
+      if (d === 'Master' || d === 'Expert') return 4;
+      if (d === 'Hard') return 5;
+      return 0; // unlimited on Easy & Medium
+    },
+
     startMode: function (modeId) {
       var mode = (Config.GAME_MODES || []).find(function (m) { return m.id === modeId; });
       if (!mode) mode = Config.GAME_MODES[0];
@@ -65,7 +85,7 @@
         this.timeRemaining = mode.timeSec || 0;
         return this.loadDailyLevel();
       }
-      if (mode.id === 'career') {
+      if (mode.id === 'classic') {
         this.modeQueue = [];
         this.modeIndex = 0;
         this.timeRemaining = 0;
@@ -100,6 +120,8 @@
       this.failReason = 'moves';
       this.signalOpen = !cloned.hasSignal; // starts RED on signal levels!
       this.lockMovesLeft = cloned.lockedVehicleId ? (cloned.unlockAfterMoves || 2) : 0;
+      this.undosUsed = 0;
+      this.undoLimit = this.getUndoLimitFor(cloned, mode);
       this.activeHint = null;
       this.hintUsedThisLevel = false;
       this.lastResult = null;
@@ -109,8 +131,13 @@
     },
 
     loadLevelById: function (id, modeOverride, keepTimer) {
+      var mode = modeOverride || Config.GAME_MODES[0];
+      // Strict sequential progression enforcement in Classic mode
+      if (mode.strictProgression && !this.isLevelUnlocked(id)) {
+        return { ok: false, locked: true, error: 'Complete Level ' + (Number(id) - 1) + ' first to unlock Level ' + id + '.' };
+      }
       var lv = Levels.getById(id);
-      return this.loadLevel(lv, modeOverride || Config.GAME_MODES[0], keepTimer);
+      return this.loadLevel(lv, mode, keepTimer);
     },
 
     loadDailyLevel: function (dateStr) {
@@ -262,9 +289,12 @@
           bestMoves: prevEntry ? Math.min(prevEntry.bestMoves, this.moves) : this.moves,
           clears: prevEntry ? prevEntry.clears + 1 : 1
         };
-        if (lv.id >= SaveMgr.data.unlockedLevel && lv.id < Levels.getCount()) {
-          SaveMgr.data.unlockedLevel = lv.id + 1;
+        // Recompute strict sequential unlockedLevel (only advances if all prior levels are cleared!)
+        var strictNext = 1;
+        while (strictNext < Levels.getCount() && SaveMgr.data.completedLevels[String(strictNext)]) {
+          strictNext++;
         }
+        SaveMgr.data.unlockedLevel = strictNext;
       }
 
       // Record honest device-local best score entry
@@ -288,12 +318,14 @@
         isDaily: isDaily,
         moves: this.moves,
         optimalMoves: lv.optimalMoves,
+        moveDelta: this.moves - lv.optimalMoves,
+        bestMoves: (prevEntry ? Math.min(prevEntry.bestMoves, this.moves) : this.moves),
         stars: stars,
         coins: coins,
         isFirstClear: isFirstClear,
         isChainMore: isChainMore,
         chainLabel: this.modeQueue.length > 1 ? ((this.modeIndex + 1) + '/' + this.modeQueue.length) : null,
-        hasNext: isChainMore || (!isDaily && mode.id === 'career' && lv.id < Levels.getCount())
+        hasNext: isChainMore || (!isDaily && mode.id === 'classic' && lv.id < Levels.getCount())
       };
       this._emit();
       return this.lastResult;
@@ -323,6 +355,9 @@
       if (this.activeMode && this.activeMode.undo === false) {
         return { ok: false, reason: 'Undo is locked in ' + this.activeMode.name + '!' };
       }
+      if (this.undoLimit > 0 && this.undosUsed >= this.undoLimit) {
+        return { ok: false, reason: 'Undo limit reached (' + this.undoLimit + '/' + this.undoLimit + ')!' };
+      }
       if ((this.state !== 'playing' && this.state !== 'failed') || this.history.length === 0) {
         return { ok: false, reason: 'Nothing to undo' };
       }
@@ -334,6 +369,7 @@
       if (!v) return { ok: false, reason: 'Vehicle missing' };
       v.x = last.fromX; v.y = last.fromY;
       this.moves = Math.max(0, this.moves - 1);
+      this.undosUsed++;
       if (this.state === 'failed') this.state = 'playing';
       this.activeHint = null;
       SaveMgr.data.stats.totalUndos++;
@@ -396,7 +432,8 @@
         timeRemaining: this.timeRemaining,
         chainProgress: this.modeQueue.length > 1 ? ((this.modeIndex + 1) + '/' + this.modeQueue.length) : null,
         moves: this.moves,
-        canUndo: this.history.length > 0 && (!this.activeMode || this.activeMode.undo !== false),
+        canUndo: this.history.length > 0 && (!this.activeMode || this.activeMode.undo !== false) && (this.undoLimit === 0 || this.undosUsed < this.undoLimit),
+        undosLeft: this.undoLimit > 0 ? Math.max(0, this.undoLimit - this.undosUsed) : -1,
         signalOpen: this.signalOpen,
         hasSignal: !!(this.currentLevel && this.currentLevel.hasSignal),
         lockMovesLeft: this.lockMovesLeft,

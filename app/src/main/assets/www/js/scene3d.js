@@ -1,4 +1,4 @@
-/* Bharat Traffic Escape v2.0 - HD Realistic Sculpted Low/Mid-Poly 3D Engine (Three.js) */
+/* Bharat Traffic Escape v4.0 - HD Realistic Sculpted Low/Mid-Poly 3D Engine (Three.js) */
 /* Features: Extruded beveled realistic vehicle silhouettes, 1024px PBR asphalt + bump maps,
    4 environments (Indian City, Modern Metro, Highway NH-48, Marine Drive Night),
    clean spacious de-congested car spacing, generous hitboxes & swipe-flick assist. */
@@ -312,7 +312,7 @@
     boardGroup: null, envGroup: null, cloudsGroup: null,
     vehicleGroup: null, guideGroup: null, fxGroup: null, hintGroup: null,
     boomArm: null, exitArrowMesh: null, lightbars: [], vehicleMeshes: {},
-    particles: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'balanced',
+    particles: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'medium',
     reduceMotion: false, batterySaver: false, contextLost: false, _lastFrameAt: 0,
     rafId: null, clock: 0, paused: false, orbitMode: true, exitAnim: null,
     shakeTime: 0, dragState: null, raycaster: null, groundPlane: null,
@@ -321,10 +321,11 @@
     init: function (container, callbacks, quality) {
       this.container = container;
       this.callbacks = callbacks || {};
-      this.quality = quality || 'balanced';
+      var initQ = quality === 'balanced' ? 'medium' : quality;
+      this.quality = (GameConfig.GRAPHICS_PRESETS[initQ] ? initQ : 'medium');
       if (this._initialized) return;
 
-      var preset = GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.balanced;
+      var preset = GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.medium;
       this.scene = new THREE.Scene();
 
       var w = Math.max(320, container.clientWidth || window.innerWidth);
@@ -411,7 +412,8 @@
     },
 
     setQuality: function (quality) {
-      this.quality = GameConfig.GRAPHICS_PRESETS[quality] ? quality : 'balanced';
+      var mapped = quality === 'balanced' ? 'medium' : quality;
+      this.quality = GameConfig.GRAPHICS_PRESETS[mapped] ? mapped : 'medium';
       if (!this.renderer) return;
       var preset = GameConfig.GRAPHICS_PRESETS[this.quality];
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, preset.dprCap));
@@ -741,6 +743,55 @@
       this.envGroup.add(g);
     },
 
+    _addPetrolPump: function (x, z) {
+      var g = new THREE.Group();
+      var base = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.16, 1.3), paintMat(0xe2e8f0, 0.7));
+      base.position.y = 0.08;
+      var pMat = paintMat(0x1d4ed8, 0.45, 0.2);
+      var p1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.55, 0.14), pMat); p1.position.set(-0.85, 0.8, 0);
+      var p2 = p1.clone(); p2.position.x = 0.85;
+      var canopy = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.28, 1.45), paintMat(0xf97316, 0.35));
+      canopy.position.y = 1.62; canopy.castShadow = true;
+      var fascia = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 0.34, 0.08),
+        new THREE.MeshStandardMaterial({ map: makeSignTexture('BHARAT FUEL', '#1d4ed8', '#fef08a', '#f97316'), roughness: 0.3 })
+      );
+      fascia.position.set(0, 1.62, 0.74);
+      var disp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.72, 0.26), paintMat(0xf8fafc, 0.35)); disp.position.set(0, 0.5, 0);
+      g.add(base, p1, p2, canopy, fascia, disp);
+      g.position.set(x, -0.1, z);
+      this.envGroup.add(g);
+    },
+
+    _addBusStop: function (x, z) {
+      var g = new THREE.Group();
+      var back = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.15, 0.1), paintMat(0x0284c7, 0.35, 0.3)); back.position.set(0, 0.62, -0.32);
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.9), paintMat(0xfacc15, 0.35)); roof.position.set(0, 1.24, 0); roof.castShadow = true;
+      var bench = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.32), paintMat(0x334155, 0.6)); bench.position.set(0, 0.32, -0.1);
+      var sign = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 0.26, 0.06),
+        new THREE.MeshStandardMaterial({ map: makeSignTexture('BUS STOP', '#065f46', '#ffffff', '#fde047'), roughness: 0.3 })
+      );
+      sign.position.set(0, 1.38, 0.44);
+      g.add(back, roof, bench, sign);
+      g.position.set(x, -0.1, z);
+      this.envGroup.add(g);
+    },
+
+    _addRoadDivider: function (x, z, len) {
+      var g = new THREE.Group();
+      for (var i = 0; i < 4; i++) {
+        var seg = new THREE.Mesh(
+          new THREE.BoxGeometry(len / 4, 0.2, 0.22),
+          paintMat(i % 2 === 0 ? 0xfacc15 : 0x1e293b, 0.6)
+        );
+        seg.position.x = -len / 2 + (len / 4) * (i + 0.5);
+        g.add(seg);
+      }
+      g.position.set(x, 0.04, z);
+      this.envGroup.add(g);
+    },
+
     _buildEnvironmentProps: function (env, pal) {
       this._clearGroup(this.envGroup);
       this.rainDrops = null;
@@ -752,6 +803,15 @@
       this._addStreetLamp(HALF + 0.55, -HALF - 0.55, isNight);
       this._addStreetLamp(-HALF - 0.55, HALF + 0.55, isNight);
       this._addStreetLamp(HALF + 0.55, HALF + 0.55, isNight);
+
+      // Authentic roadside Indian street furniture (original branding)
+      if (env.id === 'highway' || env.id === 'indian_city' || env.id === 'mumbai_city') {
+        this._addPetrolPump(HALF + 3.2, -HALF - 0.9);
+      }
+      if (env.id === 'indian_city' || env.id === 'delhi_city' || env.id === 'metro_city' || env.id === 'mumbai_city') {
+        this._addBusStop(-HALF - 1.5, 2.2);
+      }
+      this._addRoadDivider(0, HALF + 0.68, 4.4);
 
       if (env.id === 'indian_village') {
         // Rural terracotta cottages + golden paddy field + lush banyan trees
@@ -772,7 +832,7 @@
         this._addTree(-5.2, -4.6, 'palm', 1.08);
         this._addTree(5.6, 4.2, 'palm', 1.1);
         // Falling 3D monsoon rain streaks!
-        var rCount = (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.balanced).rainCount || 110;
+        var rCount = (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.medium).rainCount || 110;
         var rPos = new Float32Array(rCount * 6);
         for (var ri = 0; ri < rCount; ri++) {
           var rx = (Math.random() - 0.5) * 18;
@@ -905,15 +965,22 @@
     _addAlloyWheels: function (group, lenWorld, widthWorld, radius, axleInset) {
       var tireGeo = new THREE.CylinderGeometry(radius, radius, 0.17, 16);
       var tireMat = paintMat(0x18181b, 0.9, 0.04);
-      var rimGeo = new THREE.CylinderGeometry(radius * 0.6, radius * 0.6, 0.185, 10);
+      var rimGeo = new THREE.CylinderGeometry(radius * 0.6, radius * 0.6, 0.185, 8);
       var rimMat = paintMat(0xe2e8f0, 0.18, 0.85);
       var xs = [-lenWorld / 2 + axleInset, lenWorld / 2 - axleInset];
       var zs = [-widthWorld / 2 + 0.02, widthWorld / 2 - 0.02];
+      if (!group.userData.wheels) group.userData.wheels = [];
       for (var i = 0; i < xs.length; i++) {
         for (var j = 0; j < zs.length; j++) {
-          var t = new THREE.Mesh(tireGeo, tireMat); t.rotation.x = Math.PI / 2; t.position.set(xs[i], radius, zs[j]); t.castShadow = true;
-          var r = new THREE.Mesh(rimGeo, rimMat); r.rotation.x = Math.PI / 2; r.position.set(xs[i], radius, zs[j]);
-          group.add(t, r);
+          var pivot = new THREE.Group();
+          pivot.position.set(xs[i], radius, zs[j]);
+          var t = new THREE.Mesh(tireGeo, tireMat); t.rotation.x = Math.PI / 2; t.castShadow = true;
+          var r = new THREE.Mesh(rimGeo, rimMat); r.rotation.x = Math.PI / 2;
+          // Subtle spoke stripe so wheel rotation is visibly crisp!
+          var spoke = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.1, 0.04, 0.2), paintMat(0x475569, 0.3, 0.8));
+          pivot.add(t, r, spoke);
+          group.add(pivot);
+          group.userData.wheels.push(pivot);
         }
       }
     },
@@ -1149,6 +1216,18 @@
         this._addAlloyWheels(model, L, W, 0.21, 0.46);
       }
 
+      // Subtle headlight beam cones in night/rain/festival environments
+      var presetNow = GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.medium;
+      var showBeams = presetNow.headlights && (this.currentEnvId === 'coastal_night' || this.currentEnvId === 'rainy_city' || this.currentEnvId === 'festival_city');
+      if (showBeams) {
+        var beamGeo = new THREE.ConeGeometry(0.42, 1.35, 10, 1, true);
+        var beamMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: this.currentEnvId === 'rainy_city' ? 0.10 : 0.17, side: THREE.DoubleSide, depthWrite: false });
+        var beam = new THREE.Mesh(beamGeo, beamMat);
+        beam.rotation.z = Math.PI / 2;
+        beam.position.set(halfL + 0.68, 0.34, 0);
+        model.add(beam);
+      }
+
       // Generous invisible touch hitbox covering full cell footprint
       var hitbox = new THREE.Mesh(
         new THREE.BoxGeometry(v.len * CELL, 1.5, CELL * 0.96),
@@ -1183,9 +1262,27 @@
 
     _clearSlideGuide: function () { this._clearGroup(this.guideGroup); },
 
+    applyWeather: function (weather) {
+      if (!this.scene || !this.scene.fog) return;
+      var w = weather || 'clear';
+      if (w === 'heavy_rain') {
+        this.scene.fog.near = 18; this.scene.fog.far = 52;
+        if (this.rainDrops) this.rainDrops.material.opacity = 0.76;
+      } else if (w === 'light_rain') {
+        this.scene.fog.near = 28; this.scene.fog.far = 74;
+        if (this.rainDrops) this.rainDrops.material.opacity = 0.42;
+      } else if (w === 'fog') {
+        this.scene.fog.near = 16; this.scene.fog.far = 48;
+      } else if (w === 'sunset') {
+        this.scene.fog.color.setHex(0xfdba74);
+        this.scene.fog.near = 30; this.scene.fog.far = 82;
+      }
+    },
+
     loadBoard: function (level, vehicles, skinObj) {
       this.heroSkin = skinObj || GameConfig.SKINS[0];
       if (level.environment && level.environment !== this.currentEnvId) this.setEnvironment(level.environment);
+      this.applyWeather(level.weather);
       this._clearGroup(this.vehicleGroup);
       this._clearGroup(this.hintGroup);
       this._clearSlideGuide();
@@ -1284,7 +1381,7 @@
     },
 
     spawnBurst: function (x, y, z, color, count) {
-      var maxP = (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.balanced).particles;
+      var maxP = (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.medium).particles;
       var n = Math.min(count || 10, maxP);
       var geo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
       for (var i = 0; i < n; i++) {
@@ -1439,11 +1536,36 @@
         Object.keys(self.vehicleMeshes).forEach(function (id) {
           var entry = self.vehicleMeshes[id];
           var isDragged = self.dragState && self.dragState.id === id;
+          var prevX = entry.group.position.x;
+          var prevZ = entry.group.position.z;
           if (!isDragged && !(self.exitAnim && id === 'HERO')) {
             entry.group.position.x += (entry.targetX - entry.group.position.x) * lf;
             entry.group.position.z += (entry.targetZ - entry.group.position.z) * lf;
           }
           entry.group.position.y += (entry.baseY - entry.group.position.y) * lf;
+
+          // Live wheel rotation & subtle chassis suspension pitch proportional to displacement!
+          var dx = entry.group.position.x - prevX;
+          var dz = entry.group.position.z - prevZ;
+          var movedDist = (entry.data.dir === 'H') ? dx : dz;
+          if (Math.abs(movedDist) > 0.0005) {
+            var modelGrp = entry.group.children[0];
+            if (modelGrp && modelGrp.userData && modelGrp.userData.wheels) {
+              var wArr = modelGrp.userData.wheels;
+              for (var wi = 0; wi < wArr.length; wi++) {
+                wArr[wi].rotation.z -= movedDist * 4.8;
+              }
+            }
+            if (modelGrp && !self.reduceMotion) {
+              var targetPitch = Math.max(-0.045, Math.min(0.045, movedDist * 0.28));
+              modelGrp.rotation.z += (targetPitch - modelGrp.rotation.z) * Math.min(1, dt * 14);
+            }
+          } else {
+            var mg = entry.group.children[0];
+            if (mg && Math.abs(mg.rotation.z) > 0.0005) {
+              mg.rotation.z *= Math.max(0, 1 - dt * 12);
+            }
+          }
         });
 
         var flash = Math.sin(self.clock * 11) > 0;

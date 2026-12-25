@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       release_title:
-        description: 'Release Title (e.g. Bharat Traffic Escape v3.0.0)'
+        description: 'Release Title (e.g. Bharat Traffic Escape v4.0.0)'
         required: true
-        default: 'Bharat Traffic Escape v3.0.0'
+        default: 'Bharat Traffic Escape v4.0.0'
       release_notes:
         description: 'Short What''s New summary'
         required: false
-        default: '18 Indian vehicles, 8 environments, Traffic Signals, 100 verified levels, Hindi/English UI, and hardened Play Store flavor isolation.'
+        default: '8 consolidated modes, 100 strictly ascending BFS levels, strict progression, rotating wheels, headlight beams, vehicle-specific horns, 4 quality presets, and sandbox billing architecture.'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean
