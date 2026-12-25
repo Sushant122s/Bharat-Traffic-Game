@@ -9,8 +9,6 @@ if (keystorePropsFile.exists()) {
     keystoreProps.load(new FileInputStream(keystorePropsFile))
 }
 
-def playStoreBuild = project.hasProperty('playStoreBuild') && project.property('playStoreBuild').toString().toBoolean()
-
 android {
     namespace 'com.bharattrafficescape.game'
     compileSdk 36
@@ -23,12 +21,25 @@ android {
         applicationId "com.bharattrafficescape.game"
         minSdk 24
         targetSdk 36
-        versionCode 3
-        versionName "2.0.0"
-
-        buildConfigField "boolean", "OTA_ENABLED", "${!playStoreBuild}"
+        versionCode 4
+        versionName "3.0.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        direct {
+            dimension "distribution"
+            buildConfigField "boolean", "OTA_ENABLED", "true"
+            buildConfigField "String", "DISTRIBUTION_CHANNEL", "\"direct\""
+        }
+        playStore {
+            dimension "distribution"
+            // Google Play builds NEVER self-update via external APKs or request REQUEST_INSTALL_PACKAGES
+            buildConfigField "boolean", "OTA_ENABLED", "false"
+            buildConfigField "String", "DISTRIBUTION_CHANNEL", "\"playStore\""
+        }
     }
 
     signingConfigs {

@@ -22,11 +22,12 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run JS syntax checks & automated unit tests
+      - name: Run JS syntax checks & full unit test suite
         run: |
           for f in app/src/main/assets/www/js/*.js; do node --check "$f"; done
           node tests/test_core.js
           node tests/test_ota.js
+          if [ -f tests/test_v3_mechanics.js ]; then node tests/test_v3_mechanics.js; fi
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -39,8 +40,8 @@ jobs:
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || yes | "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           SM=$(command -v sdkmanager || ls "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)
+          yes | "$SM" --licenses >/dev/null 2>&1 || true
           "$SM" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install Gradle 8.14.3
@@ -48,17 +49,26 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
-      - name: Build Debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build Direct Debug APK & PlayStore Debug APK
+        run: gradle --no-daemon assembleDirectDebug assemblePlayStoreDebug
 
-      - name: Verify Debug APK package metadata
+      - name: Verify PlayStore merged manifest excludes REQUEST_INSTALL_PACKAGES
         run: |
-          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          "$BUILD_TOOLS/aapt2" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -E "package:|targetSdkVersion:|application-label:"
+          PLAY_MANIFEST="app/build/intermediates/merged_manifest/playStoreDebug/processPlayStoreDebugMainManifest/AndroidManifest.xml"
+          DIRECT_MANIFEST="app/build/intermediates/merged_manifest/directDebug/processDirectDebugMainManifest/AndroidManifest.xml"
+          if grep -q "REQUEST_INSTALL_PACKAGES" "$PLAY_MANIFEST"; then
+            echo "::error::Play Store manifest MUST NOT contain REQUEST_INSTALL_PACKAGES!"
+            exit 1
+          fi
+          grep -q "REQUEST_INSTALL_PACKAGES" "$DIRECT_MANIFEST" || {
+            echo "::error::Direct APK manifest missing REQUEST_INSTALL_PACKAGES!"
+            exit 1
+          }
+          echo "PASS: Flavor manifest isolation verified!"
 
-      - name: Upload Debug APK artifact
+      - name: Upload Direct Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: bharat-traffic-escape-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: bharat-traffic-escape-direct-debug-apk
+          path: app/build/outputs/apk/direct/debug/app-direct-debug.apk
           retention-days: 14

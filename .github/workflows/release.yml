@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       release_title:
-        description: 'Release Title (e.g. Bharat Traffic Escape v2.0.0)'
+        description: 'Release Title (e.g. Bharat Traffic Escape v3.0.0)'
         required: true
-        default: 'Bharat Traffic Escape v2.0.0'
+        default: 'Bharat Traffic Escape v3.0.0'
       release_notes:
         description: 'Short What''s New summary'
         required: false
-        default: '80 clean levels, 22 playable modes, sculpted 3D vehicles, and in-game OTA updater.'
+        default: '18 Indian vehicles, 8 environments, Traffic Signals, 100 verified levels, Hindi/English UI, and hardened Play Store flavor isolation.'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean
@@ -47,6 +47,7 @@ jobs:
           for f in app/src/main/assets/www/js/*.js; do node --check "$f"; done
           node tests/test_core.js
           node tests/test_ota.js
+          if [ -f tests/test_v3_mechanics.js ]; then node tests/test_v3_mechanics.js; fi
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -76,7 +77,7 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
-            echo "::error::Missing Android signing secrets. Add ANDROID_KEYSTORE_BASE64, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD."
+            echo "::error::Missing Android signing secrets."
             exit 1
           fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
@@ -89,23 +90,31 @@ jobs:
           chmod 600 "$RUNNER_TEMP/upload-keystore.jks" keystore.properties
 
       - name: Build Direct-Distribution Signed Release APK (OTA Enabled)
-        run: gradle --no-daemon assembleRelease -PplayStoreBuild=false
+        run: gradle --no-daemon assembleDirectRelease
 
-      - name: Build Google Play Compliant Signed Release AAB (OTA Disabled)
-        run: gradle --no-daemon bundleRelease -PplayStoreBuild=true
+      - name: Build Google Play Compliant Signed Release AAB (OTA Disabled, No REQUEST_INSTALL_PACKAGES)
+        run: gradle --no-daemon bundlePlayStoreRelease
 
-      - name: Verify APK signature, package identity & generate SHA-256 + latest.json
+      - name: Verify Flavor Manifest Compliance, Signatures & Generate SHA-256 + latest.json
         id: meta
         env:
           REPO: ${{ github.repository }}
           TITLE: ${{ inputs.release_title || github.ref_name }}
-          NOTES: ${{ inputs.release_notes || 'Bug fixes, optimizations, and new content.' }}
+          NOTES: ${{ inputs.release_notes || 'Bharat Traffic Escape release.' }}
           MANDATORY: ${{ inputs.mandatory || false }}
           MIN_CODE: ${{ inputs.min_supported_version_code || '1' }}
         run: |
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          APK="app/build/outputs/apk/release/app-release.apk"
-          AAB="app/build/outputs/bundle/release/app-release.aab"
+          APK="app/build/outputs/apk/direct/release/app-direct-release.apk"
+          AAB="app/build/outputs/bundle/playStoreRelease/app-playStore-release.aab"
+          PLAY_MANIFEST="app/build/intermediates/merged_manifest/playStoreRelease/processPlayStoreReleaseMainManifest/AndroidManifest.xml"
+
+          # Gate: Play Store artifact MUST NOT include REQUEST_INSTALL_PACKAGES
+          if grep -q "REQUEST_INSTALL_PACKAGES" "$PLAY_MANIFEST"; then
+            echo "::error::Play Store manifest contains restricted permission REQUEST_INSTALL_PACKAGES!"
+            exit 1
+          fi
+          echo "PASS: Play Store manifest verified clean of REQUEST_INSTALL_PACKAGES."
 
           "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
           BADGE=$("$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 1)
@@ -120,7 +129,7 @@ jobs:
           fi
 
           OUT_APK="bharat-traffic-escape-v${VNAME}.apk"
-          OUT_AAB="bharat-traffic-escape-v${VNAME}.aab"
+          OUT_AAB="bharat-traffic-escape-v${VNAME}-playstore.aab"
           cp "$APK" "$OUT_APK"
           cp "$AAB" "$OUT_AAB"
 
@@ -129,7 +138,6 @@ jobs:
           PUB_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           TAG="v${VNAME}"
           APK_URL="https://github.com/${REPO}/releases/download/${TAG}/${OUT_APK}"
-
           echo "$SHA256  $OUT_APK" > "${OUT_APK}.sha256"
 
           python3 - <<PY

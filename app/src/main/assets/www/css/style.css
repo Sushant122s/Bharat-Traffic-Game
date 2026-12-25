@@ -32,7 +32,6 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  touch-action: none;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   background: #141a3a;
   color: var(--text-light);
@@ -46,6 +45,11 @@ html, body {
   z-index: 1;
   touch-action: none;
   background: linear-gradient(180deg, #1d8cf8 0%, #70c7ff 55%, #fff1cc 100%);
+}
+
+#scene-container canvas {
+  touch-action: none;
+  display: block;
 }
 
 #ui-root {

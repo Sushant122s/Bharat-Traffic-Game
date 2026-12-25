@@ -2,6 +2,7 @@ package com.bharattrafficescape.game;
 
 import android.annotation.SuppressLint;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -20,17 +21,36 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 
 /**
- * MainActivity hosting the offline-bundled 3D game via WebViewAssetLoader.
- * Zero network requests, immersive fullscreen portrait mode, native save/haptic bridge.
+ * Hardened MainActivity hosting the offline-bundled 3D game via WebViewAssetLoader.
+ * Enforces exact scheme/host/path validation, blocks remote navigation/iframes,
+ * isolates JavascriptInterface strictly to local trusted assets, and handles lifecycle cleanly.
  */
 public class MainActivity extends AppCompatActivity {
+    private static final String TRUSTED_SCHEME = "https";
+    private static final String TRUSTED_HOST = "appassets.androidplatform.net";
+    private static final String TRUSTED_PATH_PREFIX = "/assets/www/";
+    private static final String ENTRY_URL = TRUSTED_SCHEME + "://" + TRUSTED_HOST + TRUSTED_PATH_PREFIX + "index.html";
 
     private WebView webView;
     private SaveManager saveManager;
     private MonetizationAdapter monetizationAdapter;
     private UpdateManager updateManager;
+
+    private boolean isTrustedAssetUri(Uri uri) {
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        String path = uri.getPath();
+        return TRUSTED_SCHEME.equalsIgnoreCase(scheme)
+                && TRUSTED_HOST.equalsIgnoreCase(host)
+                && path != null
+                && path.startsWith(TRUSTED_PATH_PREFIX)
+                && !path.contains("..");
+    }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -46,7 +66,7 @@ public class MainActivity extends AppCompatActivity {
         updateManager = new UpdateManager(getApplicationContext());
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#1E1B4B"));
+        webView.setBackgroundColor(Color.parseColor("#141a3a"));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
@@ -58,9 +78,11 @@ public class MainActivity extends AppCompatActivity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
-        // Serve local APK assets cleanly under https://appassets.androidplatform.net/
         final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
@@ -68,22 +90,35 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return assetLoader.shouldInterceptRequest(request.getUrl());
+                Uri uri = request.getUrl();
+                if (!isTrustedAssetUri(uri)) {
+                    // Block any unexpected external/untrusted subresource or frame request
+                    return new WebResourceResponse(
+                            "text/plain",
+                            "UTF-8",
+                            403,
+                            "Forbidden",
+                            null,
+                            new ByteArrayInputStream("Blocked".getBytes(StandardCharsets.UTF_8))
+                    );
+                }
+                return assetLoader.shouldInterceptRequest(uri);
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                // Keep navigation strictly locked inside local offline app assets
-                String host = request.getUrl().getHost();
-                return !"appassets.androidplatform.net".equals(host);
+                // Strictly lock navigation inside trusted local asset origin & path
+                return !isTrustedAssetUri(request.getUrl());
             }
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onConsoleMessage(ConsoleMessage consoleMessage) {
-                Log.d("BTE_WEB", consoleMessage.messageLevel() + ": " + consoleMessage.message()
-                        + " (" + consoleMessage.sourceId() + ":" + consoleMessage.lineNumber() + ")");
+                if (BuildConfig.DEBUG) {
+                    Log.d("BTE_WEB", consoleMessage.messageLevel() + ": " + consoleMessage.message()
+                            + " (" + consoleMessage.sourceId() + ":" + consoleMessage.lineNumber() + ")");
+                }
                 return true;
             }
         });
@@ -93,7 +128,7 @@ public class MainActivity extends AppCompatActivity {
                 "AndroidBridge"
         );
 
-        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
+        webView.loadUrl(ENTRY_URL);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

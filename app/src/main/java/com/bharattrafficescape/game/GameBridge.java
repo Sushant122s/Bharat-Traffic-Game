@@ -103,6 +103,16 @@ public class GameBridge {
         return updateManager.isOtaEnabled();
     }
 
+    @JavascriptInterface
+    public long getLastUpdateCheckMs() {
+        return updateManager.getLastCheckMs();
+    }
+
+    @JavascriptInterface
+    public String getDistributionChannel() {
+        return updateManager.getDistributionChannel();
+    }
+
     private void emitOta(String jsonEvent) {
         webView.post(() -> webView.evaluateJavascript(
                 "if(window.BTE_OTA_CALLBACK) window.BTE_OTA_CALLBACK(" + JSONObject.quote(jsonEvent) + ");",

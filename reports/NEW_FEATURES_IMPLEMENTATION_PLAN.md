@@ -1,0 +1,8 @@
+# New Features Implementation Plan (v3.0.0)
+
+1. **Phase 1:** `direct` / `playStore` Gradle product flavors, CI permission gate, strict WebView security + CSP, scroll fix, crash-safe `SaveManager`, GPU/WebGL context recovery + idle/battery optimization.
+2. **Phase 2:** 18 original procedural sculpted Indian vehicles (`hatch`, `sedan`, `suv`, `premium_suv`, `ev_car`, `auto`, `e_rickshaw`, `bus`, `school_bus`, `van`, `truck`, `mini_truck`, `tractor`, `ambulance`, `police`, `fire_engine`, `bike`, `scooter`) with wheel rotation, mirrors, bumpers, glass, plates & lights.
+3. **Phase 3:** 8 distinct Indian environments (`indian_city`, `mumbai_city`, `delhi_city`, `highway`, `indian_village`, `rainy_city`, `coastal_night`, `festival_city`) with real rain streaks, wet reflections, headlight beams, marigold/diya festive string lights, metro arches, village cottages & fields.
+4. **Phase 4:** Real Traffic Signal switching mechanic (Red blocks crossing, Green allows), Construction / Railway crossing barrier, Emergency Vehicle Missions (Ambulance, Police, Fire Engine, School Bus), Locked vehicle toggle, Multi-exit / Weekly / Special Event levels → **100 verified levels total**.
+5. **Phase 5 & 6:** Full **English / Hindi (`EN` / `हिन्दी`)** localization, upgraded Garage (all 18 vehicles + custom paints), Weekly Missions, Share Completion, Local Leaderboard (honestly labeled local-only), Reduce Motion & Battery-Friendly toggles, Environment unlock progress, Update last-checked timestamp.
+6. **Phase 7–10:** Dual flavor OTA/Play Store separation, payment readiness report only, expanded automated tests (`test_core.js`, `test_ota.js`, `test_v3_mechanics.js`), GitHub Actions builds (Debug APK, Direct Release APK, Play Store AAB), and all 10 final reports.

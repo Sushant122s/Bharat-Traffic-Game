@@ -149,7 +149,7 @@ public class UpdateManager {
 
     public void checkForUpdates(boolean manual, Callback cb) {
         if (!isOtaEnabled()) {
-            emit(cb, "status", "disabled", "In-game OTA updates are disabled in Play Store builds.");
+            emit(cb, "status", "play_store_managed", "Updates for this Play Store build are managed via Google Play.");
             return;
         }
         long now = System.currentTimeMillis();
@@ -209,6 +209,7 @@ public class UpdateManager {
                 out.put("sha256", m.getString("sha256").toLowerCase());
                 out.put("mandatory", mandatory);
                 out.put("publishedAt", m.optString("publishedAt", ""));
+                out.put("lastCheckedMs", now);
                 emitJson(cb, out.toString());
             } catch (Exception e) {
                 Log.w(TAG, "Update check failed: " + e.getClass().getSimpleName());
@@ -458,12 +459,21 @@ public class UpdateManager {
         return sb.toString();
     }
 
+    public long getLastCheckMs() {
+        return prefs.getLong(KEY_LAST_CHECK, 0L);
+    }
+
+    public String getDistributionChannel() {
+        return BuildConfig.DISTRIBUTION_CHANNEL;
+    }
+
     private void emit(Callback cb, String event, String code, String message) {
         try {
             JSONObject obj = new JSONObject();
             obj.put("event", event);
             obj.put("code", code);
             obj.put("message", message);
+            obj.put("lastCheckedMs", prefs.getLong(KEY_LAST_CHECK, 0L));
             emitJson(cb, obj.toString());
         } catch (Exception ignored) {
         }

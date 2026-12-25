@@ -10,7 +10,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Atomic JSON local save manager with backup file (.bak) and safe corruption recovery.
+ * Crash-safe atomic JSON local save manager with validated backup (.bak) and rollback recovery.
+ * Guarantees the last known valid save is NEVER erased before a verified replacement is stored.
  */
 public class SaveManager {
     private static final String SAVE_FILE = "bte_save_v1.json";
@@ -42,25 +43,63 @@ public class SaveManager {
     public synchronized boolean writeSave(String jsonPayload) {
         if (jsonPayload == null || jsonPayload.isEmpty()) return false;
         try {
-            // Validate JSON before committing to disk
+            // 1. Validate incoming payload BEFORE touching disk
             new JSONObject(jsonPayload);
 
-            // Preserve previous valid save as backup
-            if (saveFile.exists() && readValidatedJson(saveFile) != null) {
-                copyFile(saveFile, backupFile);
-            }
-
-            // Write to temporary file then atomically rename
+            // 2. Write & fsync temporary file first
             try (FileOutputStream fos = new FileOutputStream(tempFile)) {
                 fos.write(jsonPayload.getBytes(StandardCharsets.UTF_8));
                 fos.getFD().sync();
             }
-            if (saveFile.exists()) {
-                saveFile.delete();
+
+            // 3. Verify the written temp file reads back as valid JSON
+            if (readValidatedJson(tempFile) == null) {
+                tempFile.delete();
+                return false;
             }
-            return tempFile.renameTo(saveFile);
-        } catch (Exception e) {
+
+            // 4. Preserve current valid primary as .bak BEFORE replacing primary
+            String prevValid = readValidatedJson(saveFile);
+            if (prevValid != null) {
+                writeBackupVerified(prevValid);
+            }
+
+            // 5. Atomic replace (fallback copy with rollback protection if rename fails on legacy FS)
+            if (tempFile.renameTo(saveFile)) {
+                return true;
+            }
+            if (saveFile.exists() && !saveFile.delete()) {
+                tempFile.delete();
+                return false;
+            }
+            if (tempFile.renameTo(saveFile)) {
+                return true;
+            }
+            // Rollback from backup if primary is missing after interrupted move
+            String bak = readValidatedJson(backupFile);
+            if (bak != null) {
+                copyFile(backupFile, saveFile);
+            }
             return false;
+        } catch (Exception e) {
+            if (tempFile.exists()) tempFile.delete();
+            return false;
+        }
+    }
+
+    private void writeBackupVerified(String content) {
+        File bakTmp = new File(backupFile.getParentFile(), BACKUP_FILE + ".tmp");
+        try (FileOutputStream fos = new FileOutputStream(bakTmp)) {
+            fos.write(content.getBytes(StandardCharsets.UTF_8));
+            fos.getFD().sync();
+        } catch (Exception e) {
+            bakTmp.delete();
+            return;
+        }
+        if (readValidatedJson(bakTmp) != null) {
+            bakTmp.renameTo(backupFile);
+        } else {
+            bakTmp.delete();
         }
     }
 
@@ -89,6 +128,7 @@ public class SaveManager {
             while ((len = in.read(buf)) > 0) {
                 out.write(buf, 0, len);
             }
+            out.getFD().sync();
         } catch (Exception ignored) {
         }
     }
