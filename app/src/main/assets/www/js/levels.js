@@ -7721,6 +7721,1977 @@
         "color": "#1e293b"
       }
     ]
+  },
+  {
+    "id": 81,
+    "name": "Mumbai Dadar Rush",
+    "difficulty": "Expert",
+    "environment": "mumbai_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 6,
+    "par3": 6,
+    "par2": 9,
+    "moveLimit": 22,
+    "rewardCoins": 275,
+    "hasSignal": true,
+    "missionType": "emergency",
+    "heroVehicle": "ambulance",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 2,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "ambulance",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 4,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V2",
+        "x": 3,
+        "y": 4,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "premium_suv",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V3",
+        "x": 1,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "e_rickshaw",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V4",
+        "x": 2,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "tractor",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V5",
+        "x": 5,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bike",
+        "color": "#0ea5e9"
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "name": "Marine Flyover Clear",
+    "difficulty": "Expert",
+    "environment": "mumbai_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 21,
+    "rewardCoins": 290,
+    "hasSignal": false,
+    "missionType": "police",
+    "heroVehicle": "police",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 0,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "police",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 2,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "sedan",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V2",
+        "x": 3,
+        "y": 5,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V3",
+        "x": 4,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "van",
+        "color": "#334155"
+      },
+      {
+        "id": "V4",
+        "x": 2,
+        "y": 3,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "ambulance",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V5",
+        "x": 4,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "scooter",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V6",
+        "x": 5,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#334155"
+      },
+      {
+        "id": "V7",
+        "x": 3,
+        "y": 0,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "auto",
+        "color": "#14b8a6"
+      }
+    ],
+    "lockedVehicleId": "V1",
+    "unlockAfterMoves": 2
+  },
+  {
+    "id": 83,
+    "name": "BEST Bus Depot Turn",
+    "difficulty": "Expert",
+    "environment": "mumbai_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 21,
+    "rewardCoins": 305,
+    "hasSignal": true,
+    "missionType": "school",
+    "heroVehicle": "school_bus",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 1,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "school_bus",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 5,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "suv",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V2",
+        "x": 2,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "auto",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V3",
+        "x": 4,
+        "y": 4,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "mini_truck",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V4",
+        "x": 4,
+        "y": 0,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "fire_engine",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V5",
+        "x": 3,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "hatch",
+        "color": "#10b981"
+      },
+      {
+        "id": "V6",
+        "x": 1,
+        "y": 1,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "premium_suv",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V7",
+        "x": 0,
+        "y": 0,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#2563eb"
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "name": "Bandra Worli Breeze",
+    "difficulty": "Expert",
+    "environment": "mumbai_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 7,
+    "par3": 7,
+    "par2": 11,
+    "moveLimit": 23,
+    "rewardCoins": 320,
+    "hasSignal": false,
+    "missionType": "classic",
+    "heroVehicle": "ev_car",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 0,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "ev_car",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 2,
+        "y": 2,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "school_bus",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V2",
+        "x": 0,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "e_rickshaw",
+        "color": "#334155"
+      },
+      {
+        "id": "V3",
+        "x": 4,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "tractor",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V4",
+        "x": 1,
+        "y": 0,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#334155"
+      },
+      {
+        "id": "V5",
+        "x": 3,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "sedan",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V6",
+        "x": 3,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "ev_car",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V7",
+        "x": 1,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "van",
+        "color": "#334155"
+      },
+      {
+        "id": "V8",
+        "x": 0,
+        "y": 3,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "ambulance",
+        "color": "#2563eb"
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "name": "Connaught Signal Gate",
+    "difficulty": "Expert",
+    "environment": "delhi_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 9,
+    "par3": 9,
+    "par2": 14,
+    "moveLimit": 25,
+    "rewardCoins": 335,
+    "hasSignal": true,
+    "missionType": "fire",
+    "heroVehicle": "fire_engine",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 0,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "fire_engine",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 2,
+        "y": 2,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V2",
+        "x": 4,
+        "y": 3,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "van",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V3",
+        "x": 5,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "ambulance",
+        "color": "#0ea5e9"
+      },
+      {
+        "id": "V4",
+        "x": 2,
+        "y": 0,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "scooter",
+        "color": "#10b981"
+      },
+      {
+        "id": "V5",
+        "x": 1,
+        "y": 0,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "suv",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V6",
+        "x": 0,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "auto",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V7",
+        "x": 3,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "mini_truck",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V8",
+        "x": 3,
+        "y": 2,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "school_bus",
+        "color": "#10b981"
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "name": "Rajpath Crossing",
+    "difficulty": "Expert",
+    "environment": "delhi_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 21,
+    "rewardCoins": 350,
+    "hasSignal": true,
+    "missionType": "police",
+    "heroVehicle": "police",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 0,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "police",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 5,
+        "y": 0,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "fire_engine",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V2",
+        "x": 0,
+        "y": 0,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "mini_truck",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V3",
+        "x": 2,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "police",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V4",
+        "x": 4,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V5",
+        "x": 2,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "premium_suv",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V6",
+        "x": 2,
+        "y": 4,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V7",
+        "x": 0,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "tractor",
+        "color": "#2563eb"
+      }
+    ],
+    "lockedVehicleId": "V1",
+    "unlockAfterMoves": 2
+  },
+  {
+    "id": 87,
+    "name": "Delhi Metro Junction",
+    "difficulty": "Expert",
+    "environment": "delhi_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 21,
+    "rewardCoins": 365,
+    "hasSignal": false,
+    "missionType": "classic",
+    "heroVehicle": "premium_suv",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 2,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "premium_suv",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 4,
+        "y": 2,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#334155"
+      },
+      {
+        "id": "V2",
+        "x": 3,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "tractor",
+        "color": "#0ea5e9"
+      },
+      {
+        "id": "V3",
+        "x": 1,
+        "y": 4,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "bike",
+        "color": "#10b981"
+      },
+      {
+        "id": "V4",
+        "x": 4,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "sedan",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V5",
+        "x": 2,
+        "y": 1,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "ev_car",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V6",
+        "x": 5,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "school_bus",
+        "color": "#10b981"
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "name": "ITO Peak Traffic",
+    "difficulty": "Expert",
+    "environment": "delhi_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 21,
+    "rewardCoins": 380,
+    "hasSignal": true,
+    "missionType": "emergency",
+    "heroVehicle": "ambulance",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 0,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "ambulance",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 2,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "van",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V2",
+        "x": 1,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "ambulance",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V3",
+        "x": 3,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "scooter",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V4",
+        "x": 4,
+        "y": 2,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V5",
+        "x": 2,
+        "y": 0,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "school_bus",
+        "color": "#10b981"
+      },
+      {
+        "id": "V6",
+        "x": 4,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "mini_truck",
+        "color": "#2563eb"
+      }
+    ]
+  },
+  {
+    "id": 89,
+    "name": "Kisan Mandi Road",
+    "difficulty": "Expert",
+    "environment": "indian_village",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 21,
+    "rewardCoins": 395,
+    "hasSignal": false,
+    "missionType": "tractor",
+    "heroVehicle": "tractor",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 1,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "tractor",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 5,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V2",
+        "x": 0,
+        "y": 2,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "fire_engine",
+        "color": "#0ea5e9"
+      },
+      {
+        "id": "V3",
+        "x": 4,
+        "y": 2,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V4",
+        "x": 4,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "premium_suv",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V5",
+        "x": 4,
+        "y": 0,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "e_rickshaw",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V6",
+        "x": 2,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "tractor",
+        "color": "#0ea5e9"
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "name": "Banyan Tree Lane",
+    "difficulty": "Expert",
+    "environment": "indian_village",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 21,
+    "rewardCoins": 410,
+    "hasSignal": false,
+    "missionType": "classic",
+    "heroVehicle": "e_rickshaw",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 2,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "e_rickshaw",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 4,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "tractor",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V2",
+        "x": 2,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bike",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V3",
+        "x": 0,
+        "y": 0,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "sedan",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V4",
+        "x": 2,
+        "y": 0,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "ev_car",
+        "color": "#334155"
+      },
+      {
+        "id": "V5",
+        "x": 5,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "fire_engine",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V6",
+        "x": 1,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "ambulance",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V7",
+        "x": 1,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "scooter",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V8",
+        "x": 3,
+        "y": 5,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#334155"
+      }
+    ]
+  },
+  {
+    "id": 91,
+    "name": "Village Rail Crossing",
+    "difficulty": "Expert",
+    "environment": "indian_village",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 6,
+    "par3": 6,
+    "par2": 9,
+    "moveLimit": 22,
+    "rewardCoins": 425,
+    "hasSignal": true,
+    "missionType": "railway",
+    "heroVehicle": "tractor",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 2,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "tractor",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 4,
+        "y": 0,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V2",
+        "x": 3,
+        "y": 4,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "scooter",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V3",
+        "x": 2,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "suv",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V4",
+        "x": 0,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "auto",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V5",
+        "x": 1,
+        "y": 0,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#14b8a6"
+      }
+    ],
+    "hasBarrier": true
+  },
+  {
+    "id": 92,
+    "name": "Harvest Convoy",
+    "difficulty": "Expert",
+    "environment": "indian_village",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 21,
+    "rewardCoins": 440,
+    "hasSignal": false,
+    "missionType": "classic",
+    "heroVehicle": "mini_truck",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 1,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "mini_truck",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 3,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "police",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V2",
+        "x": 4,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "hatch",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V3",
+        "x": 5,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "premium_suv",
+        "color": "#334155"
+      },
+      {
+        "id": "V4",
+        "x": 2,
+        "y": 4,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "e_rickshaw",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V5",
+        "x": 4,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "tractor",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V6",
+        "x": 0,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bike",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V7",
+        "x": 3,
+        "y": 1,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "sedan",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V8",
+        "x": 0,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "ev_car",
+        "color": "#334155"
+      }
+    ],
+    "lockedVehicleId": "V2",
+    "unlockAfterMoves": 2
+  },
+  {
+    "id": 93,
+    "name": "Monsoon Street Splash",
+    "difficulty": "Expert",
+    "environment": "rainy_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 7,
+    "par3": 7,
+    "par2": 11,
+    "moveLimit": 23,
+    "rewardCoins": 455,
+    "hasSignal": true,
+    "missionType": "emergency",
+    "heroVehicle": "ambulance",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 2,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "ambulance",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 5,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V2",
+        "x": 4,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "sedan",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V3",
+        "x": 0,
+        "y": 2,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V4",
+        "x": 3,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "van",
+        "color": "#0ea5e9"
+      },
+      {
+        "id": "V5",
+        "x": 2,
+        "y": 3,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "ambulance",
+        "color": "#10b981"
+      },
+      {
+        "id": "V6",
+        "x": 4,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "fire_engine",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V7",
+        "x": 1,
+        "y": 2,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#2563eb"
+      }
+    ]
+  },
+  {
+    "id": 94,
+    "name": "Wet Asphalt Drift",
+    "difficulty": "Expert",
+    "environment": "rainy_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 6,
+    "par3": 6,
+    "par2": 9,
+    "moveLimit": 22,
+    "rewardCoins": 470,
+    "hasSignal": false,
+    "missionType": "classic",
+    "heroVehicle": "ev_car",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 1,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "ev_car",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 3,
+        "y": 0,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "fire_engine",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V2",
+        "x": 2,
+        "y": 3,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "suv",
+        "color": "#334155"
+      },
+      {
+        "id": "V3",
+        "x": 0,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "auto",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V4",
+        "x": 3,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "mini_truck",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V5",
+        "x": 0,
+        "y": 1,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "police",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V6",
+        "x": 4,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "hatch",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V7",
+        "x": 3,
+        "y": 4,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "premium_suv",
+        "color": "#334155"
+      },
+      {
+        "id": "V8",
+        "x": 0,
+        "y": 0,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#ec4899"
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "name": "Rainy School Drop",
+    "difficulty": "Expert",
+    "environment": "rainy_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 8,
+    "par3": 8,
+    "par2": 12,
+    "moveLimit": 24,
+    "rewardCoins": 485,
+    "hasSignal": true,
+    "missionType": "school",
+    "heroVehicle": "school_bus",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 1,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "school_bus",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 4,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V2",
+        "x": 2,
+        "y": 0,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "school_bus",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V3",
+        "x": 2,
+        "y": 3,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#334155"
+      },
+      {
+        "id": "V4",
+        "x": 3,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "tractor",
+        "color": "#10b981"
+      },
+      {
+        "id": "V5",
+        "x": 1,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bike",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V6",
+        "x": 0,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "sedan",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V7",
+        "x": 3,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "ev_car",
+        "color": "#dc2626"
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "name": "Storm Signal Switch",
+    "difficulty": "Boss",
+    "environment": "rainy_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 23,
+    "rewardCoins": 500,
+    "hasSignal": true,
+    "missionType": "fire",
+    "heroVehicle": "fire_engine",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 1,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "fire_engine",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 4,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "sedan",
+        "color": "#334155"
+      },
+      {
+        "id": "V2",
+        "x": 0,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "ev_car",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V3",
+        "x": 5,
+        "y": 0,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "fire_engine",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V4",
+        "x": 1,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "ambulance",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V5",
+        "x": 4,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "scooter",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V6",
+        "x": 4,
+        "y": 4,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "suv",
+        "color": "#334155"
+      },
+      {
+        "id": "V7",
+        "x": 1,
+        "y": 0,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "auto",
+        "color": "#2563eb"
+      }
+    ],
+    "lockedVehicleId": "V1",
+    "unlockAfterMoves": 2
+  },
+  {
+    "id": 97,
+    "name": "Diwali Lantern Lane",
+    "difficulty": "Boss",
+    "environment": "festival_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 6,
+    "par3": 6,
+    "par2": 9,
+    "moveLimit": 24,
+    "rewardCoins": 515,
+    "hasSignal": false,
+    "missionType": "festival",
+    "heroVehicle": "premium_suv",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 2,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "premium_suv",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 4,
+        "y": 0,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#334155"
+      },
+      {
+        "id": "V2",
+        "x": 4,
+        "y": 5,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "auto",
+        "color": "#0ea5e9"
+      },
+      {
+        "id": "V3",
+        "x": 3,
+        "y": 3,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "mini_truck",
+        "color": "#10b981"
+      },
+      {
+        "id": "V4",
+        "x": 0,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "police",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V5",
+        "x": 3,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "hatch",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V6",
+        "x": 5,
+        "y": 1,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "premium_suv",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V7",
+        "x": 1,
+        "y": 4,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "e_rickshaw",
+        "color": "#0ea5e9"
+      }
+    ]
+  },
+  {
+    "id": 98,
+    "name": "Marigold Bazaar Jam",
+    "difficulty": "Boss",
+    "environment": "festival_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 10,
+    "par3": 10,
+    "par2": 15,
+    "moveLimit": 28,
+    "rewardCoins": 530,
+    "hasSignal": true,
+    "missionType": "police",
+    "heroVehicle": "police",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 0,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "police",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 5,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "fire_engine",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V2",
+        "x": 2,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "e_rickshaw",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V3",
+        "x": 4,
+        "y": 4,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "tractor",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V4",
+        "x": 2,
+        "y": 1,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "bike",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V5",
+        "x": 3,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "sedan",
+        "color": "#334155"
+      },
+      {
+        "id": "V6",
+        "x": 0,
+        "y": 3,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "ev_car",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V7",
+        "x": 3,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "van",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V8",
+        "x": 1,
+        "y": 0,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "truck",
+        "color": "#14b8a6"
+      }
+    ]
+  },
+  {
+    "id": 99,
+    "name": "Grand Festival Parade",
+    "difficulty": "Boss",
+    "environment": "festival_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 23,
+    "rewardCoins": 545,
+    "hasSignal": true,
+    "missionType": "emergency",
+    "heroVehicle": "ambulance",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 1,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "ambulance",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 3,
+        "y": 1,
+        "len": 3,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bus",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V2",
+        "x": 2,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "van",
+        "color": "#10b981"
+      },
+      {
+        "id": "V3",
+        "x": 1,
+        "y": 1,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "ambulance",
+        "color": "#8b5cf6"
+      },
+      {
+        "id": "V4",
+        "x": 1,
+        "y": 5,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "fire_engine",
+        "color": "#10b981"
+      },
+      {
+        "id": "V5",
+        "x": 3,
+        "y": 0,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "suv",
+        "color": "#dc2626"
+      },
+      {
+        "id": "V6",
+        "x": 4,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "auto",
+        "color": "#0ea5e9"
+      },
+      {
+        "id": "V7",
+        "x": 5,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "mini_truck",
+        "color": "#10b981"
+      }
+    ],
+    "lockedVehicleId": "V1",
+    "unlockAfterMoves": 2
+  },
+  {
+    "id": 100,
+    "name": "Bharat Grand Finale",
+    "difficulty": "Boss",
+    "environment": "festival_city",
+    "gridSize": 6,
+    "exitRow": 2,
+    "optimalMoves": 5,
+    "par3": 5,
+    "par2": 8,
+    "moveLimit": 23,
+    "rewardCoins": 560,
+    "hasSignal": true,
+    "missionType": "fire",
+    "heroVehicle": "fire_engine",
+    "vehicles": [
+      {
+        "id": "HERO",
+        "x": 0,
+        "y": 2,
+        "len": 2,
+        "dir": "H",
+        "isTarget": true,
+        "type": "fire_engine",
+        "color": "#f97316"
+      },
+      {
+        "id": "V1",
+        "x": 2,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "auto",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V2",
+        "x": 4,
+        "y": 4,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "mini_truck",
+        "color": "#f43f5e"
+      },
+      {
+        "id": "V3",
+        "x": 2,
+        "y": 1,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "police",
+        "color": "#14b8a6"
+      },
+      {
+        "id": "V4",
+        "x": 1,
+        "y": 4,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "hatch",
+        "color": "#334155"
+      },
+      {
+        "id": "V5",
+        "x": 3,
+        "y": 3,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "premium_suv",
+        "color": "#2563eb"
+      },
+      {
+        "id": "V6",
+        "x": 4,
+        "y": 1,
+        "len": 2,
+        "dir": "H",
+        "isTarget": false,
+        "type": "e_rickshaw",
+        "color": "#ec4899"
+      },
+      {
+        "id": "V7",
+        "x": 0,
+        "y": 0,
+        "len": 3,
+        "dir": "H",
+        "isTarget": false,
+        "type": "fire_engine",
+        "color": "#f59e0b"
+      },
+      {
+        "id": "V8",
+        "x": 4,
+        "y": 2,
+        "len": 2,
+        "dir": "V",
+        "isTarget": false,
+        "type": "bike",
+        "color": "#14b8a6"
+      }
+    ]
   }
 ];
 

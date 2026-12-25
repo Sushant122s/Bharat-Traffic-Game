@@ -9,7 +9,8 @@
       setTimeout(function () { UIManager.toast('Progress recovered from local backup.'); }, 1400);
     }
 
-    // 2. Init Audio & UI
+    // 2. Init Audio, Localization & UI
+    if (window.I18n) I18n.setLang(SaveManager.data.settings.language || 'en');
     AudioManager.init(SaveManager.data.settings);
     UIManager.init();
 
@@ -44,14 +45,24 @@
           var res = GameManager.moveVehicle(vid, toX, toY);
           Scene3D.syncVehicles(GameManager.vehicles);
           if (!res.ok) return;
+          if (res.locked) {
+            AudioManager.play('bump');
+            Scene3D.triggerBump(vid);
+            UIManager.toast(res.reason, 2200);
+            return;
+          }
           if (res.moved) {
             Scene3D.clearHint();
             AudioManager.play('snap');
+            if (res.unlocked) { AudioManager.play('coin'); UIManager.toast('Vehicle UNLOCKED!', 1800); }
           } else if (res.hitBoundary) {
             AudioManager.play('bump');
             Scene3D.triggerBump(vid);
           }
-          if (res.won) {
+          if (res.blockedBySignal) {
+            AudioManager.play('bump');
+            UIManager.toast('Signal is RED! Tap Signal button to switch GREEN.', 2600);
+          } else if (res.won) {
             AudioManager.play('horn');
             AudioManager.play('exit');
             Scene3D.triggerExitSequence(function () {
@@ -66,6 +77,7 @@
           UIManager.renderHUD();
         }
       }, SaveManager.data.settings.quality);
+      if (Scene3D.setMotionPrefs) Scene3D.setMotionPrefs(SaveManager.data.settings.reduceMotion, SaveManager.data.settings.batterySaver);
 
       // Load Level 1 as live hero diorama behind Main Menu
       var lv1 = LevelData.getById(1);

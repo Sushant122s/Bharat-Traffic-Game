@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Shared minimal permissions for both Direct APK and Google Play builds.
-         REQUEST_INSTALL_PACKAGES & FileProvider live exclusively in src/direct/AndroidManifest.xml. -->
+         Self-update install permission & FileProvider live exclusively in src/direct/. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

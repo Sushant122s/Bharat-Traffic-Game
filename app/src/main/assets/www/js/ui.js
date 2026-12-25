@@ -44,6 +44,7 @@
     shopReturnScreen: 'menu',
     levelFilter: 'all',
     modeFilter: 'All',
+    garageTab: 'skins',
 
     init: function () {
       this._bindGlobalNav();
@@ -200,7 +201,10 @@
       if ($('menu-stars-val')) $('menu-stars-val').textContent = stars + '/' + maxStars;
       if ($('levels-stars-val')) $('levels-stars-val').textContent = stars + '/' + maxStars;
       if ($('menu-next-lvl-tag')) {
-        $('menu-next-lvl-tag').textContent = (GameConfig.GAME_MODES ? GameConfig.GAME_MODES.length : 22) + ' MODES';
+        $('menu-next-lvl-tag').textContent = (GameConfig.GAME_MODES ? GameConfig.GAME_MODES.length : 26) + ' MODES';
+      }
+      if ($('lbl-menu-play') && window.I18n) {
+        $('lbl-menu-play').textContent = I18n.t('play', 'Play Modes');
       }
 
       var claimAch = AchievementManager.getClaimableCount(SaveManager);
@@ -309,8 +313,32 @@
       $('btn-hud-hint').disabled = !!hintsLocked;
       var freeH = SaveManager.data.freeHints;
       $('hud-hint-label').textContent = hintsLocked ? 'No Hint' : (freeH > 0 ? ('Hint (' + freeH + ')') : (GameConfig.HINT_COST + ' ₹'));
+
+      // Traffic Signal HUD button & 3D signal light sync
+      var sigBtn = $('btn-hud-signal');
+      var sigLbl = $('hud-signal-lbl');
+      if (sigBtn) {
+        sigBtn.classList.toggle('hidden', !snap.hasSignal);
+        if (snap.hasSignal) {
+          sigBtn.style.background = snap.signalOpen
+            ? 'linear-gradient(180deg,#22c55e,#15803d)'
+            : 'linear-gradient(180deg,#ef4444,#b91c1c)';
+          sigBtn.style.borderColor = snap.signalOpen ? '#86efac' : '#fca5a5';
+          if (sigLbl) sigLbl.textContent = snap.signalOpen ? 'GREEN' : 'RED';
+        }
+      }
+      if (window.Scene3D && Scene3D.setSignalState) {
+        Scene3D.setSignalState(snap.signalOpen !== false);
+      }
+
       if ($('hud-tip')) {
-        if (lv.id === 1 && snap.moves === 0) {
+        if (lv.hasSignal && !snap.signalOpen) {
+          $('hud-tip').textContent = 'Signal is RED! Switch Signal GREEN to exit!';
+          $('hud-tip').style.display = 'inline-block';
+        } else if (snap.lockMovesLeft > 0 && lv.lockedVehicleId) {
+          $('hud-tip').textContent = lv.lockedVehicleId + ' is locked! Make ' + snap.lockMovesLeft + ' move(s) to unlock.';
+          $('hud-tip').style.display = 'inline-block';
+        } else if (lv.id === 1 && snap.moves === 0) {
           $('hud-tip').textContent = 'Drag the yellow auto down, then slide your car → EXIT!';
           $('hud-tip').style.display = 'inline-block';
         } else if (lv.id === 2 && snap.moves === 0) {
@@ -364,9 +392,20 @@
       $('tog-sfx').classList.toggle('on', s.sfxEnabled);
       $('rng-sfx').value = Math.round(s.sfxVolume * 100);
       $('tog-haptics').classList.toggle('on', s.hapticsEnabled);
-      document.querySelectorAll('.seg-btn').forEach(function (btn) {
+      if ($('tog-reduce-motion')) $('tog-reduce-motion').classList.toggle('on', !!s.reduceMotion);
+      if ($('tog-battery')) $('tog-battery').classList.toggle('on', !!s.batterySaver);
+      document.querySelectorAll('.seg-btn[data-quality]').forEach(function (btn) {
         btn.classList.toggle('active', btn.dataset.quality === s.quality);
       });
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.lang === (s.language || 'en'));
+      });
+      if ($('upd-last-check') && window.AndroidBridge && typeof window.AndroidBridge.getLastUpdateCheckMs === 'function') {
+        var ms = window.AndroidBridge.getLastUpdateCheckMs();
+        $('upd-last-check').textContent = ms > 0
+          ? ('Last checked: ' + new Date(ms).toLocaleString())
+          : 'Last checked: Not checked yet';
+      }
     },
 
     renderDaily: function () {
@@ -430,6 +469,43 @@
       var box = $('skins-list');
       box.innerHTML = '';
       var self = this;
+      if ($('tab-garage-skins')) $('tab-garage-skins').classList.toggle('active', this.garageTab === 'skins');
+      if ($('tab-garage-vehicles')) $('tab-garage-vehicles').classList.toggle('active', this.garageTab === 'vehicles');
+
+      if (this.garageTab === 'vehicles') {
+        var owned = SaveManager.data.ownedVehicles || [];
+        var catalog = GameConfig.VEHICLE_CATALOG || [];
+        catalog.forEach(function (veh) {
+          var isOwned = owned.indexOf(veh.id) !== -1 || veh.price === 0;
+          var isSel = SaveManager.data.selectedHeroVehicle === veh.id;
+          var card = document.createElement('div');
+          card.className = 'list-card' + (isSel ? ' equipped' : '');
+          card.innerHTML =
+            '<div class="skin-preview">' + renderCarSvg({ body: veh.color, accent: '#ffffff', trim: '#111827' }) + '</div>' +
+            '<div class="lc-info"><div class="lc-title">' + veh.name + ' <span style="font-size:10px;color:#fde68a">[' + veh.cat + ']</span></div>' +
+            '<div class="lc-desc">' + veh.desc + '</div></div>' +
+            '<button class="mini-btn ' + (isSel ? 'gray' : (isOwned ? 'green' : 'primary')) + '">' +
+              (isSel ? 'Selected' : (isOwned ? 'Owned' : (veh.price + ' ₹'))) +
+            '</button>';
+          card.querySelector('button').addEventListener('click', function () {
+            if (!isOwned) {
+              if (SaveManager.data.coins < veh.price) { AudioManager.play('bump'); showToast('Need ' + (veh.price - SaveManager.data.coins) + ' more coins!'); return; }
+              SaveManager.data.coins -= veh.price;
+              if (!SaveManager.data.ownedVehicles) SaveManager.data.ownedVehicles = [];
+              SaveManager.data.ownedVehicles.push(veh.id);
+              AudioManager.play('coin');
+              showToast('Unlocked ' + veh.name + '!');
+            }
+            SaveManager.data.selectedHeroVehicle = veh.id;
+            SaveManager.save();
+            self.renderSkins();
+            self.refreshAllCounters();
+          });
+          box.appendChild(card);
+        });
+        return;
+      }
+
       var unlocked = SaveManager.data.unlockedSkins;
       var selected = SaveManager.data.selectedSkin;
 
@@ -515,12 +591,66 @@
         box.innerHTML = '<div class="val">' + it[1] + '</div><div class="lbl">' + it[0] + '</div>';
         grid.appendChild(box);
       });
-      var rank = completed >= 80 ? 'Bharat Traffic Legend'
+      var rank = completed >= 100 ? 'Bharat Traffic Legend'
         : completed >= 50 ? 'Expressway Master'
         : completed >= 25 ? 'Metro Navigator'
         : completed >= 10 ? 'City Driver'
         : 'Street Rookie';
       $('stats-rank-box').textContent = 'Current Rank: ' + rank;
+
+      // Weekly Missions
+      var wBox = $('weekly-list');
+      if (wBox && Array.isArray(GameConfig.WEEKLY_MISSIONS)) {
+        wBox.innerHTML = '';
+        var metrics = AchievementManager.getMetrics(SaveManager);
+        var claimedW = SaveManager.data.claimedWeekly || {};
+        GameConfig.WEEKLY_MISSIONS.forEach(function (wm) {
+          var cur = Math.min(wm.goal, metrics[wm.metric] || 0);
+          var done = cur >= wm.goal;
+          var isCl = !!claimedW[wm.id];
+          var el = document.createElement('div');
+          el.className = 'list-card';
+          el.innerHTML =
+            '<div class="lc-info"><div class="lc-title">' + wm.title + '</div>' +
+            '<div class="lc-desc">' + wm.desc + ' • +' + wm.reward + ' coins (' + cur + '/' + wm.goal + ')</div></div>' +
+            (isCl ? '<span class="mini-btn gray">Done</span>' : (done ? '<button class="mini-btn green">Claim</button>' : '<span class="mini-btn gray">' + cur + '/' + wm.goal + '</span>'));
+          var b = el.querySelector('button');
+          if (b) {
+            b.addEventListener('click', function () {
+              if (!SaveManager.data.claimedWeekly) SaveManager.data.claimedWeekly = {};
+              SaveManager.data.claimedWeekly[wm.id] = true;
+              SaveManager.data.coins += wm.reward;
+              SaveManager.data.stats.totalCoinsEarned += wm.reward;
+              SaveManager.save();
+              AudioManager.play('coin');
+              showToast(wm.title + ' claimed! +' + wm.reward + ' coins');
+              UIManager.renderStats();
+              UIManager.refreshAllCounters();
+            });
+          }
+          wBox.appendChild(el);
+        });
+      }
+
+      // Honest Device-Local Best Scores
+      var lbBox = $('local-board-list');
+      if (lbBox) {
+        lbBox.innerHTML = '';
+        var scores = SaveManager.data.localScores || [];
+        if (!scores.length) {
+          lbBox.innerHTML = '<div class="lc-desc">Complete levels to record your local best scores on this device.</div>';
+        } else {
+          scores.slice(0, 6).forEach(function (sc, idx) {
+            var row = document.createElement('div');
+            row.className = 'list-card';
+            row.style.padding = '8px 12px';
+            row.innerHTML = '<div style="font-weight:900;color:#fde047;width:24px">#' + (idx + 1) + '</div>' +
+              '<div class="lc-info"><div class="lc-title" style="font-size:12px">' + sc.label + '</div><div class="lc-desc">' + sc.date + '</div></div>' +
+              '<div style="font-weight:900;color:#4ade80">' + sc.score + '</div>';
+            lbBox.appendChild(row);
+          });
+        }
+      }
     },
 
     _bindGlobalNav: function () {
@@ -597,6 +727,44 @@
         AudioManager.play('horn');
         if (window.Scene3D && Scene3D.honkHeroBounce) Scene3D.honkHeroBounce();
       });
+      if ($('btn-hud-signal')) {
+        $('btn-hud-signal').addEventListener('click', function () {
+          AudioManager.unlock();
+          var sr = GameManager.toggleSignal();
+          if (!sr.ok) return;
+          AudioManager.play('click');
+          if (window.Scene3D && Scene3D.setSignalState) Scene3D.setSignalState(sr.signalOpen);
+          showToast(sr.signalOpen ? 'Signal GREEN! Clear to exit!' : 'Signal RED!', 1400);
+          self.renderHUD();
+          // If the exit path is already unobstructed and player switched GREEN, celebrate exit!
+          if (sr.signalOpen && PuzzleSolver.canTargetExit(GameManager.vehicles, GameManager.currentLevel.gridSize, GameManager.currentLevel.exitRow)) {
+            GameManager.state = 'exiting';
+            AudioManager.play('exit');
+            Scene3D.triggerExitSequence(function () {
+              var winData = GameManager.finalizeWin();
+              AudioManager.play('win');
+              UIManager.renderWin(winData);
+            });
+          }
+        });
+      }
+      if ($('tab-garage-skins')) $('tab-garage-skins').addEventListener('click', function () { self.garageTab = 'skins'; self.renderSkins(); });
+      if ($('tab-garage-vehicles')) $('tab-garage-vehicles').addEventListener('click', function () { self.garageTab = 'vehicles'; self.renderSkins(); });
+      if ($('btn-win-share')) {
+        $('btn-win-share').addEventListener('click', function () {
+          var lr = GameManager.lastResult;
+          var text = lr
+            ? ('I cleared Level ' + lr.levelId + ' (' + lr.levelName + ') with ' + lr.stars + '★ in ' + lr.moves + ' moves on Bharat Traffic Escape! Created by Sushant Pandey.')
+            : 'Playing Bharat Traffic Escape — 3D Indian Traffic Puzzle!';
+          if (navigator.share) {
+            navigator.share({ title: 'Bharat Traffic Escape', text: text }).catch(function () {});
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { showToast('Result copied to clipboard!'); });
+          } else {
+            showToast(text, 3000);
+          }
+        });
+      }
       $('btn-hud-hint').addEventListener('click', function () {
         AudioManager.unlock();
         var r = GameManager.requestHint(true);
@@ -709,7 +877,7 @@
         SaveManager.save(); AudioManager.applySettings(s); AudioManager.play('click');
         self.renderSettings();
       });
-      document.querySelectorAll('.seg-btn').forEach(function (btn) {
+      document.querySelectorAll('.seg-btn[data-quality]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var s = SaveManager.data.settings; s.quality = btn.dataset.quality;
           SaveManager.save(); if (window.Scene3D) Scene3D.setQuality(s.quality);
@@ -717,6 +885,29 @@
           showToast('Graphics: ' + GameConfig.GRAPHICS_PRESETS[s.quality].label);
         });
       });
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var s = SaveManager.data.settings; s.language = btn.dataset.lang;
+          SaveManager.save();
+          if (window.I18n) I18n.setLang(s.language);
+          AudioManager.play('click'); self.renderSettings(); self.refreshAllCounters();
+          showToast(s.language === 'hi' ? 'भाषा: हिन्दी' : 'Language: English');
+        });
+      });
+      if ($('tog-reduce-motion')) {
+        $('tog-reduce-motion').addEventListener('click', function () {
+          var s = SaveManager.data.settings; s.reduceMotion = !s.reduceMotion;
+          SaveManager.save(); if (window.Scene3D) Scene3D.setMotionPrefs(s.reduceMotion, s.batterySaver);
+          AudioManager.play('click'); self.renderSettings();
+        });
+      }
+      if ($('tog-battery')) {
+        $('tog-battery').addEventListener('click', function () {
+          var s = SaveManager.data.settings; s.batterySaver = !s.batterySaver;
+          SaveManager.save(); if (window.Scene3D) Scene3D.setMotionPrefs(s.reduceMotion, s.batterySaver);
+          AudioManager.play('click'); self.renderSettings();
+        });
+      }
 
       // Reset Confirmation
       $('btn-reset-save').addEventListener('click', function () {

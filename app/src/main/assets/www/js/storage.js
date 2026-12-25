@@ -23,8 +23,12 @@
       freeHints: 3,
       selectedSkin: 'saffron_classic',
       unlockedSkins: ['saffron_classic'],
+      selectedHeroVehicle: 'sedan',
+      ownedVehicles: ['hatch', 'sedan', 'suv', 'auto', 'bus', 'truck', 'ambulance'],
       completedLevels: {}, // { "1": { stars: 3, bestMoves: 2, clears: 1 } }
       modesWon: {}, // { "time_rush": 2, ... }
+      localScores: [], // honest device-local leaderboard [{ label, score, date }]
+      claimedWeekly: {}, // { "w_clear_5": true }
       claimedAchievements: {}, // { "first_escape": true }
       dailyReward: {
         lastClaimDate: '',
@@ -37,7 +41,10 @@
         sfxEnabled: true,
         sfxVolume: 0.85,
         hapticsEnabled: true,
-        quality: 'balanced'
+        quality: 'balanced',
+        language: 'en',
+        reduceMotion: false,
+        batterySaver: false
       },
       stats: {
         totalMoves: 0,
@@ -101,7 +108,28 @@
       if (n > highestCompleted) highestCompleted = n;
     });
     if (highestCompleted + 1 > out.unlockedLevel) {
-      out.unlockedLevel = Math.min(80, highestCompleted + 1);
+      out.unlockedLevel = Math.min(100, highestCompleted + 1);
+    }
+
+    // Backwards-compatible v3 migration for Garage vehicles, weekly missions & local scores
+    if (Array.isArray(raw.ownedVehicles)) {
+      var vSet = new Set(def.ownedVehicles);
+      var validVIds = (Config.VEHICLE_CATALOG || []).map(function (v) { return v.id; });
+      raw.ownedVehicles.forEach(function (id) { if (validVIds.indexOf(id) !== -1) vSet.add(id); });
+      out.ownedVehicles = Array.from(vSet);
+    }
+    if (typeof raw.selectedHeroVehicle === 'string' && out.ownedVehicles.indexOf(raw.selectedHeroVehicle) !== -1) {
+      out.selectedHeroVehicle = raw.selectedHeroVehicle;
+    }
+    if (Array.isArray(raw.localScores)) {
+      out.localScores = raw.localScores.slice(0, 10).filter(function (s) {
+        return s && typeof s.score === 'number' && Number.isFinite(s.score);
+      });
+    }
+    if (raw.claimedWeekly && typeof raw.claimedWeekly === 'object' && !Array.isArray(raw.claimedWeekly)) {
+      Object.keys(raw.claimedWeekly).forEach(function (k) {
+        if (raw.claimedWeekly[k] === true) out.claimedWeekly[k] = true;
+      });
     }
 
     if (raw.modesWon && typeof raw.modesWon === 'object' && !Array.isArray(raw.modesWon)) {
@@ -142,6 +170,9 @@
       out.settings.sfxVolume = Math.max(0, Math.min(1, Number.isFinite(raw.settings.sfxVolume) ? raw.settings.sfxVolume : def.settings.sfxVolume));
       out.settings.hapticsEnabled = typeof raw.settings.hapticsEnabled === 'boolean' ? raw.settings.hapticsEnabled : def.settings.hapticsEnabled;
       out.settings.quality = Config.GRAPHICS_PRESETS[raw.settings.quality] ? raw.settings.quality : 'balanced';
+      out.settings.language = (raw.settings.language === 'hi' || raw.settings.language === 'en') ? raw.settings.language : 'en';
+      out.settings.reduceMotion = !!raw.settings.reduceMotion;
+      out.settings.batterySaver = !!raw.settings.batterySaver;
     }
 
     if (raw.stats && typeof raw.stats === 'object') {

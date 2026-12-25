@@ -745,10 +745,11 @@ svg.ico-svg.sm { width: 16px; height: 16px; }
 
 .hud-bottom {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 8px;
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   margin: 0 auto;
 }
 

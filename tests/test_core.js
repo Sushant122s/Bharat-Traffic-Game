@@ -38,8 +38,8 @@ function test(name, fn) {
 }
 
 // 1. All 80 levels exist & validate & solve via JS BFS solver
-test('Level count is exactly 80 (30 original + 50 new)', () => {
-  assert.strictEqual(Levels.getCount(), 80);
+test('Level count is exactly 100 (80 v2.0 + 20 new v3.0 showcase levels)', () => {
+  assert.strictEqual(Levels.getCount(), 100);
 });
 
 test('Creator watermark is configured for Sushant Pandey', () => {
@@ -47,10 +47,10 @@ test('Creator watermark is configured for Sushant Pandey', () => {
   assert.ok(Config.WATERMARK_TEXT.includes('Sushant Pandey'));
 });
 
-test('Game has 22 distinct playable game modes (Classic + Daily + 20 new)', () => {
-  assert.strictEqual(Config.GAME_MODES.length, 22);
+test('Game has 26 distinct playable game modes', () => {
+  assert.strictEqual(Config.GAME_MODES.length, 26);
   const ids = new Set(Config.GAME_MODES.map(m => m.id));
-  assert.strictEqual(ids.size, 22);
+  assert.strictEqual(ids.size, 26);
   // Test enforcing No Undo, No Hints, Par Perfect, Timer, Double Coins
   SaveMgr._resetMemoryStore(); SaveMgr.load();
   Game.startMode('no_undo');
@@ -65,7 +65,7 @@ test('Game has 22 distinct playable game modes (Classic + Daily + 20 new)', () =
   assert.strictEqual(Game.failReason, 'time');
   Game.startMode('boss_gauntlet');
   assert.strictEqual(Game.modeQueue.length, 5);
-  assert.strictEqual(Game.currentLevel.environment, 'coastal_night');
+  assert.strictEqual(Game.currentLevel.environment, 'festival_city');
 });
 
 const allTypes = new Set();
@@ -73,7 +73,7 @@ const allEnvs = new Set();
 const allDiffs = new Set();
 const sigs = new Set();
 
-test('All 80 levels pass structural validation, cleanliness cap (<=11 cars), uniqueness, and live JS BFS solvability', () => {
+test('All 100 levels pass structural validation, cleanliness cap (<=11 cars), uniqueness, and live JS BFS solvability', () => {
   const all = Levels.getAll();
   for (const lv of all) {
     const val = Solver.validateLevel(lv);

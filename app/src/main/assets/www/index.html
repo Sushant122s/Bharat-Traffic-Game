@@ -80,7 +80,7 @@
             <span class="logo-sub">Traffic Escape</span>
           </div>
           <div class="tricolor-ribbon"></div>
-          <div class="menu-badge-pill">80 Levels • 22 Game Modes</div>
+          <div class="menu-badge-pill">100 Levels • 26 Modes • 18 Vehicles</div>
         </div>
       </div>
 
@@ -90,10 +90,10 @@
         <div style="text-align:center;margin-bottom:-4px">
           <span class="watermark-tag">Created by Sushant Pandey</span>
         </div>
-        <button id="btn-menu-play" class="btn btn-play-hero" data-nav="play">
+          <button id="btn-menu-play" class="btn btn-play-hero" data-nav="play">
           <svg class="ico-svg lg"><use href="#ic-play"/></svg>
-          <span>Play Modes</span>
-          <span id="menu-next-lvl-tag" class="play-level-tag">22 MODES</span>
+          <span id="lbl-menu-play">Play Modes</span>
+          <span id="menu-next-lvl-tag" class="play-level-tag">26 MODES</span>
         </button>
 
         <div class="arcade-dock">
@@ -123,13 +123,14 @@
       <div class="panel">
         <div class="panel-header">
           <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
-          <h2>Game Modes (22)</h2>
+          <h2>Game Modes (26)</h2>
           <span class="hdr-badge"><svg class="ico-svg sm"><use href="#ic-coin"/></svg><span id="play-coins-val">120</span></span>
         </div>
         <div class="panel-body">
           <div id="mode-tabs" class="mode-tabs">
-            <button class="mode-tab active" data-cat="All">All (22)</button>
+            <button class="mode-tab active" data-cat="All">All (26)</button>
             <button class="mode-tab" data-cat="Core">Core</button>
+            <button class="mode-tab" data-cat="Special">Special</button>
             <button class="mode-tab" data-cat="Timed">Timed</button>
             <button class="mode-tab" data-cat="Skill">Skill</button>
             <button class="mode-tab" data-cat="Relax">Relax</button>
@@ -146,16 +147,21 @@
       <div class="panel">
         <div class="panel-header">
           <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
-          <h2>Levels (80)</h2>
-          <span class="hdr-badge"><svg class="ico-svg sm" style="color:#facc15"><use href="#ic-star"/></svg><span id="levels-stars-val">0/240</span></span>
+          <h2>Levels (100)</h2>
+          <span class="hdr-badge"><svg class="ico-svg sm" style="color:#facc15"><use href="#ic-star"/></svg><span id="levels-stars-val">0/300</span></span>
         </div>
         <div class="panel-body">
-          <div class="env-tabs">
-            <button class="env-tab active" data-env="all">All</button>
+          <div class="mode-tabs" id="env-tabs">
+            <button class="env-tab active" data-env="all">All (100)</button>
             <button class="env-tab" data-env="indian_city">City</button>
             <button class="env-tab" data-env="metro_city">Metro</button>
+            <button class="env-tab" data-env="mumbai_city">Mumbai</button>
+            <button class="env-tab" data-env="delhi_city">Delhi</button>
             <button class="env-tab" data-env="highway">NH-48</button>
+            <button class="env-tab" data-env="indian_village">Village</button>
+            <button class="env-tab" data-env="rainy_city">Rain</button>
             <button class="env-tab" data-env="coastal_night">Night</button>
+            <button class="env-tab" data-env="festival_city">Festival</button>
           </div>
           <div id="level-grid" class="level-grid"></div>
         </div>
@@ -192,6 +198,7 @@
         <button id="btn-hud-undo" class="hud-action-btn"><svg class="ico-svg"><use href="#ic-undo"/></svg><span>Undo</span></button>
         <button id="btn-hud-restart" class="hud-action-btn"><svg class="ico-svg"><use href="#ic-restart"/></svg><span>Reset</span></button>
         <button id="btn-hud-horn" class="hud-action-btn horn-btn"><svg class="ico-svg"><use href="#ic-horn"/></svg><span>Horn</span></button>
+        <button id="btn-hud-signal" class="hud-action-btn hidden" style="background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fca5a5"><span style="font-size:15px;line-height:1">●</span><span id="hud-signal-lbl">RED</span></button>
         <button id="btn-hud-hint" class="hud-action-btn hint-btn"><svg class="ico-svg"><use href="#ic-hint"/></svg><span id="hud-hint-label">Hint (3)</span></button>
         </div>
       </div>
@@ -234,8 +241,9 @@
         <button id="btn-win-next" class="btn btn-play-hero" style="min-height:58px;font-size:18px">Next Level →</button>
         <div class="btn-row">
           <button id="btn-win-replay" class="btn btn-slate">Replay</button>
-          <button id="btn-win-menu" class="btn btn-indigo">Menu</button>
+          <button id="btn-win-share" class="btn btn-emerald">Share</button>
         </div>
+        <button id="btn-win-menu" class="btn btn-indigo">Menu</button>
       </div>
     </section>
 
@@ -259,7 +267,7 @@
         <div class="panel-header">
           <button id="btn-settings-back" class="back-btn"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>Settings</h2>
-          <span class="hdr-badge">v2.0</span>
+          <span class="hdr-badge">v3.0</span>
         </div>
         <div class="panel-body">
           <div class="setting-row">
@@ -281,6 +289,20 @@
               <button class="seg-btn" data-quality="high">High</button>
             </div>
           </div>
+          <div class="setting-row">
+            <div class="setting-top"><span id="lbl-set-lang">Language / भाषा</span></div>
+            <div class="seg-group" style="grid-template-columns:1fr 1fr">
+              <button class="seg-btn lang-btn active" data-lang="en">English</button>
+              <button class="seg-btn lang-btn" data-lang="hi">हिन्दी</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-top"><span>Reduce Motion</span><button id="tog-reduce-motion" class="toggle" aria-label="Reduce Motion"></button></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-top"><span>Battery-Friendly Mode (30 FPS)</span><button id="tog-battery" class="toggle" aria-label="Battery Friendly Mode"></button></div>
+          </div>
+          <div id="upd-last-check" style="font-size:11px;color:#cbd5e1;text-align:center;font-weight:700">Last checked: Not checked yet</div>
           <button id="btn-check-updates" class="btn btn-emerald">Check for Updates</button>
           <button class="btn btn-indigo" data-nav="stats">Game Statistics</button>
           <button class="btn btn-slate" data-nav="about">About & Support</button>
@@ -329,10 +351,16 @@
       <div class="panel">
         <div class="panel-header">
           <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
-          <h2>Garage Skins</h2>
+          <h2>Garage</h2>
           <span class="hdr-badge"><svg class="ico-svg sm"><use href="#ic-coin"/></svg><span id="skins-coins-val">120</span></span>
         </div>
-        <div id="skins-list" class="panel-body"></div>
+        <div class="panel-body">
+          <div class="seg-group" style="grid-template-columns:1fr 1fr;flex-shrink:0">
+            <button id="tab-garage-skins" class="seg-btn active">Skins (8)</button>
+            <button id="tab-garage-vehicles" class="seg-btn">Vehicles (18)</button>
+          </div>
+          <div id="skins-list" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
       </div>
     </section>
 
@@ -380,6 +408,10 @@
         <div class="panel-body">
           <div id="stats-grid" class="stats-grid"></div>
           <div class="notice-box amber" id="stats-rank-box">Current Rank: Street Rookie</div>
+          <div class="lc-title" style="margin-top:6px">Weekly Missions</div>
+          <div id="weekly-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div class="lc-title" style="margin-top:6px">Local Best Scores (Device Only)</div>
+          <div id="local-board-list" style="display:flex;flex-direction:column;gap:6px"></div>
         </div>
       </div>
     </section>
@@ -390,13 +422,13 @@
         <div class="panel-header">
           <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>About</h2>
-          <span class="hdr-badge">v2.0.0</span>
+          <span class="hdr-badge">v3.0.0</span>
         </div>
         <div class="panel-body">
           <div class="notice-box amber">
             <strong>Creator & Developer: Sushant Pandey</strong><br/>
-            Bharat Traffic Escape • Version 2.0.0<br/>
-            80 Verified 3D Levels • 22 Game Modes • HD Offline
+            Bharat Traffic Escape • Version 3.0.0<br/>
+            100 Verified Levels • 26 Modes • 18 Vehicles • 8 Environments
           </div>
           <div class="list-card">
             <div class="lc-ico"><svg class="ico-svg lg" style="color:#34d399"><use href="#ic-lock"/></svg></div>
@@ -469,6 +501,7 @@
 
   <script src="vendor/three.min.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/solver.js"></script>
   <script src="js/storage.js"></script>

@@ -257,13 +257,33 @@
       skyTop: 0x0284c7, skyMid: 0x7dd3fc, skyBottom: 0xe0f2fe, stars: false,
       fogColor: 0xdbeafe, groundColor: 0x6ee7b7, buildingColors: [0x38bdf8, 0x6366f1, 0x0284c7, 0x64748b, 0x0ea5e9, 0x334155]
     },
+    mumbai_city: {
+      skyTop: 0x0ea5e9, skyMid: 0xfdba74, skyBottom: 0xffedd5, stars: false,
+      fogColor: 0xfed7aa, groundColor: 0x64748b, buildingColors: [0x0284c7, 0x334155, 0xf59e0b, 0x0f766e, 0x475569, 0xea580c]
+    },
+    delhi_city: {
+      skyTop: 0x2563eb, skyMid: 0x93c5fd, skyBottom: 0xfef9c3, stars: false,
+      fogColor: 0xebf4ff, groundColor: 0x86efac, buildingColors: [0xd97706, 0xb45309, 0xf59e0b, 0x475569, 0x0ea5e9, 0xd4a373]
+    },
     highway: {
       skyTop: 0x3730a3, skyMid: 0xf97316, skyBottom: 0xfde047, stars: false,
       fogColor: 0xfecba1, groundColor: 0xd4ad6a, buildingColors: [0xf59e0b, 0xea580c, 0x0d9488, 0xb45309, 0x475569, 0xdc2626]
     },
+    indian_village: {
+      skyTop: 0x38bdf8, skyMid: 0xbae6fd, skyBottom: 0xfef3c7, stars: false,
+      fogColor: 0xe6f4ea, groundColor: 0x84cc16, buildingColors: [0xd97706, 0xf59e0b, 0x9a3412, 0xeab308, 0x16a34a, 0xd4a373]
+    },
+    rainy_city: {
+      skyTop: 0x1e293b, skyMid: 0x475569, skyBottom: 0x94a3b8, stars: false,
+      fogColor: 0x64748b, groundColor: 0x334155, buildingColors: [0x334155, 0x475569, 0x0369a1, 0x1e3a8a, 0x52525b, 0x0f766e]
+    },
     coastal_night: {
       skyTop: 0x090f2b, skyMid: 0x1e2968, skyBottom: 0x38bdf8, stars: true,
       fogColor: 0x16224e, groundColor: 0x152547, buildingColors: [0x1e293b, 0x312e81, 0x0f172a, 0x1d4ed8, 0x334155, 0x0e7490]
+    },
+    festival_city: {
+      skyTop: 0x311042, skyMid: 0x9a3412, skyBottom: 0xfbbf24, stars: true,
+      fogColor: 0x7c2d12, groundColor: 0x3b2f4a, buildingColors: [0xd97706, 0xbe123c, 0x7e22ce, 0xea580c, 0xf59e0b, 0x9f1239]
     }
   };
 
@@ -292,7 +312,8 @@
     boardGroup: null, envGroup: null, cloudsGroup: null,
     vehicleGroup: null, guideGroup: null, fxGroup: null, hintGroup: null,
     boomArm: null, exitArrowMesh: null, lightbars: [], vehicleMeshes: {},
-    particles: [], clouds: [], currentEnvId: null, quality: 'balanced',
+    particles: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'balanced',
+    reduceMotion: false, batterySaver: false, contextLost: false, _lastFrameAt: 0,
     rafId: null, clock: 0, paused: false, orbitMode: true, exitAnim: null,
     shakeTime: 0, dragState: null, raycaster: null, groundPlane: null,
     callbacks: {}, heroSkin: null, _initialized: false,
@@ -311,11 +332,24 @@
 
       this.camera = new THREE.PerspectiveCamera(35, w / h, 0.5, 190);
 
-      this.renderer = new THREE.WebGLRenderer({
-        antialias: preset.antialias,
-        powerPreference: 'high-performance',
-        preserveDrawingBuffer: true
-      });
+      try {
+        this.renderer = new THREE.WebGLRenderer({
+          antialias: preset.antialias,
+          powerPreference: 'high-performance',
+          preserveDrawingBuffer: false
+        });
+      } catch (err) {
+        container.innerHTML = '<div style="padding:28px;color:#fef08a;text-align:center;font-weight:800;margin-top:30vh">WebGL is unavailable on this device.<br/>Core puzzle menus remain accessible.</div>';
+        return;
+      }
+      var self = this;
+      this.renderer.domElement.addEventListener('webglcontextlost', function (e) {
+        e.preventDefault();
+        self.contextLost = true;
+      }, false);
+      this.renderer.domElement.addEventListener('webglcontextrestored', function () {
+        self.contextLost = false;
+      }, false);
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, preset.dprCap));
       this.renderer.setSize(w, h);
       this.renderer.shadowMap.enabled = preset.shadows;
@@ -469,6 +503,17 @@
       }
     },
 
+    setMotionPrefs: function (reduceMotion, batterySaver) {
+      this.reduceMotion = !!reduceMotion;
+      this.batterySaver = !!batterySaver;
+    },
+
+    setSignalState: function (isOpen) {
+      if (!this.signalLights) return;
+      this.signalLights.red.emissiveIntensity = isOpen ? 0.1 : 1.9;
+      this.signalLights.green.emissiveIntensity = isOpen ? 1.9 : 0.1;
+    },
+
     setEnvironment: function (envId) {
       var env = GameConfig.ENVIRONMENTS[envId] || GameConfig.ENVIRONMENTS.indian_city;
       var pal = ENV_PALETTES[env.id] || ENV_PALETTES.indian_city;
@@ -476,16 +521,16 @@
 
       if (this.scene.background && typeof this.scene.background.dispose === 'function') this.scene.background.dispose();
       this.scene.background = makeSkyTexture(pal.skyTop, pal.skyMid, pal.skyBottom, pal.stars);
-      this.scene.fog = new THREE.Fog(pal.fogColor, 38, 96);
+      this.scene.fog = new THREE.Fog(pal.fogColor, env.id === 'rainy_city' ? 24 : 38, env.id === 'rainy_city' ? 68 : 96);
 
-      var isNight = env.id === 'coastal_night';
-      this.hemiLight.color.setHex(isNight ? 0x60a5fa : (env.id === 'highway' ? 0xffe4b5 : 0xffffff));
-      this.hemiLight.groundColor.setHex(isNight ? 0x0f172a : 0x7c8d6a);
-      this.hemiLight.intensity = isNight ? 0.72 : 1.02;
-      this.sunLight.color.setHex(isNight ? 0xbae6fd : (env.id === 'highway' ? 0xffc680 : 0xfff8dc));
-      this.sunLight.intensity = isNight ? 0.92 : 1.4;
+      var isDark = env.id === 'coastal_night' || env.id === 'festival_city';
+      this.hemiLight.color.setHex(env.id === 'festival_city' ? 0xfde68a : (isDark ? 0x60a5fa : (env.id === 'rainy_city' ? 0xcbd5e1 : 0xffffff)));
+      this.hemiLight.groundColor.setHex(isDark ? 0x1e1b4b : 0x7c8d6a);
+      this.hemiLight.intensity = isDark ? 0.78 : (env.id === 'rainy_city' ? 0.72 : 1.02);
+      this.sunLight.color.setHex(env.id === 'festival_city' ? 0xfbbf24 : (isDark ? 0xbae6fd : (env.id === 'highway' ? 0xffc680 : 0xfff8dc)));
+      this.sunLight.intensity = isDark ? 0.96 : (env.id === 'rainy_city' ? 0.75 : 1.4);
       this.sunLight.position.set(env.sunPos[0], env.sunPos[1], env.sunPos[2]);
-      if (this.cloudsGroup) this.cloudsGroup.visible = !isNight;
+      if (this.cloudsGroup) this.cloudsGroup.visible = !isDark;
 
       this._buildBoard(env, pal);
       this._buildEnvironmentProps(env, pal);
@@ -611,6 +656,20 @@
       pivot.rotation.x = -0.05;
       this.boomArm = pivot;
       this.boardGroup.add(pivot);
+
+      // Interactive 3D Traffic Signal Pole beside EXIT Archway
+      var sPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.2, 8), paintMat(0x1f2937, 0.4, 0.6));
+      sPole.position.set(HALF + 0.55, 1.1, exitRowZ + CELL * 0.85);
+      var sBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.66, 0.24), paintMat(0x111827, 0.5));
+      sBox.position.set(HALF + 0.55, 2.15, exitRowZ + CELL * 0.85);
+      var sRedMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.1 });
+      var sGreenMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.9 });
+      var sRed = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 10), sRedMat);
+      sRed.position.set(HALF + 0.55, 2.29, exitRowZ + CELL * 0.85 + 0.12);
+      var sGreen = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 10), sGreenMat);
+      sGreen.position.set(HALF + 0.55, 2.02, exitRowZ + CELL * 0.85 + 0.12);
+      this.signalLights = { red: sRedMat, green: sGreenMat };
+      this.boardGroup.add(sPole, sBox, sRed, sGreen);
     },
 
     _addStreetLamp: function (x, z, isNight) {
@@ -684,8 +743,9 @@
 
     _buildEnvironmentProps: function (env, pal) {
       this._clearGroup(this.envGroup);
+      this.rainDrops = null;
       var c = pal.buildingColors;
-      var isNight = env.id === 'coastal_night';
+      var isNight = env.id === 'coastal_night' || env.id === 'festival_city';
 
       // Corner streetlamps framing the plaza cleanly
       this._addStreetLamp(-HALF - 0.55, -HALF - 0.55, isNight);
@@ -693,7 +753,78 @@
       this._addStreetLamp(-HALF - 0.55, HALF + 0.55, isNight);
       this._addStreetLamp(HALF + 0.55, HALF + 0.55, isNight);
 
-      if (env.id === 'indian_city') {
+      if (env.id === 'indian_village') {
+        // Rural terracotta cottages + golden paddy field + lush banyan trees
+        this._addBuilding(-3.6, -6.2, 2.6, 1.8, 2.0, 0xb45309, false, true, false);
+        this._addBuilding(0.2, -6.4, 2.8, 2.1, 2.0, 0xd97706, false, true, false);
+        this._addBuilding(3.9, -6.1, 2.4, 1.7, 1.9, 0x9a3412, false, true, false);
+        var field = new THREE.Mesh(new THREE.PlaneGeometry(36, 14), paintMat(0xeab308, 0.9, 0.0));
+        field.rotation.x = -Math.PI / 2; field.position.set(0, -0.24, -14);
+        this.envGroup.add(field);
+        this._addTree(-5.2, -4.6, 'banyan', 1.35);
+        this._addTree(5.8, 4.1, 'banyan', 1.3);
+        this._addTree(-5.1, 5.2, 'banyan', 1.15);
+        this._addTree(5.4, -4.5, 'banyan', 1.1);
+      } else if (env.id === 'rainy_city') {
+        this._addBuilding(-3.5, -6.7, 2.6, 5.6, 2.2, c[0], true, false, true);
+        this._addBuilding(-0.2, -7.0, 2.8, 7.2, 2.3, c[2], true, false, true);
+        this._addBuilding(3.2, -6.6, 2.5, 5.0, 2.2, c[3], true, false, true);
+        this._addTree(-5.2, -4.6, 'palm', 1.08);
+        this._addTree(5.6, 4.2, 'palm', 1.1);
+        // Falling 3D monsoon rain streaks!
+        var rCount = (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.balanced).rainCount || 110;
+        var rPos = new Float32Array(rCount * 6);
+        for (var ri = 0; ri < rCount; ri++) {
+          var rx = (Math.random() - 0.5) * 18;
+          var ry = Math.random() * 12;
+          var rz = (Math.random() - 0.5) * 18;
+          rPos[ri * 6] = rx; rPos[ri * 6 + 1] = ry; rPos[ri * 6 + 2] = rz;
+          rPos[ri * 6 + 3] = rx - 0.08; rPos[ri * 6 + 4] = ry - 0.85; rPos[ri * 6 + 5] = rz;
+        }
+        var rGeo = new THREE.BufferGeometry();
+        rGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
+        var rain = new THREE.LineSegments(rGeo, new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.58 }));
+        this.envGroup.add(rain);
+        this.rainDrops = rain;
+      } else if (env.id === 'festival_city') {
+        this._addBuilding(-3.5, -6.5, 2.4, 3.8, 2.1, c[0], false, true, true);
+        this._addBuilding(-0.5, -6.8, 2.6, 4.6, 2.2, c[1], false, true, true);
+        this._addBuilding(2.6, -6.4, 2.4, 3.6, 2.1, c[2], false, true, true);
+        this._addBuilding(5.4, -6.6, 2.3, 4.2, 2.1, c[3], false, true, true);
+        // Festive marigold & glowing golden diya string lights across the plaza!
+        var festColors = [0xfde047, 0xf97316, 0xf43f5e, 0xfef08a];
+        for (var fi = -4; fi <= 4; fi++) {
+          var bulb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.14, 8, 8),
+            new THREE.MeshBasicMaterial({ color: festColors[Math.abs(fi) % festColors.length] })
+          );
+          bulb.position.set(fi * 1.15, 2.6 - Math.cos(fi * 0.35) * 0.35, -HALF - 0.55);
+          this.envGroup.add(bulb);
+        }
+        this._addTree(-5.2, -4.8, 'banyan', 1.12);
+        this._addTree(5.8, 4.2, 'banyan', 1.12);
+      } else if (env.id === 'delhi_city') {
+        // Wide avenue + metro viaduct + sandstone monumental arch silhouette inspired by New Delhi!
+        this._addBuilding(-4.2, -7.2, 2.5, 4.6, 2.2, c[0], false, false, false);
+        this._addBuilding(4.2, -7.2, 2.5, 4.6, 2.2, c[1], false, false, false);
+        var archMat = paintMat(0xd97706, 0.72, 0.05);
+        var ap1 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 4.6, 0.9), archMat); ap1.position.set(-1.3, 2.3, -6.2);
+        var ap2 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 4.6, 0.9), archMat); ap2.position.set(1.3, 2.3, -6.2);
+        var aTop = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.15, 1.1), archMat); aTop.position.set(0, 4.6, -6.2);
+        this.envGroup.add(ap1, ap2, aTop);
+        this._addTree(-5.3, -4.6, 'banyan', 1.15);
+        this._addTree(5.7, 4.2, 'banyan', 1.15);
+      } else if (env.id === 'mumbai_city') {
+        this._addBuilding(-3.6, -6.8, 2.6, 6.8, 2.3, c[0], true, false, false);
+        this._addBuilding(-0.4, -7.2, 2.8, 8.8, 2.3, c[1], true, false, false);
+        this._addBuilding(3.0, -6.7, 2.6, 5.8, 2.2, c[2], true, true, false);
+        this._addBuilding(-6.6, -2.5, 2.2, 5.4, 2.4, c[3], true, true, false);
+        // Elevated flyover beam
+        var fly = new THREE.Mesh(new THREE.BoxGeometry(30, 0.6, 1.4), paintMat(0xe2e8f0, 0.5));
+        fly.position.set(0, 3.2, -5.2); this.envGroup.add(fly);
+        this._addTree(-5.2, -4.6, 'palm', 1.12);
+        this._addTree(5.7, 4.2, 'palm', 1.15);
+      } else if (env.id === 'indian_city') {
         this._addBuilding(-3.5, -6.5, 2.4, 3.4, 2.0, c[0], false, true, false);
         this._addBuilding(-0.6, -6.7, 2.5, 4.3, 2.1, c[1], false, true, false);
         this._addBuilding(2.4, -6.4, 2.4, 3.2, 2.0, c[2], false, true, false);
@@ -814,7 +945,7 @@
 
       this._addContactShadow(model, L, W);
 
-      if (v.isTarget || v.type === 'sedan' || v.type === 'hatch') {
+      if (v.isTarget && (!v.type || v.type === 'hero' || v.type === 'sedan' || v.type === 'hatch')) {
         // Real Sculpted Beveled Sports Sedan / Hatchback Silhouette!
         var isHatch = v.type === 'hatch';
         var pts = isHatch
@@ -857,6 +988,104 @@
           model.add(halo, st1, st2, hoodArrow, spoiler);
         }
         this._addAlloyWheels(model, L, W, 0.19, 0.44);
+      } else if (v.type === 'sedan' || v.type === 'hatch' || v.type === 'ev_car') {
+        var isHatch = v.type === 'hatch';
+        var cMat = v.type === 'ev_car' ? paintMat(0x06b6d4, 0.16, 0.42) : bodyMat;
+        var ptsC = isHatch
+          ? [[-halfL, 0.18], [halfL, 0.18], [halfL, 0.44], [halfL - 0.36, 0.56], [halfL - 0.68, 0.88], [-halfL + 0.32, 0.88], [-halfL + 0.05, 0.52], [-halfL, 0.36]]
+          : [[-halfL, 0.18], [halfL, 0.18], [halfL, 0.44], [halfL - 0.44, 0.56], [halfL - 0.78, 0.86], [-halfL + 0.68, 0.86], [-halfL + 0.34, 0.56], [-halfL, 0.50]];
+        model.add(createExtrudedCarBody(ptsC, W * 0.88, 0.06, cMat));
+        var winC = new THREE.Mesh(new THREE.BoxGeometry(L * 0.5, 0.23, W * 1.06), glassMat); winC.position.set(isHatch ? -0.14 : -0.02, 0.7, 0);
+        var hlC1 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.18), hlMat); hlC1.position.set(halfL + 0.03, 0.38, -W * 0.3);
+        var hlC2 = hlC1.clone(); hlC2.position.z = W * 0.3;
+        model.add(winC, hlC1, hlC2);
+        if (v.type === 'ev_car') {
+          var evBar = new THREE.Mesh(new THREE.BoxGeometry(L * 0.82, 0.04, W * 0.96), paintMat(0x22c55e, 0.2));
+          evBar.position.y = 0.24; model.add(evBar);
+        }
+        this._addAlloyWheels(model, L, W, 0.19, 0.44);
+      } else if (v.type === 'premium_suv') {
+        var psPts = [[-halfL, 0.2], [halfL, 0.2], [halfL, 0.58], [halfL - 0.38, 0.66], [halfL - 0.64, 1.08], [-halfL + 0.1, 1.08], [-halfL, 0.66]];
+        model.add(createExtrudedCarBody(psPts, W * 0.94, 0.06, paintMat(0x1e293b, 0.16, 0.5)));
+        var psWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.66, 0.28, W * 1.1), glassMat); psWin.position.set(-0.06, 0.86, 0);
+        var psLed = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, W * 0.86), hlMat); psLed.position.set(halfL + 0.03, 0.48, 0);
+        model.add(psWin, psLed);
+        this._addAlloyWheels(model, L, W, 0.23, 0.46);
+      } else if (v.type === 'e_rickshaw') {
+        var erBase = createExtrudedCarBody([[-halfL, 0.18], [halfL, 0.18], [halfL, 0.46], [-halfL, 0.46]], W * 0.8, 0.04, paintMat(0x0284c7, 0.28, 0.2));
+        var erRoof = new THREE.Mesh(new THREE.BoxGeometry(L * 0.88, 0.09, W * 0.84), paintMat(0xf8fafc, 0.35)); erRoof.position.set(-0.08, 1.08, 0);
+        var pMat = paintMat(0xe2e8f0, 0.3, 0.7);
+        for (var ex = -1; ex <= 1; ex += 2) {
+          for (var ez = -1; ez <= 1; ez += 2) {
+            var ep = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 6), pMat);
+            ep.position.set(ex * (halfL * 0.6), 0.76, ez * (W * 0.36)); model.add(ep);
+          }
+        }
+        model.add(erBase, erRoof);
+        this._addAlloyWheels(model, L, W, 0.16, 0.42);
+      } else if (v.type === 'school_bus') {
+        var sbPts = [[-halfL, 0.22], [halfL, 0.22], [halfL, 1.18], [halfL - 0.14, 1.32], [-halfL + 0.1, 1.32], [-halfL, 1.18]];
+        model.add(createExtrudedCarBody(sbPts, W * 0.96, 0.07, paintMat(0xfacc15, 0.32, 0.1)));
+        var sbWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.94, 0.38, W * 1.14), glassMat); sbWin.position.y = 0.88;
+        var sbBand = new THREE.Mesh(new THREE.BoxGeometry(L * 1.01, 0.12, W * 1.15), paintMat(0x111827)); sbBand.position.y = 0.52;
+        model.add(sbWin, sbBand);
+        this._addAlloyWheels(model, L, W, 0.24, 0.72);
+      } else if (v.type === 'van') {
+        var vPts = [[-halfL, 0.2], [halfL, 0.2], [halfL, 0.72], [halfL - 0.34, 0.98], [-halfL, 0.98]];
+        model.add(createExtrudedCarBody(vPts, W * 0.9, 0.06, paintMat(0xf8fafc, 0.32, 0.15)));
+        var vBand = new THREE.Mesh(new THREE.BoxGeometry(L * 0.98, 0.14, W * 1.05), paintMat(0xf97316)); vBand.position.y = 0.44;
+        var vWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.28, 0.28, W * 1.08), glassMat); vWin.position.set(halfL - 0.52, 0.76, 0);
+        model.add(vBand, vWin);
+        this._addAlloyWheels(model, L, W, 0.2, 0.46);
+      } else if (v.type === 'mini_truck') {
+        var mcPts = [[0.0, 0.2], [halfL, 0.2], [halfL, 0.78], [halfL - 0.24, 0.98], [0.0, 0.98]];
+        model.add(createExtrudedCarBody(mcPts, W * 0.88, 0.05, paintMat(0xeab308, 0.35, 0.12)));
+        var mBed = new THREE.Mesh(new THREE.BoxGeometry(L * 0.52, 0.36, W * 0.92), paintMat(0x334155, 0.6)); mBed.position.set(-halfL * 0.46, 0.44, 0);
+        var mWin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, W * 0.86), glassMat); mWin.position.set(halfL + 0.02, 0.72, 0);
+        model.add(mBed, mWin);
+        this._addAlloyWheels(model, L, W, 0.19, 0.46);
+      } else if (v.type === 'tractor') {
+        // Rural Indian Tractor: big rear wheels, small front wheels, tall hood & vertical exhaust!
+        var trHood = createExtrudedCarBody([[0.0, 0.32], [halfL, 0.32], [halfL, 0.78], [0.0, 0.82]], W * 0.62, 0.04, paintMat(0x16a34a, 0.35, 0.2));
+        var trSeat = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.52, W * 0.74), paintMat(0x15803d, 0.45)); trSeat.position.set(-halfL * 0.42, 0.78, 0);
+        var trEx = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.65, 8), paintMat(0x1f2937, 0.4, 0.8)); trEx.position.set(halfL * 0.45, 1.0, 0.18);
+        var wMatT = paintMat(0x18181b, 0.9);
+        var bigW1 = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.22, 14), wMatT); bigW1.rotation.x = Math.PI / 2; bigW1.position.set(-halfL * 0.42, 0.36, -W * 0.42);
+        var bigW2 = bigW1.clone(); bigW2.position.z = W * 0.42;
+        var smW1 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 12), wMatT); smW1.rotation.x = Math.PI / 2; smW1.position.set(halfL * 0.62, 0.18, -W * 0.32);
+        var smW2 = smW1.clone(); smW2.position.z = W * 0.32;
+        model.add(trHood, trSeat, trEx, bigW1, bigW2, smW1, smW2);
+      } else if (v.type === 'police') {
+        var polPts = [[-halfL, 0.2], [halfL, 0.2], [halfL, 0.52], [halfL - 0.42, 0.62], [halfL - 0.7, 1.0], [-halfL + 0.12, 1.0], [-halfL, 0.62]];
+        model.add(createExtrudedCarBody(polPts, W * 0.92, 0.06, paintMat(0xf8fafc, 0.25, 0.2)));
+        var polWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.62, 0.26, W * 1.1), glassMat); polWin.position.set(-0.08, 0.82, 0);
+        var polStripe = new THREE.Mesh(new THREE.BoxGeometry(L * 1.01, 0.12, W * 1.04), paintMat(0x1d4ed8)); polStripe.position.y = 0.42;
+        var pbR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.26), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.6 })); pbR.position.set(0.05, 1.08, -0.14);
+        var pbB = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.26), new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 1.6 })); pbB.position.set(0.05, 1.08, 0.14);
+        this.lightbars.push({ red: pbR.material, blue: pbB.material });
+        model.add(polWin, polStripe, pbR, pbB);
+        this._addAlloyWheels(model, L, W, 0.22, 0.46);
+      } else if (v.type === 'fire_engine') {
+        var fePts = [[-halfL, 0.22], [halfL, 0.22], [halfL, 1.05], [halfL - 0.18, 1.18], [-halfL, 1.18]];
+        model.add(createExtrudedCarBody(fePts, W * 0.96, 0.07, paintMat(0xdc2626, 0.26, 0.2)));
+        var feWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.28, 0.34, W * 1.12), glassMat); feWin.position.set(halfL - 0.56, 0.86, 0);
+        var ladder = new THREE.Mesh(new THREE.BoxGeometry(L * 0.72, 0.12, 0.32), chromeMat); ladder.position.set(-0.34, 1.28, 0);
+        var fLbR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.28), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.7 })); fLbR.position.set(halfL - 0.52, 1.26, -0.18);
+        var fLbB = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.28), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfacc15, emissiveIntensity: 1.7 })); fLbB.position.set(halfL - 0.52, 1.26, 0.18);
+        this.lightbars.push({ red: fLbR.material, blue: fLbB.material });
+        model.add(feWin, ladder, fLbR, fLbB);
+        this._addAlloyWheels(model, L, W, 0.24, 0.68);
+      } else if (v.type === 'bike' || v.type === 'scooter') {
+        var isScoot = v.type === 'scooter';
+        var bCol = isScoot ? 0x38bdf8 : 0xe11d48;
+        var frame = new THREE.Mesh(new THREE.BoxGeometry(L * 0.72, 0.34, 0.26), paintMat(bCol, 0.25, 0.3)); frame.position.y = 0.38;
+        var seat = new THREE.Mesh(new THREE.BoxGeometry(L * 0.42, 0.14, 0.28), paintMat(0x18181b, 0.8)); seat.position.set(-0.18, 0.58, 0);
+        var handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.54), chromeMat); handle.position.set(L * 0.24, 0.72, 0);
+        var bHl = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), hlMat); bHl.position.set(L * 0.38, 0.56, 0);
+        var twGeo = new THREE.CylinderGeometry(isScoot ? 0.18 : 0.24, isScoot ? 0.18 : 0.24, 0.12, 12); var twMat = paintMat(0x18181b, 0.9);
+        var twF = new THREE.Mesh(twGeo, twMat); twF.rotation.x = Math.PI / 2; twF.position.set(L * 0.32, isScoot ? 0.18 : 0.24, 0);
+        var twB = twF.clone(); twB.position.x = -L * 0.32;
+        model.add(frame, seat, handle, bHl, twF, twB);
       } else if (v.type === 'suv') {
         var sPts = [[-halfL, 0.2], [halfL, 0.2], [halfL, 0.52], [halfL - 0.42, 0.62], [halfL - 0.72, 1.02], [-halfL + 0.12, 1.02], [-halfL, 0.62]];
         model.add(createExtrudedCarBody(sPts, W * 0.92, 0.06, bodyMat));
@@ -1159,10 +1388,29 @@
 
       function tick(now) {
         self.rafId = requestAnimationFrame(tick);
-        if (self.paused) { lastTime = now; return; }
+        if (self.paused || self.contextLost) { lastTime = now; return; }
+        // Battery-friendly / low-preset frame-rate cap (~30 FPS)
+        var minStep = (self.batterySaver || self.quality === 'low') ? 32 : 0;
+        if (minStep > 0 && (now - self._lastFrameAt) < minStep) return;
+        self._lastFrameAt = now;
         var dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
         self.clock += dt;
+
+        // Animate monsoon rain streaks when in Rainy City
+        if (self.rainDrops && !self.reduceMotion) {
+          var arr = self.rainDrops.geometry.attributes.position.array;
+          for (var ri = 0; ri < arr.length; ri += 6) {
+            arr[ri + 1] -= dt * 16;
+            arr[ri + 4] -= dt * 16;
+            if (arr[ri + 4] < -0.5) {
+              var topY = 11 + Math.random() * 2;
+              arr[ri + 1] = topY;
+              arr[ri + 4] = topY - 0.85;
+            }
+          }
+          self.rainDrops.geometry.attributes.position.needsUpdate = true;
+        }
 
         // Forward timer tick to GameManager if running a timed mode!
         if (self.callbacks.onTick) self.callbacks.onTick(dt);

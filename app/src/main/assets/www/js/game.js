@@ -38,6 +38,8 @@
     moves: 0,
     state: 'idle', // idle | playing | paused | exiting | won | failed
     failReason: 'moves', // moves | time
+    signalOpen: true, // true = GREEN (or no signal); false = RED blocks exit!
+    lockMovesLeft: 0, // moves remaining before lockedVehicleId unlocks
     activeHint: null,
     hintUsedThisLevel: false,
     lastResult: null,
@@ -96,6 +98,8 @@
       this.moves = 0;
       this.state = 'playing';
       this.failReason = 'moves';
+      this.signalOpen = !cloned.hasSignal; // starts RED on signal levels!
+      this.lockMovesLeft = cloned.lockedVehicleId ? (cloned.unlockAfterMoves || 2) : 0;
       this.activeHint = null;
       this.hintUsedThisLevel = false;
       this.lastResult = null;
@@ -141,9 +145,23 @@
       return Solver.getSlideBounds(this.vehicles, id, this.currentLevel.gridSize);
     },
 
+    toggleSignal: function () {
+      if (!this.currentLevel || !this.currentLevel.hasSignal) return { ok: false, reason: 'No signal on this level' };
+      this.signalOpen = !this.signalOpen;
+      this._emit();
+      return { ok: true, signalOpen: this.signalOpen };
+    },
+
+    isVehicleLocked: function (id) {
+      return !!(this.currentLevel && this.currentLevel.lockedVehicleId === id && this.lockMovesLeft > 0);
+    },
+
     moveVehicle: function (id, newX, newY) {
       if (this.state !== 'playing' || !this.currentLevel) {
         return { ok: false, moved: false, reason: 'Game not active' };
+      }
+      if (this.isVehicleLocked(id)) {
+        return { ok: true, moved: false, locked: true, reason: 'Locked! Make ' + this.lockMovesLeft + ' more move(s) to unlock.' };
       }
       var v = this.getVehicle(id);
       if (!v) return { ok: false, moved: false, reason: 'Vehicle not found' };
@@ -171,14 +189,24 @@
       this.moves++;
       this.activeHint = null;
       SaveMgr.data.stats.totalMoves++;
+      var justUnlocked = false;
+      if (this.lockMovesLeft > 0) {
+        this.lockMovesLeft--;
+        if (this.lockMovesLeft === 0) justUnlocked = true;
+      }
 
       var hero = this.vehicles.find(function (item) { return item.isTarget; });
       var goalX = G - hero.len;
-      if (hero.x === goalX || Solver.canTargetExit(this.vehicles, G, this.currentLevel.exitRow)) {
+      var exitClear = (hero.x === goalX || Solver.canTargetExit(this.vehicles, G, this.currentLevel.exitRow));
+      if (exitClear && !this.signalOpen) {
+        // RED signal blocks exit crossing until switched GREEN!
+        return { ok: true, moved: true, won: false, failed: false, blockedBySignal: true, unlocked: justUnlocked, hitBoundary: false, vehicle: Object.assign({}, v) };
+      }
+      if (exitClear) {
         SaveMgr.data.stats.totalCarsCleared += this.vehicles.length;
         this.state = 'exiting';
         this._emit();
-        return { ok: true, moved: true, won: true, failed: false, hitBoundary: false, vehicle: Object.assign({}, v) };
+        return { ok: true, moved: true, won: true, failed: false, unlocked: justUnlocked, hitBoundary: false, vehicle: Object.assign({}, v) };
       }
 
       var mLimit = this.currentLevel.effectiveMoveLimit || this.currentLevel.moveLimit;
@@ -238,6 +266,17 @@
           SaveMgr.data.unlockedLevel = lv.id + 1;
         }
       }
+
+      // Record honest device-local best score entry
+      if (!Array.isArray(SaveMgr.data.localScores)) SaveMgr.data.localScores = [];
+      var scoreVal = (stars * 1000) + Math.max(0, (lv.optimalMoves * 100) - (this.moves * 40)) + coins;
+      SaveMgr.data.localScores.push({
+        label: (lv.isDaily ? 'Daily' : ('L' + lv.id)) + ' • ' + mode.name,
+        score: scoreVal,
+        date: SaveMgr.getTodayStr()
+      });
+      SaveMgr.data.localScores.sort(function (a, b) { return b.score - a.score; });
+      SaveMgr.data.localScores = SaveMgr.data.localScores.slice(0, 10);
 
       SaveMgr.save();
       this.state = 'won';
@@ -358,6 +397,9 @@
         chainProgress: this.modeQueue.length > 1 ? ((this.modeIndex + 1) + '/' + this.modeQueue.length) : null,
         moves: this.moves,
         canUndo: this.history.length > 0 && (!this.activeMode || this.activeMode.undo !== false),
+        signalOpen: this.signalOpen,
+        hasSignal: !!(this.currentLevel && this.currentLevel.hasSignal),
+        lockMovesLeft: this.lockMovesLeft,
         activeHint: this.activeHint,
         lastResult: this.lastResult
       };
