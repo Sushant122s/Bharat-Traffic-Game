@@ -1,25 +1,26 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 3,
-  "versionName": "2.0.0",
-  "title": "Bharat Traffic Escape v2.0.0 \u2014 HD Overhaul",
-  "releaseNotes": "Major update: 80 clean BFS-verified levels, 22 playable game modes, realistic sculpted 3D vehicles, Marine Drive Night theme, and Sushant Pandey creator watermark.",
+  "versionCode": 5,
+  "versionName": "4.0.0",
+  "title": "Bharat Traffic Escape v4.0.0 — Ultra Realistic Upgrade",
+  "releaseNotes": "Major V4.0 upgrade: 8 consolidated game modes, 100 strictly ascending BFS-verified levels (Easy to Extreme), strict sequential progression, 18 Indian vehicles with rotating wheels & headlight beams, dynamic weather, vehicle-specific horns, 4 quality presets (Low/Medium/High/Ultra), and hardened Play Store isolation.",
   "newFeatures": [
-    "50 new clean levels (80 total) with spacious non-congested boards",
-    "20 new playable game modes including Time Rush, Blitz, Par Perfect, No Undo, and Boss Gauntlet",
-    "Realistic sculpted beveled 3D vehicles with tinted glass & alloy rims",
-    "New Marine Drive Night environment with starry sky & promenade lamps",
-    "Hardened in-game OTA Update Manager"
+    "8 consolidated game modes: Classic, Extreme Challenge, Time Attack, Indian City, Emergency Rescue, Monsoon, Night Drive & Daily",
+    "100 strictly ascending BFS-verified levels (Easy avg 3.1 to Extreme avg 13.7 moves, zero duplicates)",
+    "Strict sequential level unlocking with anti-tamper save validation & fair Undo limits",
+    "18 Indian vehicles with rotating spoke wheels, chassis suspension pitch & headlight beam cones",
+    "Dynamic weather (fog, light/heavy rain, sunset), BHARAT FUEL pump, BUS STOP shelter & road dividers",
+    "Vehicle-specific horns, synthesized rain ambience & 4 quality presets (Low/Medium/High/Ultra)"
   ],
   "bugFixes": [
-    "Fixed mode and level filter tab clipping on narrow phones",
-    "Fixed tinted side windows visibility on sculpted vehicles",
-    "Fixed Highway NH-48 gantry sign & EXIT archway readability"
+    "Fixed v3.0 difficulty regression on Levels 81–100",
+    "Fixed scene3d fallback crash after migrating balanced preset to medium",
+    "Cleaned stale UI version/star defaults across index.html"
   ],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v2.0.0/bharat-traffic-escape-v2.0.0.apk",
-  "apkSize": 1026800,
-  "sha256": "ba0008649d3bd6717fee11ef9bf15a8f6556a99ba66b8805f30da3f779eaaa60",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.0.0/bharat-traffic-escape-v4.0.0.apk",
+  "apkSize": 1046135,
+  "sha256": "b86a64282f2d6287f01fdc5dbb25592220368bf757f6abfe94b3b20c92a6557d",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-25T12:22:01Z"
+  "publishedAt": "2026-12-25T17:34:33Z"
 }

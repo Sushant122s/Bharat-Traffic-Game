@@ -54,21 +54,22 @@ test('Rejects non-APK download URLs', () => {
 });
 
 test('Detects no update when installed versionCode >= manifest versionCode', () => {
-  assert.strictEqual(Updater.isNewerVersion(3, latestManifest).updateAvailable, false);
-  assert.strictEqual(Updater.isNewerVersion(5, latestManifest).updateAvailable, false);
+  assert.strictEqual(Updater.isNewerVersion(latestManifest.versionCode, latestManifest).updateAvailable, false);
+  assert.strictEqual(Updater.isNewerVersion(latestManifest.versionCode + 2, latestManifest).updateAvailable, false);
 });
 
 test('Detects optional update when newer versionCode available', () => {
-  const r = Updater.isNewerVersion(2, latestManifest);
+  const r = Updater.isNewerVersion(Math.max(1, latestManifest.versionCode - 1), latestManifest);
   assert.strictEqual(r.updateAvailable, true);
   assert.strictEqual(r.mandatory, false);
 });
 
 test('Detects mandatory update via flag OR minSupportedVersionCode', () => {
-  const mFlag = Object.assign({}, latestManifest, { versionCode: 5, mandatory: true });
-  assert.strictEqual(Updater.isNewerVersion(3, mFlag).mandatory, true);
-  const mMin = Object.assign({}, latestManifest, { versionCode: 5, minSupportedVersionCode: 4, mandatory: false });
-  assert.strictEqual(Updater.isNewerVersion(3, mMin).mandatory, true);
+  const vc = latestManifest.versionCode;
+  const mFlag = Object.assign({}, latestManifest, { versionCode: vc + 2, mandatory: true });
+  assert.strictEqual(Updater.isNewerVersion(vc, mFlag).mandatory, true);
+  const mMin = Object.assign({}, latestManifest, { versionCode: vc + 2, minSupportedVersionCode: vc + 1, mandatory: false });
+  assert.strictEqual(Updater.isNewerVersion(vc, mMin).mandatory, true);
 });
 
 test('FormatBytes renders KB and MB cleanly', () => {
