@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 8,
-  "versionName": "4.2.0",
-  "title": "Bharat Traffic Escape v4.2.0 \u2014 PBR Realism & Play Billing 7.1.1",
-  "releaseNotes": "Genuine Google Play Billing 7.1.1 (playStore flavor) with strict HTTPS server verification guard, PMREM sky/sun reflections, wet asphalt puddle roughnessMap, fog lamps & dual exhausts, Restore Purchases button, signal-exit/daily-date/star-timer/drop-grab bug fixes, and real gameplay screenshot verification.",
+  "versionCode": 9,
+  "versionName": "4.2.1",
+  "title": "Bharat Traffic Escape v4.2.1 \u2014 Visual Polish & UX Fixes",
+  "releaseNotes": "Screenshot-verified fixes: grounded vehicles (no floating drop-in on Menu/Time Attack), wrapped mode & environment filter tabs (no clipped labels), toast raised above watermark, accurate Level 1 tip, distinct colored delivery vans, and exact Par/Optimal move matching on Win screen.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.2.0/bharat-traffic-escape-v4.2.0.apk",
-  "apkSize": 1050535,
-  "sha256": "774b0ceca4ec1abea8ebd862a4d6a8058d390fe80bd5c78f3955f4a3f4782568",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.2.1/bharat-traffic-escape-v4.2.1.apk",
+  "apkSize": 1050563,
+  "sha256": "8222f7c8bb9d0c507e81d04d82968d9923d2b958b57f41ed81bd58154572da13",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-25T18:53:40Z"
+  "publishedAt": "2026-12-25T19:01:44Z"
 }
