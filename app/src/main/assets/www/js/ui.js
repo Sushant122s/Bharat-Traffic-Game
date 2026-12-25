@@ -341,6 +341,9 @@
       if (window.Scene3D && Scene3D.setSignalState) {
         Scene3D.setSignalState(snap.signalOpen !== false);
       }
+      if (window.Scene3D && Scene3D.setLockState) {
+        Scene3D.setLockState(lv.lockedVehicleId || null, snap.lockMovesLeft || 0);
+      }
 
       if ($('hud-tip')) {
         if (lv.hasSignal && !snap.signalOpen) {

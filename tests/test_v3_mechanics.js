@@ -122,6 +122,7 @@ test('Hardened WebView CSP & scroll rules verified', () => {
   assert.strictEqual(html.includes('0/90'), false, 'index.html must not show stale 0/90 stars default');
   assert.strictEqual(html.includes('v2.0.0'), false, 'index.html must not show stale v2.0.0 placeholder');
   assert.strictEqual(html.includes('v1.0.0'), false, 'index.html must not show stale v1.0.0 placeholder');
+  assert.ok(scene.includes('_addClearGlass') && scene.includes('_createPadlockBadge') && scene.includes('setLockState') && scene.includes('spawnRing'), 'Missing V4.1 vehicle clarity, padlock, or animation helpers');
 });
 
 console.log(`\n=== V3 MECHANICS SUMMARY: ${passed} passed, ${failed} failed ===`);

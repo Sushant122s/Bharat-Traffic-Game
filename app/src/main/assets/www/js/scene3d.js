@@ -1,4 +1,4 @@
-/* Bharat Traffic Escape v4.0 - HD Realistic Sculpted Low/Mid-Poly 3D Engine (Three.js) */
+/* Bharat Traffic Escape v4.1 - Ultra-Clear Professional 3D Vehicles, 3D Padlock & Smooth Animations */
 /* Features: Extruded beveled realistic vehicle silhouettes, 1024px PBR asphalt + bump maps,
    4 environments (Indian City, Modern Metro, Highway NH-48, Marine Drive Night),
    clean spacious de-congested car spacing, generous hitboxes & swipe-flick assist. */
@@ -312,7 +312,8 @@
     boardGroup: null, envGroup: null, cloudsGroup: null,
     vehicleGroup: null, guideGroup: null, fxGroup: null, hintGroup: null,
     boomArm: null, exitArrowMesh: null, lightbars: [], vehicleMeshes: {},
-    particles: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'medium',
+    particles: [], rings: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'medium',
+    lockedId: null, lockMovesLeft: 0, heroHalo: null,
     reduceMotion: false, batterySaver: false, contextLost: false, _lastFrameAt: 0,
     rafId: null, clock: 0, paused: false, orbitMode: true, exitAnim: null,
     shakeTime: 0, dragState: null, raycaster: null, groundPlane: null,
@@ -993,6 +994,115 @@
       model.add(plate);
     },
 
+    _addClearGlass: function (model, w, h, d, x, y, z, pillars) {
+      var glassMat = new THREE.MeshStandardMaterial({
+        color: 0x1e3a5f, roughness: 0.05, metalness: 0.88
+      });
+      var win = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glassMat);
+      win.position.set(x, y, z || 0);
+      model.add(win);
+      // Bright sky-glare reflection band across side glass for instant clarity
+      var glareMat = new THREE.MeshBasicMaterial({
+        color: 0xe0f2fe, transparent: true, opacity: 0.36
+      });
+      var gL = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, h * 0.24, 0.02), glareMat);
+      gL.position.set(x - w * 0.06, y + h * 0.16, (z || 0) + d / 2 + 0.008);
+      var gR = gL.clone();
+      gR.position.z = (z || 0) - d / 2 - 0.008;
+      model.add(gL, gR);
+      // Crisp vertical window pillars (B/C pillars)
+      if (pillars) {
+        var pilMat = paintMat(0x0f172a, 0.4, 0.5);
+        for (var pi = 1; pi <= pillars; pi++) {
+          var px = x - w / 2 + (w / (pillars + 1)) * pi;
+          var pil = new THREE.Mesh(new THREE.BoxGeometry(0.05, h + 0.02, d + 0.02), pilMat);
+          pil.position.set(px, y, z || 0);
+          model.add(pil);
+        }
+      }
+      return win;
+    },
+
+    _addBodyDetailing: function (model, L, W, halfL) {
+      var darkMat = paintMat(0x0f172a, 0.55, 0.35);
+      var chromeMat = paintMat(0xf1f5f9, 0.15, 0.92);
+      // Crisp front grille + chrome badge emblem
+      var grille = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, W * 0.48), darkMat);
+      grille.position.set(halfL + 0.035, 0.34, 0);
+      var badge = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.12), chromeMat);
+      badge.position.set(halfL + 0.04, 0.34, 0);
+      // Dual lower side rocker skirts for grounded stance
+      var skL = new THREE.Mesh(new THREE.BoxGeometry(L * 0.66, 0.05, 0.04), darkMat);
+      skL.position.set(0, 0.19, W * 0.48);
+      var skR = skL.clone(); skR.position.z = -W * 0.48;
+      model.add(grille, badge, skL, skR);
+    },
+
+    _createPadlockBadge: function (L, W) {
+      var g = new THREE.Group();
+      // Hazard floor frame around locked vehicle
+      var fMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+      var ring = new THREE.Mesh(new THREE.RingGeometry(Math.max(L, W) * 0.52, Math.max(L, W) * 0.58, 24), fMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.04;
+      g.add(ring);
+
+      // Floating crisp 3D golden padlock
+      var lockGrp = new THREE.Group();
+      var bodyMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.75 });
+      var shackleMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2, metalness: 0.9 });
+      var body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.18), bodyMat);
+      var band = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 0.2), paintMat(0xdc2626, 0.3));
+      band.position.y = -0.11;
+      var shackle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.042, 8, 16, Math.PI), shackleMat);
+      shackle.position.y = 0.18;
+      var hole = new THREE.Mesh(new THREE.CircleGeometry(0.055, 10), paintMat(0x0f172a));
+      hole.position.set(0, 0.02, 0.098);
+      var holeB = hole.clone(); holeB.position.z = -0.098; holeB.rotation.y = Math.PI;
+      lockGrp.add(body, band, shackle, hole, holeB);
+      lockGrp.position.y = 1.95;
+      g.add(lockGrp);
+      g.userData = { lockGrp: lockGrp, shackle: shackle, ring: ring };
+      return g;
+    },
+
+    setLockState: function (lockedId, movesLeft) {
+      var prevId = this.lockedId;
+      var prevLeft = this.lockMovesLeft;
+      this.lockedId = lockedId || null;
+      this.lockMovesLeft = movesLeft || 0;
+      var self = this;
+      Object.keys(this.vehicleMeshes).forEach(function (id) {
+        var entry = self.vehicleMeshes[id];
+        if (!entry) return;
+        var shouldLock = (self.lockedId === id && self.lockMovesLeft > 0);
+        if (shouldLock && !entry.lockBadge) {
+          var badge = self._createPadlockBadge(entry.data.len * CELL - 0.3, CELL * 0.62);
+          entry.group.add(badge);
+          entry.lockBadge = badge;
+        } else if (!shouldLock && entry.lockBadge) {
+          // Unlock burst animation!
+          if (prevId === id && prevLeft > 0) {
+            self.spawnBurst(entry.group.position.x, 1.85, entry.group.position.z, 0xfacc15, 14);
+            self.spawnRing(entry.group.position.x, 0.25, entry.group.position.z, 0x22c55e, 1.9);
+          }
+          entry.group.remove(entry.lockBadge);
+          entry.lockBadge = null;
+        }
+      });
+    },
+
+    spawnRing: function (x, y, z, color, maxScale) {
+      var geo = new THREE.RingGeometry(0.32, 0.44, 24);
+      var mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(x, y, z);
+      mesh.userData = { life: 0.55, maxLife: 0.55, maxScale: maxScale || 2.4 };
+      this.fxGroup.add(mesh);
+      this.rings.push(mesh);
+    },
+
     _buildVehicleMesh: function (v, heroSkin, idx) {
       var root = new THREE.Group();
       var model = new THREE.Group();
@@ -1004,11 +1114,14 @@
       var accentColor = v.isTarget && heroSkin ? heroSkin.accent : '#ffffff';
       var trimColor = v.isTarget && heroSkin ? heroSkin.trim : '#16a34a';
 
-      var bodyMat = paintMat(bodyColor, v.isTarget ? 0.18 : 0.25, v.isTarget ? 0.40 : 0.28);
-      var glassMat = paintMat(0x0f172a, 0.06, 0.78);
-      var chromeMat = paintMat(0xe2e8f0, 0.18, 0.9);
-      var hlMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfde047, emissiveIntensity: 1.15 });
-      var tlMat = new THREE.MeshStandardMaterial({ color: 0xfca5a5, emissive: 0xef4444, emissiveIntensity: 0.95 });
+      // Crisp automotive metallic paint separation (never muddy grey!)
+      var bodyMat = paintMat(bodyColor, v.isTarget ? 0.14 : 0.20, v.isTarget ? 0.46 : 0.32);
+      var glassMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.05, metalness: 0.86 });
+      var chromeMat = paintMat(0xf1f5f9, 0.14, 0.92);
+      var hlMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfde047, emissiveIntensity: 1.35 });
+      var tlMat = new THREE.MeshStandardMaterial({ color: 0xfca5a5, emissive: 0xef4444, emissiveIntensity: 1.0 });
+      root.userData.tailMat = tlMat;
+      root.userData.isEmergency = (v.type === 'ambulance' || v.type === 'police' || v.type === 'fire_engine');
 
       this._addContactShadow(model, L, W);
 
@@ -1020,13 +1133,12 @@
           : [[-halfL, 0.18], [halfL, 0.18], [halfL, 0.44], [halfL - 0.44, 0.56], [halfL - 0.78, 0.86], [-halfL + 0.68, 0.86], [-halfL + 0.34, 0.56], [-halfL, 0.50]];
         model.add(createExtrudedCarBody(pts, W * 0.88, 0.06, bodyMat));
 
-        // Recessed tinted windshield / side glass block (pops cleanly past extruded bevels)
-        var win = new THREE.Mesh(new THREE.BoxGeometry(L * (isHatch ? 0.56 : 0.48), 0.23, W * 1.06), glassMat);
-        win.position.set(isHatch ? -0.14 : -0.02, 0.70, 0);
-        model.add(win);
+        // Crisp sky-reflective automotive glass with B-pillar!
+        this._addClearGlass(model, L * (isHatch ? 0.56 : 0.48), 0.24, W * 1.06, isHatch ? -0.14 : -0.02, 0.70, 0, 1);
+        this._addBodyDetailing(model, L, W, halfL);
 
         // Chrome bumpers & grille
-        var bumperF = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, W * 0.96), chromeMat); bumperF.position.set(halfL + 0.02, 0.26, 0);
+        var bumperF = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, W * 0.96), chromeMat); bumperF.position.set(halfL + 0.02, 0.24, 0);
         var bumperB = bumperF.clone(); bumperB.position.x = -halfL - 0.02;
         model.add(bumperF, bumperB);
 
@@ -1044,28 +1156,32 @@
         this._addPlate(model, halfL + 0.07, 0.28, 0, Math.PI / 2, idx || 0);
 
         if (v.isTarget) {
-          // Tricolor hero racing stripes + rear sport spoiler + glowing floor halo
+          // Tricolor hero racing stripes + rear sport spoiler + animated golden floor halo
           var st1 = new THREE.Mesh(new THREE.BoxGeometry(L * 0.94, 0.025, 0.16), paintMat(accentColor, 0.2)); st1.position.set(0, 0.895, 0);
           var st2 = new THREE.Mesh(new THREE.BoxGeometry(L * 0.48, 0.028, 0.09), paintMat(trimColor, 0.2)); st2.position.set(-0.02, 0.91, 0);
-          var hoodArrow = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 3), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfde047, emissiveIntensity: 0.7 }));
+          var hoodArrow = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 3), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfde047, emissiveIntensity: 0.9 }));
           hoodArrow.rotation.z = -Math.PI / 2; hoodArrow.rotation.y = Math.PI / 2; hoodArrow.scale.set(0.9, 1, 0.22); hoodArrow.position.set(halfL - 0.26, 0.56, 0);
           var spoiler = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, W * 0.92), paintMat(0x0f172a, 0.3)); spoiler.position.set(-halfL + 0.1, 0.68, 0);
-          var halo = new THREE.Mesh(new THREE.PlaneGeometry(L + 0.36, W + 0.34), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+          var halo = new THREE.Mesh(new THREE.PlaneGeometry(L + 0.42, W + 0.38), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.48, side: THREE.DoubleSide }));
           halo.rotation.x = -Math.PI / 2; halo.position.y = 0.03;
+          this.heroHalo = halo;
           model.add(halo, st1, st2, hoodArrow, spoiler);
         }
         this._addAlloyWheels(model, L, W, 0.19, 0.44);
       } else if (v.type === 'sedan' || v.type === 'hatch' || v.type === 'ev_car') {
         var isHatch = v.type === 'hatch';
-        var cMat = v.type === 'ev_car' ? paintMat(0x06b6d4, 0.16, 0.42) : bodyMat;
+        var cMat = v.type === 'ev_car' ? paintMat(0x06b6d4, 0.14, 0.44) : bodyMat;
         var ptsC = isHatch
           ? [[-halfL, 0.18], [halfL, 0.18], [halfL, 0.44], [halfL - 0.36, 0.56], [halfL - 0.68, 0.88], [-halfL + 0.32, 0.88], [-halfL + 0.05, 0.52], [-halfL, 0.36]]
           : [[-halfL, 0.18], [halfL, 0.18], [halfL, 0.44], [halfL - 0.44, 0.56], [halfL - 0.78, 0.86], [-halfL + 0.68, 0.86], [-halfL + 0.34, 0.56], [-halfL, 0.50]];
         model.add(createExtrudedCarBody(ptsC, W * 0.88, 0.06, cMat));
-        var winC = new THREE.Mesh(new THREE.BoxGeometry(L * 0.5, 0.23, W * 1.06), glassMat); winC.position.set(isHatch ? -0.14 : -0.02, 0.7, 0);
+        this._addClearGlass(model, L * 0.5, 0.24, W * 1.06, isHatch ? -0.14 : -0.02, 0.7, 0, 1);
+        this._addBodyDetailing(model, L, W, halfL);
         var hlC1 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.18), hlMat); hlC1.position.set(halfL + 0.03, 0.38, -W * 0.3);
         var hlC2 = hlC1.clone(); hlC2.position.z = W * 0.3;
-        model.add(winC, hlC1, hlC2);
+        var tlC1 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.18), tlMat); tlC1.position.set(-halfL - 0.03, 0.38, -W * 0.3);
+        var tlC2 = tlC1.clone(); tlC2.position.z = W * 0.3;
+        model.add(hlC1, hlC2, tlC1, tlC2);
         if (v.type === 'ev_car') {
           var evBar = new THREE.Mesh(new THREE.BoxGeometry(L * 0.82, 0.04, W * 0.96), paintMat(0x22c55e, 0.2));
           evBar.position.y = 0.24; model.add(evBar);
@@ -1073,10 +1189,11 @@
         this._addAlloyWheels(model, L, W, 0.19, 0.44);
       } else if (v.type === 'premium_suv') {
         var psPts = [[-halfL, 0.2], [halfL, 0.2], [halfL, 0.58], [halfL - 0.38, 0.66], [halfL - 0.64, 1.08], [-halfL + 0.1, 1.08], [-halfL, 0.66]];
-        model.add(createExtrudedCarBody(psPts, W * 0.94, 0.06, paintMat(0x1e293b, 0.16, 0.5)));
-        var psWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.66, 0.28, W * 1.1), glassMat); psWin.position.set(-0.06, 0.86, 0);
+        model.add(createExtrudedCarBody(psPts, W * 0.94, 0.06, paintMat(0x273549, 0.14, 0.55)));
+        this._addClearGlass(model, L * 0.66, 0.28, W * 1.1, -0.06, 0.86, 0, 2);
+        this._addBodyDetailing(model, L, W, halfL);
         var psLed = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, W * 0.86), hlMat); psLed.position.set(halfL + 0.03, 0.48, 0);
-        model.add(psWin, psLed);
+        model.add(psLed);
         this._addAlloyWheels(model, L, W, 0.23, 0.46);
       } else if (v.type === 'e_rickshaw') {
         var erBase = createExtrudedCarBody([[-halfL, 0.18], [halfL, 0.18], [halfL, 0.46], [-halfL, 0.46]], W * 0.8, 0.04, paintMat(0x0284c7, 0.28, 0.2));
@@ -1092,17 +1209,19 @@
         this._addAlloyWheels(model, L, W, 0.16, 0.42);
       } else if (v.type === 'school_bus') {
         var sbPts = [[-halfL, 0.22], [halfL, 0.22], [halfL, 1.18], [halfL - 0.14, 1.32], [-halfL + 0.1, 1.32], [-halfL, 1.18]];
-        model.add(createExtrudedCarBody(sbPts, W * 0.96, 0.07, paintMat(0xfacc15, 0.32, 0.1)));
-        var sbWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.94, 0.38, W * 1.14), glassMat); sbWin.position.y = 0.88;
+        model.add(createExtrudedCarBody(sbPts, W * 0.96, 0.07, paintMat(0xfacc15, 0.24, 0.14)));
+        this._addClearGlass(model, L * 0.94, 0.38, W * 1.14, 0, 0.88, 0, 4);
+        this._addBodyDetailing(model, L, W, halfL);
         var sbBand = new THREE.Mesh(new THREE.BoxGeometry(L * 1.01, 0.12, W * 1.15), paintMat(0x111827)); sbBand.position.y = 0.52;
-        model.add(sbWin, sbBand);
+        model.add(sbBand);
         this._addAlloyWheels(model, L, W, 0.24, 0.72);
       } else if (v.type === 'van') {
         var vPts = [[-halfL, 0.2], [halfL, 0.2], [halfL, 0.72], [halfL - 0.34, 0.98], [-halfL, 0.98]];
-        model.add(createExtrudedCarBody(vPts, W * 0.9, 0.06, paintMat(0xf8fafc, 0.32, 0.15)));
+        model.add(createExtrudedCarBody(vPts, W * 0.9, 0.06, paintMat(0xf8fafc, 0.22, 0.18)));
         var vBand = new THREE.Mesh(new THREE.BoxGeometry(L * 0.98, 0.14, W * 1.05), paintMat(0xf97316)); vBand.position.y = 0.44;
-        var vWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.28, 0.28, W * 1.08), glassMat); vWin.position.set(halfL - 0.52, 0.76, 0);
-        model.add(vBand, vWin);
+        this._addClearGlass(model, L * 0.28, 0.28, W * 1.08, halfL - 0.52, 0.76, 0, 0);
+        this._addBodyDetailing(model, L, W, halfL);
+        model.add(vBand);
         this._addAlloyWheels(model, L, W, 0.2, 0.46);
       } else if (v.type === 'mini_truck') {
         var mcPts = [[0.0, 0.2], [halfL, 0.2], [halfL, 0.78], [halfL - 0.24, 0.98], [0.0, 0.98]];
@@ -1124,23 +1243,25 @@
         model.add(trHood, trSeat, trEx, bigW1, bigW2, smW1, smW2);
       } else if (v.type === 'police') {
         var polPts = [[-halfL, 0.2], [halfL, 0.2], [halfL, 0.52], [halfL - 0.42, 0.62], [halfL - 0.7, 1.0], [-halfL + 0.12, 1.0], [-halfL, 0.62]];
-        model.add(createExtrudedCarBody(polPts, W * 0.92, 0.06, paintMat(0xf8fafc, 0.25, 0.2)));
-        var polWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.62, 0.26, W * 1.1), glassMat); polWin.position.set(-0.08, 0.82, 0);
+        model.add(createExtrudedCarBody(polPts, W * 0.92, 0.06, paintMat(0xf8fafc, 0.2, 0.22)));
+        this._addClearGlass(model, L * 0.62, 0.26, W * 1.1, -0.08, 0.82, 0, 1);
+        this._addBodyDetailing(model, L, W, halfL);
         var polStripe = new THREE.Mesh(new THREE.BoxGeometry(L * 1.01, 0.12, W * 1.04), paintMat(0x1d4ed8)); polStripe.position.y = 0.42;
         var pbR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.26), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.6 })); pbR.position.set(0.05, 1.08, -0.14);
         var pbB = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.26), new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 1.6 })); pbB.position.set(0.05, 1.08, 0.14);
         this.lightbars.push({ red: pbR.material, blue: pbB.material });
-        model.add(polWin, polStripe, pbR, pbB);
+        model.add(polStripe, pbR, pbB);
         this._addAlloyWheels(model, L, W, 0.22, 0.46);
       } else if (v.type === 'fire_engine') {
         var fePts = [[-halfL, 0.22], [halfL, 0.22], [halfL, 1.05], [halfL - 0.18, 1.18], [-halfL, 1.18]];
-        model.add(createExtrudedCarBody(fePts, W * 0.96, 0.07, paintMat(0xdc2626, 0.26, 0.2)));
-        var feWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.28, 0.34, W * 1.12), glassMat); feWin.position.set(halfL - 0.56, 0.86, 0);
+        model.add(createExtrudedCarBody(fePts, W * 0.96, 0.07, paintMat(0xdc2626, 0.20, 0.25)));
+        this._addClearGlass(model, L * 0.28, 0.34, W * 1.12, halfL - 0.56, 0.86, 0, 0);
+        this._addBodyDetailing(model, L, W, halfL);
         var ladder = new THREE.Mesh(new THREE.BoxGeometry(L * 0.72, 0.12, 0.32), chromeMat); ladder.position.set(-0.34, 1.28, 0);
         var fLbR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.28), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.7 })); fLbR.position.set(halfL - 0.52, 1.26, -0.18);
         var fLbB = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.28), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfacc15, emissiveIntensity: 1.7 })); fLbB.position.set(halfL - 0.52, 1.26, 0.18);
         this.lightbars.push({ red: fLbR.material, blue: fLbB.material });
-        model.add(feWin, ladder, fLbR, fLbB);
+        model.add(ladder, fLbR, fLbB);
         this._addAlloyWheels(model, L, W, 0.24, 0.68);
       } else if (v.type === 'bike' || v.type === 'scooter') {
         var isScoot = v.type === 'scooter';
@@ -1156,12 +1277,13 @@
       } else if (v.type === 'suv') {
         var sPts = [[-halfL, 0.2], [halfL, 0.2], [halfL, 0.52], [halfL - 0.42, 0.62], [halfL - 0.72, 1.02], [-halfL + 0.12, 1.02], [-halfL, 0.62]];
         model.add(createExtrudedCarBody(sPts, W * 0.92, 0.06, bodyMat));
-        var sWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.64, 0.28, W * 1.10), glassMat); sWin.position.set(-0.08, 0.82, 0);
+        this._addClearGlass(model, L * 0.64, 0.28, W * 1.10, -0.08, 0.82, 0, 2);
+        this._addBodyDetailing(model, L, W, halfL);
         var rack = new THREE.Mesh(new THREE.BoxGeometry(L * 0.48, 0.05, W * 0.72), chromeMat); rack.position.set(-0.14, 1.11, 0);
         var spare = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.14, 12), paintMat(0x18181b, 0.85)); spare.rotation.z = Math.PI / 2; spare.position.set(-halfL - 0.06, 0.54, 0);
         var shl1 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 0.18), hlMat); shl1.position.set(halfL + 0.03, 0.44, -W * 0.32);
         var shl2 = shl1.clone(); shl2.position.z = W * 0.32;
-        model.add(sWin, rack, spare, shl1, shl2);
+        model.add(rack, spare, shl1, shl2);
         this._addAlloyWheels(model, L, W, 0.22, 0.46);
       } else if (v.type === 'auto') {
         // Realistic Curved Indian Auto-Rickshaw (green body + curved yellow canopy!)
@@ -1181,38 +1303,41 @@
       } else if (v.type === 'bus') {
         var bPts = [[-halfL, 0.22], [halfL, 0.22], [halfL, 1.18], [halfL - 0.14, 1.32], [-halfL + 0.1, 1.32], [-halfL, 1.18]];
         model.add(createExtrudedCarBody(bPts, W * 0.96, 0.07, bodyMat));
-        var bWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.95, 0.4, W * 1.14), glassMat); bWin.position.y = 0.88;
-        var bStripe = new THREE.Mesh(new THREE.BoxGeometry(L * 1.01, 0.11, W * 1.15), paintMat(0xfde047, 0.3)); bStripe.position.y = 0.52;
+        this._addClearGlass(model, L * 0.95, 0.4, W * 1.14, 0, 0.88, 0, 4);
+        this._addBodyDetailing(model, L, W, halfL);
+        var bStripe = new THREE.Mesh(new THREE.BoxGeometry(L * 1.01, 0.11, W * 1.15), paintMat(0xfde047, 0.25)); bStripe.position.y = 0.52;
         var acUnit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, W * 0.62), chromeMat); acUnit.position.set(0, 1.4, 0);
         var route = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, W * 0.68), hlMat); route.position.set(halfL + 0.04, 1.14, 0);
-        model.add(bWin, bStripe, acUnit, route);
+        model.add(bStripe, acUnit, route);
         this._addAlloyWheels(model, L, W, 0.24, 0.72);
       } else if (v.type === 'truck') {
         // Indian Highway Truck with rounded cab, painted crown & slatted cargo tarp
         var tCab = [[-0.2, 0.22], [halfL, 0.22], [halfL, 0.88], [halfL - 0.24, 1.12], [0.4, 1.12], [0.35, 0.95], [-0.2, 0.95]];
         model.add(createExtrudedCarBody(tCab, W * 0.94, 0.06, bodyMat));
-        var crown = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, W * 0.88), paintMat(0xfacc15, 0.3)); crown.position.set(halfL - 0.32, 1.24, 0);
-        var cGlass = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, W * 0.86), glassMat); cGlass.position.set(halfL + 0.02, 0.8, 0);
+        var crown = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, W * 0.88), paintMat(0xfacc15, 0.25)); crown.position.set(halfL - 0.32, 1.24, 0);
+        this._addClearGlass(model, 0.12, 0.34, W * 0.86, halfL + 0.02, 0.8, 0, 0);
+        this._addBodyDetailing(model, L, W, halfL);
         var cargoLen = L - 1.12;
-        var cargo = new THREE.Mesh(new THREE.BoxGeometry(cargoLen, 1.05, W * 1.02), paintMat(0xb45309, 0.7)); cargo.position.set(-0.56, 0.76, 0); cargo.castShadow = true;
-        var tarp = new THREE.Mesh(new THREE.BoxGeometry(cargoLen * 0.96, 0.2, W * 0.96), paintMat(0x0ea5e9, 0.45)); tarp.position.set(-0.56, 1.36, 0);
-        var band = new THREE.Mesh(new THREE.BoxGeometry(cargoLen * 1.01, 0.14, W * 1.04), paintMat(0xfde047, 0.35)); band.position.set(-0.56, 0.56, 0);
-        model.add(crown, cGlass, cargo, tarp, band);
+        var cargo = new THREE.Mesh(new THREE.BoxGeometry(cargoLen, 1.05, W * 1.02), paintMat(0xc2410c, 0.58)); cargo.position.set(-0.56, 0.76, 0); cargo.castShadow = true;
+        var tarp = new THREE.Mesh(new THREE.BoxGeometry(cargoLen * 0.96, 0.2, W * 0.96), paintMat(0x0ea5e9, 0.38)); tarp.position.set(-0.56, 1.36, 0);
+        var band = new THREE.Mesh(new THREE.BoxGeometry(cargoLen * 1.01, 0.14, W * 1.04), paintMat(0xfde047, 0.3)); band.position.set(-0.56, 0.56, 0);
+        model.add(crown, cargo, tarp, band);
         this._addAlloyWheels(model, L, W, 0.24, 0.62);
       } else {
         // Emergency Ambulance
         var emPts = [[-halfL, 0.2], [halfL, 0.2], [halfL, 0.76], [halfL - 0.34, 1.0], [-halfL + 0.08, 1.0], [-halfL, 0.88]];
-        model.add(createExtrudedCarBody(emPts, W * 0.92, 0.06, paintMat(0xffffff, 0.24, 0.16)));
-        var rBand = new THREE.Mesh(new THREE.BoxGeometry(L * 1.01, 0.14, W * 0.98), paintMat(0xef4444, 0.3)); rBand.position.y = 0.46;
-        var eWin = new THREE.Mesh(new THREE.BoxGeometry(L * 0.30, 0.28, W * 1.10), glassMat); eWin.position.set(halfL - 0.52, 0.78, 0);
+        model.add(createExtrudedCarBody(emPts, W * 0.92, 0.06, paintMat(0xffffff, 0.18, 0.2)));
+        var rBand = new THREE.Mesh(new THREE.BoxGeometry(L * 1.01, 0.14, W * 0.98), paintMat(0xef4444, 0.25)); rBand.position.y = 0.46;
+        this._addClearGlass(model, L * 0.30, 0.28, W * 1.10, halfL - 0.52, 0.78, 0, 0);
+        this._addBodyDetailing(model, L, W, halfL);
         var cross1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, W * 1.0), paintMat(0xdc2626)); cross1.position.set(-halfL * 0.3, 0.72, 0);
         var cross2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.32, W * 1.0), paintMat(0xdc2626)); cross2.position.set(-halfL * 0.3, 0.72, 0);
-        var lbRed = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.26), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.5 }));
+        var lbRed = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.26), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.6 }));
         lbRed.position.set(halfL - 0.64, 1.09, -0.14);
-        var lbBlue = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.26), new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 1.5 }));
+        var lbBlue = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.26), new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 1.6 }));
         lbBlue.position.set(halfL - 0.64, 1.09, 0.14);
         this.lightbars.push({ red: lbRed.material, blue: lbBlue.material });
-        model.add(rBand, eWin, cross1, cross2, lbRed, lbBlue);
+        model.add(rBand, cross1, cross2, lbRed, lbBlue);
         this._addAlloyWheels(model, L, W, 0.21, 0.46);
       }
 
@@ -1289,6 +1414,9 @@
       this.vehicleMeshes = {};
       this.lightbars = [];
       this.exitAnim = null;
+      this.heroHalo = null;
+      this.lockedId = null;
+      this.lockMovesLeft = 0;
       if (this.boomArm) this.boomArm.rotation.x = -0.05;
 
       for (var i = 0; i < vehicles.length; i++) {
@@ -1296,8 +1424,16 @@
         var mesh = this._buildVehicleMesh(v, this.heroSkin, i);
         this.vehicleGroup.add(mesh);
         var wp = gridToWorld(v.x, v.y, v.len, v.dir);
-        this.vehicleMeshes[v.id] = { group: mesh, data: Object.assign({}, v), targetX: wp.x, targetZ: wp.z, baseY: 0, idx: i };
+        var startDrop = this.reduceMotion ? 0 : (1.9 + i * 0.16);
+        mesh.position.y = startDrop;
+        this.vehicleMeshes[v.id] = {
+          group: mesh, data: Object.assign({}, v),
+          targetX: wp.x, targetZ: wp.z, baseY: 0, idx: i,
+          dropY: startDrop, dropVel: 0, dropDelay: this.reduceMotion ? 0 : (i * 0.035),
+          brakeFlash: 0, lockBadge: null
+        };
       }
+      this.setLockState(level.lockedVehicleId || null, level.lockedVehicleId ? (level.unlockAfterMoves || 2) : 0);
     },
 
     refreshHeroSkin: function (skinObj) {
@@ -1359,7 +1495,8 @@
     honkHeroBounce: function () {
       var hero = this.vehicleMeshes['HERO'];
       if (!hero) return;
-      hero.group.position.y = 0.25;
+      hero.group.position.y = 0.30;
+      this.spawnRing(hero.group.position.x, 0.22, hero.group.position.z, 0xfde047, 2.5);
       this.spawnBurst(hero.group.position.x, 1.0, hero.group.position.z, 0xfde047, 8);
     },
 
@@ -1367,6 +1504,7 @@
       this.shakeTime = 0.15;
       var entry = this.vehicleMeshes[vehicleId];
       if (!entry) return;
+      entry.brakeFlash = 0.4;
       this.spawnBurst(entry.group.position.x, 0.5, entry.group.position.z, 0xfbbf24, 6);
     },
 
@@ -1542,9 +1680,22 @@
             entry.group.position.x += (entry.targetX - entry.group.position.x) * lf;
             entry.group.position.z += (entry.targetZ - entry.group.position.z) * lf;
           }
-          entry.group.position.y += (entry.baseY - entry.group.position.y) * lf;
+          // Live drop-in bounce, wheel rotation, suspension pitch, brake-light flare & lock bob!
+          if (entry.dropDelay > 0) {
+            entry.dropDelay = Math.max(0, entry.dropDelay - dt);
+          } else if (entry.dropY > 0 || Math.abs(entry.dropVel) > 0.01) {
+            entry.dropVel -= 24.0 * dt;
+            entry.dropY += entry.dropVel * dt;
+            if (entry.dropY <= 0) {
+              entry.dropY = 0;
+              entry.dropVel = Math.abs(entry.dropVel) > 2.2 ? -entry.dropVel * 0.28 : 0;
+            }
+          }
 
-          // Live wheel rotation & subtle chassis suspension pitch proportional to displacement!
+          var idlePurr = (!self.reduceMotion && (id === 'HERO' || entry.group.userData.isEmergency))
+            ? Math.sin(self.clock * 14 + entry.idx) * 0.008 : 0;
+          entry.group.position.y += ((entry.baseY + entry.dropY + idlePurr) - entry.group.position.y) * lf;
+
           var dx = entry.group.position.x - prevX;
           var dz = entry.group.position.z - prevZ;
           var movedDist = (entry.data.dir === 'H') ? dx : dz;
@@ -1557,7 +1708,7 @@
               }
             }
             if (modelGrp && !self.reduceMotion) {
-              var targetPitch = Math.max(-0.045, Math.min(0.045, movedDist * 0.28));
+              var targetPitch = Math.max(-0.055, Math.min(0.055, movedDist * 0.34));
               modelGrp.rotation.z += (targetPitch - modelGrp.rotation.z) * Math.min(1, dt * 14);
             }
           } else {
@@ -1566,7 +1717,47 @@
               mg.rotation.z *= Math.max(0, 1 - dt * 12);
             }
           }
+
+          // Dynamic brake-light glow
+          if (entry.brakeFlash > 0) {
+            entry.brakeFlash = Math.max(0, entry.brakeFlash - dt);
+            if (entry.group.userData.tailMat) {
+              entry.group.userData.tailMat.emissiveIntensity = 1.0 + entry.brakeFlash * 4.0;
+            }
+          }
+
+          // Animate floating 3D padlock badge!
+          if (entry.lockBadge && entry.lockBadge.userData && entry.lockBadge.userData.lockGrp) {
+            var lg = entry.lockBadge.userData.lockGrp;
+            lg.position.y = 1.95 + Math.sin(self.clock * 4.2) * 0.12;
+            lg.rotation.y = Math.sin(self.clock * 1.8) * 0.35;
+            if (entry.lockBadge.userData.ring) {
+              var rs = 1.0 + Math.sin(self.clock * 5.0) * 0.05;
+              entry.lockBadge.userData.ring.scale.set(rs, rs, 1);
+            }
+          }
         });
+
+        // Pulse hero car golden floor halo for unmistakable target clarity
+        if (self.heroHalo && !self.reduceMotion) {
+          self.heroHalo.material.opacity = 0.38 + Math.sin(self.clock * 4.5) * 0.14;
+        }
+
+        // Expanding soundwave / unlock rings
+        for (var rIdx = self.rings.length - 1; rIdx >= 0; rIdx--) {
+          var rg = self.rings[rIdx];
+          rg.userData.life -= dt;
+          var rp = 1 - Math.max(0, rg.userData.life / rg.userData.maxLife);
+          var sc = 0.6 + rp * rg.userData.maxScale;
+          rg.scale.set(sc, sc, 1);
+          rg.material.opacity = (1 - rp) * 0.85;
+          if (rg.userData.life <= 0) {
+            self.fxGroup.remove(rg);
+            rg.geometry.dispose();
+            rg.material.dispose();
+            self.rings.splice(rIdx, 1);
+          }
+        }
 
         var flash = Math.sin(self.clock * 11) > 0;
         for (var li = 0; li < self.lightbars.length; li++) {
@@ -1592,7 +1783,13 @@
           if (self.boomArm) self.boomArm.rotation.x += (-Math.PI / 2.2 - self.boomArm.rotation.x) * Math.min(1, dt * 8);
           var p = Math.min(1, self.exitAnim.elapsed / 1.0);
           var hero = self.vehicleMeshes['HERO'];
-          if (hero) hero.group.position.x = self.exitAnim.startX + (self.exitAnim.endX - self.exitAnim.startX) * (p * p);
+          if (hero) {
+            var prevHX = hero.group.position.x;
+            hero.group.position.x = self.exitAnim.startX + (self.exitAnim.endX - self.exitAnim.startX) * (p * p);
+            if (!self.reduceMotion && Math.random() < 0.35) {
+              self.spawnBurst(prevHX - 1.0, 0.22, hero.group.position.z, 0xe2e8f0, 1);
+            }
+          }
           if (p >= 1) { var cb = self.exitAnim.onComplete; self.exitAnim = null; if (cb) cb(); }
         }
         for (var pi = self.particles.length - 1; pi >= 0; pi--) {

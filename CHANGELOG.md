@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.1.0] — 2026-12-25 *(Ultra-Clear Vehicles, 3D Lock Badge & Proper Animations — Live OTA)*
+### Added & Improved
+- **Ultra-Clear Automotive Glass & Body Detailing:** Added sky-reflective glass glare bands, vertical B/C window pillars, dark front grilles, chrome emblem badges, and side rocker skirts across all cars, SUVs, vans, buses, trucks, police cruisers, fire engines, and ambulances.
+- **Professional Floating 3D Padlock Badge:** Locked vehicles now display a hovering golden/red 3D padlock with an animated hazard ring on the asphalt, popping open with a golden spark + ring burst when unlocked!
+- **Smooth Animations:** Staggered elastic board drop-in cascade, hero/emergency idle engine purr, pulsing golden hero floor halo, dynamic red brake-light flare on bump/stop, expanding golden honk soundwave ring, rotating spoke wheels, and smooth suspension pitch.
+
 ## [4.0.1] — 2026-12-25 *(OTA Hotfix — Live Release)*
 ### Fixed
 - **CRITICAL OTA Fix:** `UpdateManager.java` was omitting `packageName` in the `update_available` JSON event passed to `js/updater.js`, causing **`Package identity mismatch.`** when players tapped **Download Update** inside the app. Added `out.put("packageName", m.getString("packageName"))` plus a permanent regression test in `tests/test_ota.js`.
