@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 7,
-  "versionName": "4.1.0",
-  "title": "Bharat Traffic Escape v4.1.0 \u2014 Clear Vehicles, 3D Lock & Animations",
-  "releaseNotes": "Ultra-clear automotive glass with sky-glare & B/C pillars, front grilles/chrome emblems/rocker skirts across all vehicles, floating 3D golden padlock badge with unlock pop burst, staggered drop-in bounce, idle engine purr, pulsing hero halo, brake-light flare, expanding honk soundwave ring, and exit tire puffs.",
+  "versionCode": 8,
+  "versionName": "4.2.0",
+  "title": "Bharat Traffic Escape v4.2.0 \u2014 PBR Realism & Play Billing 7.1.1",
+  "releaseNotes": "Genuine Google Play Billing 7.1.1 (playStore flavor) with strict HTTPS server verification guard, PMREM sky/sun reflections, wet asphalt puddle roughnessMap, fog lamps & dual exhausts, Restore Purchases button, signal-exit/daily-date/star-timer/drop-grab bug fixes, and real gameplay screenshot verification.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.1.0/bharat-traffic-escape-v4.1.0.apk",
-  "apkSize": 1048295,
-  "sha256": "2319db2ce6ca0944d2cf33df4398e17b79877adb895ff1bb98d7bb8fe205e61f",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.2.0/bharat-traffic-escape-v4.2.0.apk",
+  "apkSize": 1050535,
+  "sha256": "774b0ceca4ec1abea8ebd862a4d6a8058d390fe80bd5c78f3955f4a3f4782568",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-25T18:26:12Z"
+  "publishedAt": "2026-12-25T18:53:40Z"
 }
