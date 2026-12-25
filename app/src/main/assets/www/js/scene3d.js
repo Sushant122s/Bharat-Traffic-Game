@@ -1462,7 +1462,7 @@
         this.scene.fog.near = 28; this.scene.fog.far = 74;
         if (this.rainDrops) this.rainDrops.material.opacity = 0.42;
       } else if (w === 'fog') {
-        this.scene.fog.near = 16; this.scene.fog.far = 48;
+        this.scene.fog.near = 30; this.scene.fog.far = 88;
       } else if (w === 'sunset') {
         this.scene.fog.color.setHex(0xfdba74);
         this.scene.fog.near = 30; this.scene.fog.far = 82;

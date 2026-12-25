@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.2.2] — 2026-12-26 *(Fog Clarity Fix — Live OTA)*
+### Fixed
+- **Fixed washed-out fog on Indian Village levels:** Pushed fog range from `16–48` to `30–88` so the horizon stays misty while the puzzle board, locked vehicle, and 3D golden padlock stay razor-sharp.
+
 ## [4.2.1] — 2026-12-26 *(Visual Screenshot Polish & UX Bug Fixes — Live OTA)*
 ### Fixed
 - **Fixed mid-air floating vehicles on Menu/Time Attack:** Replaced tall sky-drop animation (`1.9m+`) with crisp grounded `0.24m` bounce in gameplay and instant `y = 0` grounding on Main Menu.

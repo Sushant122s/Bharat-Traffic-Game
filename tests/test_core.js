@@ -36,7 +36,7 @@ function test(name, fn) {
 
 test('Level count is exactly 100 and schema version is 4', () => {
   assert.strictEqual(Levels.getCount(), 100);
-  assert.strictEqual(Config.APP_VERSION, '4.2.1');
+  assert.strictEqual(Config.APP_VERSION, '4.2.2');
   assert.strictEqual(Config.SCHEMA_VERSION, 4);
 });
 
