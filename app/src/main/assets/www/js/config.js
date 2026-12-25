@@ -4,7 +4,7 @@
 
   var GameConfig = {
     APP_NAME: 'Bharat Traffic Escape',
-    APP_VERSION: '1.0.0',
+    APP_VERSION: '1.1.0',
     PACKAGE_ID: 'com.bharattrafficescape.game',
     SAVE_KEY: 'bte_save_v1',
     SAVE_BACKUP_KEY: 'bte_save_v1_bak',

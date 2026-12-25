@@ -3,8 +3,11 @@ package com.bharattrafficescape.game;
 import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.ConsoleMessage;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -71,6 +74,15 @@ public class MainActivity extends AppCompatActivity {
                 // Keep navigation strictly locked inside local offline app assets
                 String host = request.getUrl().getHost();
                 return !"appassets.androidplatform.net".equals(host);
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage consoleMessage) {
+                Log.d("BTE_WEB", consoleMessage.messageLevel() + ": " + consoleMessage.message()
+                        + " (" + consoleMessage.sourceId() + ":" + consoleMessage.lineNumber() + ")");
+                return true;
             }
         });
 

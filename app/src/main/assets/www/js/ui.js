@@ -1,4 +1,4 @@
-/* Bharat Traffic Escape - UIManager (All 15 Functional Screens) */
+/* Bharat Traffic Escape - Upgraded UIManager (SVGs, Horn, Live Stars, Car Skin Previews) */
 (function (root) {
   'use strict';
 
@@ -23,6 +23,20 @@
     return GameConfig.SKINS.find(function (s) { return s.id === id; }) || GameConfig.SKINS[0];
   }
 
+  function renderCarSvg(skin) {
+    return (
+      '<svg width="58" height="34" viewBox="0 0 64 38">' +
+      '<rect x="4" y="6" width="56" height="26" rx="9" fill="' + skin.body + '" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>' +
+      '<rect x="6" y="15" width="52" height="4" fill="' + skin.accent + '"/>' +
+      '<rect x="6" y="19" width="52" height="4" fill="' + skin.trim + '"/>' +
+      '<rect x="20" y="9" width="22" height="20" rx="5" fill="#0f172a"/>' +
+      '<rect x="23" y="11" width="7" height="16" rx="2" fill="#7dd3fc" opacity="0.65"/>' +
+      '<rect x="56" y="9" width="4" height="6" rx="1.5" fill="#fef08a"/>' +
+      '<rect x="56" y="23" width="4" height="6" rx="1.5" fill="#fef08a"/>' +
+      '</svg>'
+    );
+  }
+
   var UIManager = {
     currentScreen: 'splash',
     previousScreen: 'menu',
@@ -34,28 +48,32 @@
       this._bindGlobalNav();
       this._bindControls();
       this.refreshAllCounters();
+      this._updateQuickSoundIcon();
     },
 
     toast: showToast,
 
+    _updateQuickSoundIcon: function () {
+      var ico = $('ico-quick-sound');
+      if (!ico) return;
+      var muted = !SaveManager.data.settings.musicEnabled && !SaveManager.data.settings.sfxEnabled;
+      ico.innerHTML = '<use href="#' + (muted ? 'ic-mute' : 'ic-sound') + '"/>';
+    },
+
     showScreen: function (name) {
       if (ALL_SCREENS.indexOf(name) === -1) return;
-      if (name === 'stats' && this.currentScreen === 'settings') {
-        this.statsReturnScreen = 'settings';
-      } else if (name === 'stats') {
-        this.statsReturnScreen = 'menu';
-      }
+      if (name === 'stats' && this.currentScreen === 'settings') this.statsReturnScreen = 'settings';
+      else if (name === 'stats') this.statsReturnScreen = 'menu';
+
       if (name === 'shop' && (this.currentScreen === 'gameplay' || this.currentScreen === 'pause')) {
         this.shopReturnScreen = 'pause';
         if (GameManager.state === 'playing') GameManager.pause();
       } else if (name === 'shop') {
         this.shopReturnScreen = 'menu';
       }
-      if (this.currentScreen !== name && name !== 'settings') {
-        this.previousScreen = this.currentScreen;
-      } else if (name === 'settings' && this.currentScreen !== 'settings') {
-        this.previousScreen = this.currentScreen;
-      }
+
+      if (this.currentScreen !== name && name !== 'settings') this.previousScreen = this.currentScreen;
+      else if (name === 'settings' && this.currentScreen !== 'settings') this.previousScreen = this.currentScreen;
       this.currentScreen = name;
 
       ALL_SCREENS.forEach(function (s) {
@@ -64,16 +82,15 @@
       });
       $('confirm-reset').classList.remove('active');
 
-      // Update 3D orbit & pause appropriately
       if (window.Scene3D && Scene3D._initialized) {
         Scene3D.setOrbitMode(name === 'menu' || name === 'splash');
       }
-
       if (name === 'pause' && $('pause-subtitle') && GameManager.currentLevel) {
         $('pause-subtitle').textContent = GameManager.currentLevel.name;
       }
 
       this.refreshAllCounters();
+      this._updateQuickSoundIcon();
       if (name === 'play') this.renderPlay();
       if (name === 'levels') this.renderLevels();
       if (name === 'settings') this.renderSettings();
@@ -96,11 +113,7 @@
           this.showScreen('gameplay');
           return true;
         case 'settings':
-          if (this.previousScreen === 'pause') {
-            this.showScreen('pause');
-          } else {
-            this.showScreen('menu');
-          }
+          this.showScreen(this.previousScreen === 'pause' ? 'pause' : 'menu');
           return true;
         case 'stats':
           this.showScreen(this.statsReturnScreen === 'settings' ? 'settings' : 'menu');
@@ -119,16 +132,13 @@
           this.showScreen('menu');
           return true;
         default:
-          return false; // allow Android exit on main menu
+          return false;
       }
     },
 
     startLevel: function (levelId) {
       var res = GameManager.loadLevelById(levelId);
-      if (!res.ok) {
-        showToast('Could not load level: ' + res.error);
-        return;
-      }
+      if (!res.ok) { showToast('Could not load level: ' + res.error); return; }
       Scene3D.loadBoard(res.level, GameManager.vehicles, getSelectedSkinObj());
       this.showScreen('gameplay');
       this.renderHUD();
@@ -138,10 +148,7 @@
     startDailyChallenge: function () {
       var today = SaveManager.getTodayStr();
       var res = GameManager.loadDailyLevel(today);
-      if (!res.ok) {
-        showToast('Could not load Daily Challenge.');
-        return;
-      }
+      if (!res.ok) { showToast('Could not load Daily Challenge.'); return; }
       Scene3D.loadBoard(res.level, GameManager.vehicles, getSelectedSkinObj());
       this.showScreen('gameplay');
       this.renderHUD();
@@ -157,6 +164,9 @@
       });
       if ($('menu-stars-val')) $('menu-stars-val').textContent = stars + '/' + maxStars;
       if ($('levels-stars-val')) $('levels-stars-val').textContent = stars + '/' + maxStars;
+      if ($('menu-next-lvl-tag')) {
+        $('menu-next-lvl-tag').textContent = 'LVL ' + Math.min(LevelData.getCount(), SaveManager.data.unlockedLevel);
+      }
 
       var claimAch = AchievementManager.getClaimableCount(SaveManager);
       if ($('dot-ach')) {
@@ -175,7 +185,7 @@
       $('career-progress-txt').textContent = 'Continue from Level ' + nextLv + ' • ' + cleared + '/' + LevelData.getCount() + ' Cleared';
       var today = SaveManager.getTodayStr();
       var doneToday = !!SaveManager.data.dailyChallenges[today];
-      $('daily-mode-txt').textContent = doneToday ? 'Completed today! Replay for fun' : "Today's verified puzzle • Bonus +120 coins";
+      $('daily-mode-txt').textContent = doneToday ? 'Completed today! Replay anytime' : "Today's puzzle • Bonus +120 coins";
     },
 
     renderLevels: function () {
@@ -194,13 +204,17 @@
         var unlocked = lv.id <= SaveManager.data.unlockedLevel || !!entry;
         var cell = document.createElement('button');
         cell.className = 'lvl-cell ' + (entry ? 'completed' : (unlocked ? 'unlocked' : 'locked'));
-        var starsTxt = entry ? ('★'.repeat(entry.stars) + '☆'.repeat(3 - entry.stars)) : (unlocked ? 'PLAY' : '🔒');
-        cell.innerHTML = '<span class="num">' + lv.id + '</span><span class="st">' + starsTxt + '</span>';
+        var innerSub = entry
+          ? ('<span class="st">' + '★'.repeat(entry.stars) + '☆'.repeat(3 - entry.stars) + '</span>')
+          : (unlocked
+            ? '<span class="st" style="color:#fef08a">GO</span>'
+            : '<svg class="ico-svg sm" style="width:12px;height:12px;opacity:.7"><use href="#ic-lock"/></svg>');
+        cell.innerHTML = '<span class="num">' + lv.id + '</span>' + innerSub;
         cell.addEventListener('click', function () {
           AudioManager.unlock();
           if (!unlocked) {
             AudioManager.play('bump');
-            showToast('Complete Level ' + (lv.id - 1) + ' to unlock Level ' + lv.id);
+            showToast('Clear Level ' + (lv.id - 1) + ' to unlock!');
             return;
           }
           self.startLevel(lv.id);
@@ -214,25 +228,40 @@
       var lv = snap.level;
       if (!lv) return;
       var env = GameConfig.ENVIRONMENTS[lv.environment] || GameConfig.ENVIRONMENTS.indian_city;
-      $('hud-level-name').textContent = (lv.isDaily ? 'Daily • ' : 'Level ' + lv.id + ' • ') + lv.name.replace('Daily Challenge (', '').replace(')', '');
-      $('hud-moves').textContent = 'Moves: ' + snap.moves + ' / ' + lv.moveLimit;
+      $('hud-level-name').textContent = (lv.isDaily ? 'Daily' : 'Level ' + lv.id);
+      $('hud-moves').textContent = 'Moves: ' + snap.moves + '/' + lv.moveLimit;
       $('hud-par').textContent = 'Par: ' + lv.optimalMoves;
       $('hud-env').textContent = env.name;
+
+      // Live projected 3-star indicator
+      var projStars = GameManager.computeStars(snap.moves, lv);
+      if ($('hud-live-stars')) {
+        $('hud-live-stars').textContent = '★'.repeat(projStars) + '☆'.repeat(3 - projStars);
+      }
+
       $('btn-hud-undo').disabled = !snap.canUndo;
       var freeH = SaveManager.data.freeHints;
-      $('hud-hint-label').textContent = freeH > 0 ? ('Hint (' + freeH + ' Free)') : ('Hint (' + GameConfig.HINT_COST + '🪙)');
+      $('hud-hint-label').textContent = freeH > 0 ? ('Hint (' + freeH + ')') : (GameConfig.HINT_COST + ' ₹');
       if ($('hud-tip')) {
-        $('hud-tip').style.display = (lv.id <= 2 && snap.moves === 0) ? 'inline-block' : 'none';
+        if (lv.id === 1 && snap.moves === 0) {
+          $('hud-tip').textContent = 'Drag the yellow auto down, then slide your car → EXIT!';
+          $('hud-tip').style.display = 'inline-block';
+        } else if (lv.id === 2 && snap.moves === 0) {
+          $('hud-tip').textContent = 'Clear vertical blockers to free your hero car!';
+          $('hud-tip').style.display = 'inline-block';
+        } else {
+          $('hud-tip').style.display = 'none';
+        }
       }
       this.refreshAllCounters();
     },
 
     renderWin: function (res) {
-      $('win-title').textContent = res.isDaily ? 'Daily Cleared! 🎉' : (res.stars === 3 ? 'Flawless Escape! 🌟' : 'Exit Cleared! 🎉');
+      $('win-title').textContent = res.isDaily ? 'Daily Cleared!' : (res.stars === 3 ? 'Flawless Escape!' : 'Road Cleared!');
       $('win-subtitle').textContent = res.isDaily ? res.levelName : ('Level ' + res.levelId + ' • ' + res.levelName);
       $('win-moves-val').textContent = res.moves;
       $('win-opt-val').textContent = res.optimalMoves;
-      $('win-reward-txt').textContent = '+' + res.coins + ' Coins Earned' + (res.isFirstClear ? ' (First Clear Bonus!)' : ' (Replay Bonus)');
+      $('win-reward-txt').textContent = '+' + res.coins + ' Coins Earned' + (res.isFirstClear ? '!' : ' (Replay)');
       var stars = $('win-stars').querySelectorAll('.star-icon');
       stars.forEach(function (el, idx) {
         el.classList.remove('lit');
@@ -251,7 +280,7 @@
     renderFail: function () {
       var lv = GameManager.currentLevel;
       $('fail-subtitle').textContent = lv
-        ? ('Reached move limit (' + lv.moveLimit + ') on ' + lv.name + '. Undo a move or try again!')
+        ? ('Reached move limit (' + lv.moveLimit + ') on ' + lv.name + '. Undo a move or retry!')
         : 'Out of moves! Retry to solve the puzzle.';
       this.showScreen('fail');
     },
@@ -275,15 +304,15 @@
       state.days.forEach(function (d) {
         var card = document.createElement('div');
         card.className = 'day-card ' + d.status + (d.day === 7 ? ' day7' : '');
-        card.innerHTML = '<div>' + d.label + '</div><div class="dc-amt">🪙 ' + d.coins + '</div><div>' +
-          (d.status === 'claimed' ? '✓ Claimed' : (d.status === 'claimable' ? 'Tap Claim' : 'Locked')) + '</div>';
+        card.innerHTML = '<div>' + d.label + '</div><div class="dc-amt">+' + d.coins + '</div><div>' +
+          (d.status === 'claimed' ? 'Claimed' : (d.status === 'claimable' ? 'READY!' : 'Locked')) + '</div>';
         grid.appendChild(card);
       });
       var btn = $('btn-claim-daily');
       btn.disabled = !state.canClaim;
-      btn.textContent = state.canClaim ? ('Claim Day ' + state.activeDay + ' (+' + state.rewardToday.coins + ' 🪙)') : 'Come Back Tomorrow ✓';
+      btn.textContent = state.canClaim ? ('Claim Day ' + state.activeDay + ' (+' + state.rewardToday.coins + ')') : 'Come Back Tomorrow';
       var doneToday = !!SaveManager.data.dailyChallenges[SaveManager.getTodayStr()];
-      $('daily-chal-desc').textContent = doneToday ? "Completed today! Replay anytime." : "Today's verified puzzle • +120 bonus coins!";
+      $('daily-chal-desc').textContent = doneToday ? 'Completed today! Replay anytime.' : "Today's puzzle • +120 bonus coins!";
     },
 
     renderAchievements: function () {
@@ -299,14 +328,14 @@
         var card = document.createElement('div');
         card.className = 'list-card';
         var btnHtml = a.claimed
-          ? '<span class="mini-btn gray">Claimed ✓</span>'
+          ? '<span class="mini-btn gray">Done</span>'
           : (a.claimable
             ? '<button class="mini-btn green">Claim +' + a.reward + '</button>'
             : '<span class="mini-btn gray">' + a.current + '/' + a.goal + '</span>');
         card.innerHTML =
-          '<div class="lc-ico">' + a.icon + '</div>' +
+          '<div class="lc-ico"><svg class="ico-svg" style="color:#facc15"><use href="#ic-trophy"/></svg></div>' +
           '<div class="lc-info"><div class="lc-title">' + a.title + '</div>' +
-          '<div class="lc-desc">' + a.desc + ' • Reward: ' + a.reward + '🪙</div>' +
+          '<div class="lc-desc">' + a.desc + ' • +' + a.reward + ' coins</div>' +
           '<div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%"></div></div></div>' +
           btnHtml;
         var b = card.querySelector('button');
@@ -315,7 +344,7 @@
             var r = AchievementManager.claim(SaveManager, a.id);
             if (r.ok) {
               AudioManager.play('coin');
-              showToast('Unlocked ' + r.title + '! +' + r.reward + ' coins');
+              showToast(r.title + '! +' + r.reward + ' coins');
               self.renderAchievements();
               self.refreshAllCounters();
             }
@@ -336,11 +365,11 @@
         var isUnlocked = unlocked.indexOf(skin.id) !== -1;
         var isSelected = selected === skin.id;
         var card = document.createElement('div');
-        card.className = 'list-card';
+        card.className = 'list-card' + (isSelected ? ' equipped' : '');
         var btnCls = isSelected ? 'gray' : (isUnlocked ? 'green' : 'primary');
-        var btnTxt = isSelected ? 'Equipped ✓' : (isUnlocked ? 'Equip' : ('🪙 ' + skin.price));
+        var btnTxt = isSelected ? 'Active' : (isUnlocked ? 'Equip' : (skin.price + ' ₹'));
         card.innerHTML =
-          '<div class="skin-swatch" style="background:' + skin.body + '"><div class="stripe" style="background:' + skin.accent + '"></div></div>' +
+          '<div class="skin-preview">' + renderCarSvg(skin) + '</div>' +
           '<div class="lc-info"><div class="lc-title">' + skin.name + '</div><div class="lc-desc">' + skin.desc + '</div></div>' +
           '<button class="mini-btn ' + btnCls + '">' + btnTxt + '</button>';
         var btn = card.querySelector('button');
@@ -350,7 +379,7 @@
           if (r.ok) {
             AudioManager.play(r.purchased ? 'coin' : 'click');
             if (window.Scene3D && Scene3D._initialized) Scene3D.refreshHeroSkin(skin);
-            showToast(r.purchased ? ('Unlocked & equipped ' + skin.name + '!') : ('Equipped ' + skin.name));
+            showToast(r.purchased ? ('Unlocked ' + skin.name + '!') : ('Equipped ' + skin.name));
             self.renderSkins();
             self.refreshAllCounters();
           } else {
@@ -366,8 +395,7 @@
       var status = MonetizationAdapter.refreshStatus();
       $('shop-status-box').textContent = status.adsEnabled || status.billingEnabled
         ? 'Live monetization connected.'
-        : 'Offline Build: In-app purchases and AdMob rewarded ads are safely disabled (no fake ads). You can play 100% free and earn coins from Levels, Daily Rewards, and Achievements!';
-
+        : 'Offline Build: AdMob & Play Billing are safely disabled (zero fake ads). Earn free coins from Levels, Daily Rewards, and Goals!';
       var list = $('shop-packs-list');
       list.innerHTML = '';
       list.style.display = 'flex';
@@ -377,8 +405,8 @@
         var card = document.createElement('div');
         card.className = 'list-card';
         card.innerHTML =
-          '<div class="lc-ico">' + (pack.id === 'remove_ads' ? '🚫' : '💰') + '</div>' +
-          '<div class="lc-info"><div class="lc-title">' + pack.title + (pack.amount ? ' (' + pack.amount + '🪙)' : '') + '</div>' +
+          '<div class="lc-ico"><svg class="ico-svg"><use href="#ic-coin"/></svg></div>' +
+          '<div class="lc-info"><div class="lc-title">' + pack.title + (pack.amount ? ' (' + pack.amount + ')' : '') + '</div>' +
           '<div class="lc-desc">' + pack.desc + '</div></div>' +
           '<button class="mini-btn gray">' + pack.priceLabel + '</button>';
         card.querySelector('button').addEventListener('click', function () {
@@ -391,20 +419,19 @@
     },
 
     renderStats: function () {
-      var d = SaveManager.data;
-      var s = d.stats;
+      var s = SaveManager.data.stats;
       var completed = SaveManager.getCompletedCount();
       var stars = SaveManager.getTotalStars();
       var items = [
-        ['Levels Cleared', completed + ' / ' + LevelData.getCount()],
-        ['Total Stars', stars + ' / ' + (LevelData.getCount() * 3)],
+        ['Levels Cleared', completed + '/' + LevelData.getCount()],
+        ['Total Stars', stars + '/' + (LevelData.getCount() * 3)],
         ['3-Star Clears', SaveManager.getThreeStarCount()],
         ['Total Moves', s.totalMoves],
         ['Coins Earned', s.totalCoinsEarned],
         ['Cars Cleared', s.totalCarsCleared],
         ['Hints Used', s.totalHints],
         ['Undos Used', s.totalUndos],
-        ['Best Win Streak', s.bestWinStreak],
+        ['Best Streak', s.bestWinStreak],
         ['Daily Cleared', SaveManager.getDailyCompletedCount()]
       ];
       var grid = $('stats-grid');
@@ -415,11 +442,11 @@
         box.innerHTML = '<div class="val">' + it[1] + '</div><div class="lbl">' + it[0] + '</div>';
         grid.appendChild(box);
       });
-      var rank = completed >= 30 ? '🏆 Bharat Traffic Legend'
-        : completed >= 20 ? '🛣️ Highway Strategist'
-        : completed >= 10 ? '🏙️ Metro Navigator'
-        : completed >= 5 ? '🛺 City Driver'
-        : '🚦 Street Rookie';
+      var rank = completed >= 30 ? 'Bharat Traffic Legend'
+        : completed >= 20 ? 'Highway Strategist'
+        : completed >= 10 ? 'Metro Navigator'
+        : completed >= 5 ? 'City Driver'
+        : 'Street Rookie';
       $('stats-rank-box').textContent = 'Current Rank: ' + rank;
     },
 
@@ -437,11 +464,26 @@
     _bindControls: function () {
       var self = this;
 
-      // Play screen mode cards
+      // Quick Sound Mute Toggle on Main Menu
+      if ($('btn-quick-sound')) {
+        $('btn-quick-sound').addEventListener('click', function () {
+          AudioManager.unlock();
+          var s = SaveManager.data.settings;
+          var nextOn = !(s.musicEnabled || s.sfxEnabled);
+          s.musicEnabled = nextOn;
+          s.sfxEnabled = nextOn;
+          SaveManager.save();
+          AudioManager.applySettings(s);
+          if (nextOn) AudioManager.play('click');
+          self._updateQuickSoundIcon();
+          showToast(nextOn ? 'Sound ON' : 'Sound MUTED');
+        });
+      }
+
+      // Play Mode Cards
       $('mode-career').addEventListener('click', function () {
         AudioManager.unlock();
-        var nextLv = Math.min(LevelData.getCount(), SaveManager.data.unlockedLevel);
-        self.startLevel(nextLv);
+        self.startLevel(Math.min(LevelData.getCount(), SaveManager.data.unlockedLevel));
       });
       $('mode-daily').addEventListener('click', function () {
         AudioManager.unlock();
@@ -452,7 +494,7 @@
         self.showScreen('levels');
       });
 
-      // Environment filter tabs
+      // Environment tabs
       document.querySelectorAll('.env-tab').forEach(function (tab) {
         tab.addEventListener('click', function () {
           AudioManager.play('click');
@@ -461,11 +503,10 @@
         });
       });
 
-      // HUD buttons
+      // Gameplay HUD buttons
       $('btn-hud-pause').addEventListener('click', function () {
         AudioManager.play('click');
         GameManager.pause();
-        $('pause-subtitle').textContent = GameManager.currentLevel ? GameManager.currentLevel.name : '';
         self.showScreen('pause');
       });
       $('btn-hud-undo').addEventListener('click', function () {
@@ -483,43 +524,42 @@
         Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, getSelectedSkinObj());
         self.renderHUD();
       });
+      $('btn-hud-horn').addEventListener('click', function () {
+        AudioManager.unlock();
+        AudioManager.play('horn');
+        if (window.Scene3D && Scene3D.honkHeroBounce) Scene3D.honkHeroBounce();
+      });
       $('btn-hud-hint').addEventListener('click', function () {
         AudioManager.unlock();
         var r = GameManager.requestHint(true);
         if (r.ok) {
           AudioManager.play('hint');
           Scene3D.showHint(r.hint);
-          showToast('Hint: Slide highlighted vehicle to the green zone!', 2600);
+          showToast('Follow the green glowing arrow!', 2400);
           self.renderHUD();
         } else {
           AudioManager.play('bump');
-          showToast(r.reason || 'Hint unavailable right now.');
+          showToast(r.reason || 'Hint unavailable.');
         }
       });
 
       // Pause Menu
       $('btn-pause-resume').addEventListener('click', function () {
-        AudioManager.play('click');
-        GameManager.resume();
-        self.showScreen('gameplay');
+        AudioManager.play('click'); GameManager.resume(); self.showScreen('gameplay');
       });
       $('btn-pause-restart').addEventListener('click', function () {
-        AudioManager.play('click');
-        GameManager.restart();
+        AudioManager.play('click'); GameManager.restart();
         Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, getSelectedSkinObj());
         self.showScreen('gameplay');
       });
       $('btn-pause-settings').addEventListener('click', function () {
-        AudioManager.play('click');
-        self.showScreen('settings');
+        AudioManager.play('click'); self.showScreen('settings');
       });
       $('btn-pause-levels').addEventListener('click', function () {
-        AudioManager.play('click');
-        self.showScreen('levels');
+        AudioManager.play('click'); self.showScreen('levels');
       });
       $('btn-pause-menu').addEventListener('click', function () {
-        AudioManager.play('click');
-        self.showScreen('menu');
+        AudioManager.play('click'); self.showScreen('menu');
       });
 
       // Win Screen
@@ -534,137 +574,102 @@
         else if (lv) self.startLevel(lv.id);
       });
       $('btn-win-menu').addEventListener('click', function () {
-        AudioManager.play('click');
-        self.showScreen('menu');
+        AudioManager.play('click'); self.showScreen('menu');
       });
 
       // Fail Screen
       $('btn-fail-undo').addEventListener('click', function () {
         var r = GameManager.undo();
-        if (r.ok) {
-          AudioManager.play('undo');
-          Scene3D.syncVehicles(GameManager.vehicles);
-          self.showScreen('gameplay');
-        }
+        if (r.ok) { AudioManager.play('undo'); Scene3D.syncVehicles(GameManager.vehicles); self.showScreen('gameplay'); }
       });
       $('btn-fail-retry').addEventListener('click', function () {
-        AudioManager.play('click');
-        GameManager.restart();
+        AudioManager.play('click'); GameManager.restart();
         Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, getSelectedSkinObj());
         self.showScreen('gameplay');
       });
       $('btn-fail-hint').addEventListener('click', function () {
-        if (GameManager.history.length === 0) {
-          showToast('No move to undo. Tap Retry Level.');
-          return;
-        }
-        // Revert the last move FIRST so the BFS hint matches the active board state!
+        if (GameManager.history.length === 0) { showToast('No move to undo. Tap Retry.'); return; }
         var undoRes = GameManager.undo();
-        if (!undoRes.ok) {
-          showToast('Try Retry Level.');
-          return;
-        }
+        if (!undoRes.ok) { showToast('Tap Retry Level.'); return; }
         Scene3D.syncVehicles(GameManager.vehicles);
         var r = GameManager.requestHint(true);
         if (r.ok) {
-          AudioManager.play('hint');
-          Scene3D.showHint(r.hint);
+          AudioManager.play('hint'); Scene3D.showHint(r.hint);
           self.showScreen('gameplay');
-          showToast('Undid last move! Follow the green hint arrow.');
+          showToast('Undid last move! Follow the green arrow.');
         } else {
           self.showScreen('gameplay');
-          showToast(r.reason || 'Try Retry Level.');
+          showToast(r.reason || 'Tap Retry Level.');
         }
       });
       $('btn-fail-levels').addEventListener('click', function () {
-        AudioManager.play('click');
-        self.showScreen('levels');
+        AudioManager.play('click'); self.showScreen('levels');
       });
 
-      // Settings
-      $('btn-settings-back').addEventListener('click', function () {
-        AudioManager.play('click');
-        self.handleBack();
-      });
+      // Settings & Stats Back
+      $('btn-settings-back').addEventListener('click', function () { AudioManager.play('click'); self.handleBack(); });
+      if ($('btn-stats-back')) $('btn-stats-back').addEventListener('click', function () { AudioManager.play('click'); self.handleBack(); });
+
       $('tog-music').addEventListener('click', function () {
-        var s = SaveManager.data.settings;
-        s.musicEnabled = !s.musicEnabled;
+        var s = SaveManager.data.settings; s.musicEnabled = !s.musicEnabled;
         SaveManager.save(); AudioManager.applySettings(s); AudioManager.play('click');
-        self.renderSettings();
+        self.renderSettings(); self._updateQuickSoundIcon();
       });
       $('rng-music').addEventListener('input', function (e) {
-        var s = SaveManager.data.settings;
-        s.musicVolume = Number(e.target.value) / 100;
+        var s = SaveManager.data.settings; s.musicVolume = Number(e.target.value) / 100;
         SaveManager.save(); AudioManager.applySettings(s);
       });
       $('tog-sfx').addEventListener('click', function () {
-        var s = SaveManager.data.settings;
-        s.sfxEnabled = !s.sfxEnabled;
+        var s = SaveManager.data.settings; s.sfxEnabled = !s.sfxEnabled;
         SaveManager.save(); AudioManager.applySettings(s);
-        self.renderSettings();
+        self.renderSettings(); self._updateQuickSoundIcon();
       });
       $('rng-sfx').addEventListener('input', function (e) {
-        var s = SaveManager.data.settings;
-        s.sfxVolume = Number(e.target.value) / 100;
+        var s = SaveManager.data.settings; s.sfxVolume = Number(e.target.value) / 100;
         SaveManager.save(); AudioManager.applySettings(s);
       });
       $('tog-haptics').addEventListener('click', function () {
-        var s = SaveManager.data.settings;
-        s.hapticsEnabled = !s.hapticsEnabled;
+        var s = SaveManager.data.settings; s.hapticsEnabled = !s.hapticsEnabled;
         SaveManager.save(); AudioManager.applySettings(s); AudioManager.play('click');
         self.renderSettings();
       });
       document.querySelectorAll('.seg-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var s = SaveManager.data.settings;
-          s.quality = btn.dataset.quality;
-          SaveManager.save();
-          if (window.Scene3D) Scene3D.setQuality(s.quality);
-          AudioManager.play('click');
-          self.renderSettings();
-          showToast('Graphics set to ' + GameConfig.GRAPHICS_PRESETS[s.quality].label);
+          var s = SaveManager.data.settings; s.quality = btn.dataset.quality;
+          SaveManager.save(); if (window.Scene3D) Scene3D.setQuality(s.quality);
+          AudioManager.play('click'); self.renderSettings();
+          showToast('Graphics: ' + GameConfig.GRAPHICS_PRESETS[s.quality].label);
         });
       });
 
-      // Reset Progress Confirmation
+      // Reset Confirmation
       $('btn-reset-save').addEventListener('click', function () {
-        AudioManager.play('click');
-        $('confirm-reset').classList.add('active');
+        AudioManager.play('click'); $('confirm-reset').classList.add('active');
       });
       $('btn-confirm-cancel').addEventListener('click', function () {
         $('confirm-reset').classList.remove('active');
       });
       $('btn-confirm-yes').addEventListener('click', function () {
-        SaveManager.resetAll();
-        AudioManager.applySettings(SaveManager.data.settings);
-        if (window.Scene3D) {
-          Scene3D.setQuality(SaveManager.data.settings.quality);
-          Scene3D.refreshHeroSkin(GameConfig.SKINS[0]);
-        }
-        $('confirm-reset').classList.remove('active');
-        self.refreshAllCounters();
-        showToast('All local progress reset.');
-        self.showScreen('menu');
+        SaveManager.resetAll(); AudioManager.applySettings(SaveManager.data.settings);
+        if (window.Scene3D) { Scene3D.setQuality(SaveManager.data.settings.quality); Scene3D.refreshHeroSkin(GameConfig.SKINS[0]); }
+        $('confirm-reset').classList.remove('active'); self.refreshAllCounters();
+        showToast('Progress reset.'); self.showScreen('menu');
       });
 
       // Daily Rewards
       $('btn-claim-daily').addEventListener('click', function () {
         var r = RewardManager.claimDailyReward(SaveManager);
         if (r.ok) {
-          AudioManager.play('coin');
-          showToast('Day ' + r.day + ' claimed! +' + r.coins + ' coins');
-          self.renderDaily();
-          self.refreshAllCounters();
+          AudioManager.play('coin'); showToast('Day ' + r.day + ' claimed! +' + r.coins + ' coins');
+          self.renderDaily(); self.refreshAllCounters();
         }
       });
-      $('btn-play-daily-card').addEventListener('click', function () {
-        self.startDailyChallenge();
-      });
+      $('btn-play-daily-card').addEventListener('click', function () { self.startDailyChallenge(); });
 
-      // Shop Rewarded Ad status check
+      // Shop Ad status
       $('btn-shop-ad').addEventListener('click', function () {
         MonetizationAdapter.showRewardedAd('shop_bonus').then(function (res) {
-          showToast(res.reason || 'Ads not enabled in offline build.', 3200);
+          showToast(res.reason || 'Ads disabled offline.', 3200);
         });
       });
     }

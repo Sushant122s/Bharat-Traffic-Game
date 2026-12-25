@@ -3,62 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="theme-color" content="#141a3a" />
   <title>Bharat Traffic Escape</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Live 3D WebGL World -->
+  <!-- Live Sunlit 3D WebGL World -->
   <div id="scene-container"></div>
 
-  <!-- All 15 Functional UI Screens -->
+  <!-- Crisp Shared SVG Icon Sprites (Zero ugly emojis!) -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="ic-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fef08a" stroke-width="1.5"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">₹</text></symbol>
+      <symbol id="ic-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 7.1-1.01z"/></symbol>
+      <symbol id="ic-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l15 8-15 8z"/></symbol>
+      <symbol id="ic-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></symbol>
+      <symbol id="ic-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="ic-gear" viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.9 7.9 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.3 7.3 0 0 0-1.7-1L15 3.5h-4L10.7 6a7.3 7.3 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a7.9 7.9 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7.3 7.3 0 0 0 1.7 1L11 20.5h4l.3-2.5a7.3 7.3 0 0 0 1.7-1l2.4 1 2-3.5zM13 15.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4z"/></symbol>
+      <symbol id="ic-sound" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 5V4L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+      <symbol id="ic-mute" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 5V4L8 9H4z"/><path fill="none" stroke="#f87171" stroke-width="2.4" stroke-linecap="round" d="M17 9l5 6m0-6l-5 6"/></symbol>
+      <symbol id="ic-map" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14"/></symbol>
+      <symbol id="ic-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1" fill="currentColor"/><rect x="5" y="12" width="14" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path stroke="currentColor" stroke-width="2.2" d="M12 8v13"/><path fill="none" stroke="currentColor" stroke-width="2" d="M12 8c-2-4-6-3-5 0h5zm0 0c2-4 6-3 5 0h-5z"/></symbol>
+      <symbol id="ic-car" viewBox="0 0 24 24"><path fill="currentColor" d="M5 11l2-5h10l2 5h1a1 1 0 0 1 1 1v5h-2a2 2 0 1 1-4 0H9a2 2 0 1 1-4 0H3v-5a1 1 0 0 1 1-1h1zm3-3l-1 3h10l-1-3H8z"/></symbol>
+      <symbol id="ic-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3h12v4a6 6 0 0 1-5 5.9V16h3v2H8v-2h3v-3.1A6 6 0 0 1 6 7V3zm-3 2h2v3a3 3 0 0 1-2-3zm16 0h2a3 3 0 0 1-2 3V5zM7 19h10v2H7z"/></symbol>
+      <symbol id="ic-shop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 5h2l2.4 10.2a1 1 0 0 0 1 .8H18a1 1 0 0 0 1-.8L21 8H7"/><circle cx="10" cy="20" r="1.6" fill="currentColor"/><circle cx="18" cy="20" r="1.6" fill="currentColor"/></symbol>
+      <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="11" y="10" width="2" height="7" rx="1" fill="currentColor"/><circle cx="12" cy="7" r="1.3" fill="currentColor"/></symbol>
+      <symbol id="ic-undo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+      <symbol id="ic-restart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 11A8 8 0 1 0 6 17.5M20 5v6h-6"/></symbol>
+      <symbol id="ic-hint" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-3 18h6v2H9z"/></symbol>
+      <symbol id="ic-horn" viewBox="0 0 24 24"><path fill="currentColor" d="M3 10v4h4l9 5V5l-9 5H3zm16-1.5a1 1 0 0 1 1.4 0 5 5 0 0 1 0 7 1 1 0 0 1-1.4-1.4 3 3 0 0 0 0-4.2 1 1 0 0 1 0-1.4z"/></symbol>
+      <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.2" d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    </defs>
+  </svg>
+
   <div id="ui-root">
 
     <!-- 1. Splash Screen -->
     <section id="screen-splash" class="screen active">
-      <div class="splash-badge">🚗</div>
-      <h1 class="brand-title">Bharat <span class="accent">Traffic Escape</span></h1>
-      <div class="tricolor-bar"></div>
-      <p class="splash-sub">3D Indian City Traffic Puzzle</p>
-      <div class="splash-loader"><div id="splash-fill" class="splash-loader-fill"></div></div>
+      <div class="splash-emblem">
+        <svg class="ico-svg" style="width:58px;height:58px;color:#fff"><use href="#ic-car"/></svg>
+      </div>
+      <div class="logo-stack">
+        <span class="logo-bharat">Bharat</span>
+        <span class="logo-sub">Traffic Escape</span>
+      </div>
+      <div class="tricolor-ribbon"></div>
+      <p class="splash-tag">3D Puzzle Adventure</p>
+      <div class="splash-bar"><div id="splash-fill" class="splash-bar-fill"></div></div>
     </section>
 
     <!-- 2. Main Menu -->
     <section id="screen-menu" class="screen">
-      <div class="menu-top-bar">
-        <button id="btn-menu-coins" class="pill coin-pill" data-nav="shop">🪙 <span id="menu-coins-val">120</span></button>
-        <button id="btn-menu-stars" class="pill star-pill" data-nav="stats">⭐ <span id="menu-stars-val">0/90</span></button>
-        <button id="btn-menu-settings" class="icon-btn" data-nav="settings" aria-label="Settings">⚙️</button>
-      </div>
-
-      <div class="menu-hero">
-        <h1 class="brand-title">Bharat <span class="accent">Traffic Escape</span></h1>
-        <div class="tricolor-bar"></div>
-        <div class="menu-tagline">30 Verified 3D Puzzles • Offline Ready</div>
-      </div>
-
-      <div class="menu-bottom">
-        <button id="btn-menu-play" class="btn btn-primary" data-nav="play">▶ PLAY NOW</button>
-        <div class="btn-row">
-          <button class="btn btn-indigo" data-nav="levels">🗺️ Levels</button>
-          <button class="btn btn-emerald" data-nav="daily">🎁 Daily <span id="menu-daily-badge" class="hidden">•</span></button>
+      <div class="menu-top-group">
+        <div class="menu-top-bar">
+          <button id="btn-menu-coins" class="hud-pill gold" data-nav="shop">
+            <svg class="ico-svg"><use href="#ic-coin"/></svg><span id="menu-coins-val">120</span>
+          </button>
+          <div class="menu-top-right">
+            <button id="btn-menu-stars" class="hud-pill gold" data-nav="stats">
+              <svg class="ico-svg sm" style="color:#facc15"><use href="#ic-star"/></svg><span id="menu-stars-val">0/90</span>
+            </button>
+            <button id="btn-quick-sound" class="circle-btn" aria-label="Sound">
+              <svg class="ico-svg" id="ico-quick-sound"><use href="#ic-sound"/></svg>
+            </button>
+            <button id="btn-menu-settings" class="circle-btn" data-nav="settings" aria-label="Settings">
+              <svg class="ico-svg"><use href="#ic-gear"/></svg>
+            </button>
+          </div>
         </div>
-        <div class="menu-grid-nav">
-          <button class="nav-tile" data-nav="skins"><span class="tile-ico">🚙</span><span>Skins</span></button>
-          <button class="nav-tile" data-nav="achievements"><span class="tile-ico">🏆</span><span>Goals</span><span id="dot-ach" class="notif-dot hidden">!</span></button>
-          <button class="nav-tile" data-nav="shop"><span class="tile-ico">🛒</span><span>Shop</span></button>
-          <button class="nav-tile" data-nav="about"><span class="tile-ico">ℹ️</span><span>About</span></button>
+
+        <div class="menu-logo-area">
+          <div class="logo-stack">
+            <span class="logo-bharat">Bharat</span>
+            <span class="logo-sub">Traffic Escape</span>
+          </div>
+          <div class="tricolor-ribbon"></div>
+          <div class="menu-badge-pill">Clear The Jam • Reach Exit</div>
+        </div>
+      </div>
+
+      <!-- Unobstructed Live 3D Indian City Diorama sits right here in the middle! -->
+
+      <div class="menu-bottom-dock">
+        <button id="btn-menu-play" class="btn btn-play-hero" data-nav="play">
+          <svg class="ico-svg lg"><use href="#ic-play"/></svg>
+          <span>Play</span>
+          <span id="menu-next-lvl-tag" class="play-level-tag">LVL 1</span>
+        </button>
+
+        <div class="arcade-dock">
+          <button class="dock-item accent-sky" data-nav="levels">
+            <svg class="ico-svg lg"><use href="#ic-map"/></svg><span>Levels</span>
+          </button>
+          <button class="dock-item accent-emerald" data-nav="daily">
+            <svg class="ico-svg lg"><use href="#ic-gift"/></svg><span>Daily</span>
+            <span id="menu-daily-badge" class="notif-dot hidden">!</span>
+          </button>
+          <button class="dock-item accent-gold" data-nav="skins">
+            <svg class="ico-svg lg"><use href="#ic-car"/></svg><span>Skins</span>
+          </button>
+          <button class="dock-item accent-gold" data-nav="achievements">
+            <svg class="ico-svg lg"><use href="#ic-trophy"/></svg><span>Goals</span>
+            <span id="dot-ach" class="notif-dot hidden">!</span>
+          </button>
+          <button class="dock-item" data-nav="shop">
+            <svg class="ico-svg lg"><use href="#ic-shop"/></svg><span>Shop</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- 3. Play Screen -->
+    <!-- 3. Play Mode Screen -->
     <section id="screen-play" class="screen panel-backdrop">
       <div class="panel">
         <div class="panel-header">
-          <button class="back-btn" data-nav="menu">←</button>
-          <h2>Choose Mode</h2>
-          <span class="hdr-spacer">🪙 <span id="play-coins-val">120</span></span>
+          <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
+          <h2>Select Mode</h2>
+          <span class="hdr-badge"><svg class="ico-svg sm"><use href="#ic-coin"/></svg><span id="play-coins-val">120</span></span>
         </div>
         <div class="panel-body">
           <div id="mode-career" class="mode-card career">
@@ -66,25 +127,25 @@
               <h3>Classic Career</h3>
               <p id="career-progress-txt">Continue from Level 1 • 0/30 Cleared</p>
             </div>
-            <div class="mode-ico">🚦</div>
+            <div class="mode-icon-box"><svg class="ico-svg lg" style="color:#fff"><use href="#ic-play"/></svg></div>
           </div>
           <div id="mode-daily" class="mode-card daily">
             <div>
               <h3>Daily Challenge</h3>
-              <p id="daily-mode-txt">Today's verified puzzle • Bonus +120 coins</p>
+              <p id="daily-mode-txt">Today's puzzle • Bonus +120 coins</p>
             </div>
-            <div class="mode-ico">📅</div>
+            <div class="mode-icon-box"><svg class="ico-svg lg" style="color:#fff"><use href="#ic-gift"/></svg></div>
           </div>
           <div id="mode-levels" class="mode-card levels">
             <div>
               <h3>All 30 Levels</h3>
-              <p>Indian City • Modern Metro • Highway Traffic</p>
+              <p>Indian City • Modern Metro • Highway</p>
             </div>
-            <div class="mode-ico">🗺️</div>
+            <div class="mode-icon-box"><svg class="ico-svg lg" style="color:#fff"><use href="#ic-map"/></svg></div>
           </div>
           <div class="btn-row">
-            <button class="btn btn-light" data-nav="stats">📊 Statistics</button>
-            <button class="btn btn-light" data-nav="skins">🎨 Vehicle Skins</button>
+            <button class="btn btn-slate" data-nav="stats"><svg class="ico-svg sm"><use href="#ic-trophy"/></svg>Stats</button>
+            <button class="btn btn-slate" data-nav="about"><svg class="ico-svg sm"><use href="#ic-info"/></svg>About</button>
           </div>
         </div>
       </div>
@@ -94,16 +155,16 @@
     <section id="screen-levels" class="screen panel-backdrop">
       <div class="panel">
         <div class="panel-header">
-          <button class="back-btn" data-nav="menu">←</button>
-          <h2>Select Level</h2>
-          <span class="hdr-spacer">⭐ <span id="levels-stars-val">0/90</span></span>
+          <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
+          <h2>Levels</h2>
+          <span class="hdr-badge"><svg class="ico-svg sm" style="color:#facc15"><use href="#ic-star"/></svg><span id="levels-stars-val">0/90</span></span>
         </div>
         <div class="panel-body">
           <div class="env-tabs">
             <button class="env-tab active" data-env="all">All (30)</button>
-            <button class="env-tab" data-env="indian_city">City (1–10)</button>
-            <button class="env-tab" data-env="metro_city">Metro (11–20)</button>
-            <button class="env-tab" data-env="highway">Hwy (21–30)</button>
+            <button class="env-tab" data-env="indian_city">City (1-10)</button>
+            <button class="env-tab" data-env="metro_city">Metro (11-20)</button>
+            <button class="env-tab" data-env="highway">Hwy (21-30)</button>
           </div>
           <div id="level-grid" class="level-grid"></div>
         </div>
@@ -114,61 +175,71 @@
     <section id="screen-gameplay" class="screen hud-screen">
       <div>
         <div class="hud-top">
-          <button id="btn-hud-pause" class="icon-btn" aria-label="Pause">⏸</button>
+          <button id="btn-hud-pause" class="circle-btn" aria-label="Pause"><svg class="ico-svg"><use href="#ic-pause"/></svg></button>
           <div class="hud-center">
-            <div id="hud-level-name" class="hud-level-title">Level 1 • Morning Chai Lane</div>
+            <div class="hud-title-row">
+              <div id="hud-level-name" class="hud-level-title">Level 1</div>
+              <div id="hud-live-stars" class="hud-mini-stars">★★★</div>
+            </div>
             <div class="hud-meta">
-              <span id="hud-moves">Moves: 0 / 14</span>
+              <span id="hud-moves">Moves: 0/14</span>
               <span id="hud-par">Par: 2</span>
               <span id="hud-env">Indian City</span>
             </div>
           </div>
-          <button id="btn-hud-coins" class="pill coin-pill" data-nav="shop">🪙 <span id="hud-coins-val">120</span></button>
+          <button id="btn-hud-coins" class="hud-pill gold" data-nav="shop">
+            <svg class="ico-svg sm"><use href="#ic-coin"/></svg><span id="hud-coins-val">120</span>
+          </button>
         </div>
-        <div id="hud-tip" class="hud-hint-tip">Slide cars to clear the saffron car to EXIT →</div>
+        <div id="hud-tip" class="hud-tip-banner">Drag the yellow auto down, then slide your car → EXIT!</div>
       </div>
 
       <div class="hud-bottom">
-        <button id="btn-hud-undo" class="hud-action-btn"><span class="ico">↩️</span><span>Undo</span></button>
-        <button id="btn-hud-restart" class="hud-action-btn"><span class="ico">🔄</span><span>Restart</span></button>
-        <button id="btn-hud-hint" class="hud-action-btn hint-btn"><span class="ico">💡</span><span id="hud-hint-label">Hint (3 Free)</span></button>
+        <button id="btn-hud-undo" class="hud-action-btn"><svg class="ico-svg"><use href="#ic-undo"/></svg><span>Undo</span></button>
+        <button id="btn-hud-restart" class="hud-action-btn"><svg class="ico-svg"><use href="#ic-restart"/></svg><span>Reset</span></button>
+        <button id="btn-hud-horn" class="hud-action-btn horn-btn"><svg class="ico-svg"><use href="#ic-horn"/></svg><span>Horn</span></button>
+        <button id="btn-hud-hint" class="hud-action-btn hint-btn"><svg class="ico-svg"><use href="#ic-hint"/></svg><span id="hud-hint-label">Hint (3)</span></button>
       </div>
     </section>
 
     <!-- 6. Pause Menu -->
     <section id="screen-pause" class="screen modal-backdrop">
       <div class="modal-card">
-        <h2>Game Paused</h2>
+        <h2>Paused</h2>
         <p id="pause-subtitle">Level 1 • Morning Chai Lane</p>
-        <button id="btn-pause-resume" class="btn btn-primary">▶ Resume</button>
+        <button id="btn-pause-resume" class="btn btn-play-hero" style="min-height:56px;font-size:18px"><svg class="ico-svg"><use href="#ic-play"/></svg>Resume</button>
         <div class="btn-row">
-          <button id="btn-pause-restart" class="btn btn-light">🔄 Restart</button>
-          <button id="btn-pause-settings" class="btn btn-light">⚙️ Settings</button>
+          <button id="btn-pause-restart" class="btn btn-slate"><svg class="ico-svg sm"><use href="#ic-restart"/></svg>Restart</button>
+          <button id="btn-pause-settings" class="btn btn-slate"><svg class="ico-svg sm"><use href="#ic-gear"/></svg>Settings</button>
         </div>
-        <button id="btn-pause-levels" class="btn btn-indigo">🗺️ Level Select</button>
-        <button id="btn-pause-menu" class="btn btn-ghost">🏠 Main Menu</button>
+        <button id="btn-pause-levels" class="btn btn-indigo"><svg class="ico-svg sm"><use href="#ic-map"/></svg>Level Select</button>
+        <button id="btn-pause-menu" class="btn btn-slate">Main Menu</button>
       </div>
     </section>
 
     <!-- 7. Level Completed Screen -->
     <section id="screen-win" class="screen modal-backdrop">
       <div class="modal-card">
-        <h2 id="win-title">Exit Cleared! 🎉</h2>
+        <h2 id="win-title">Road Cleared!</h2>
         <p id="win-subtitle">Level 1 • Morning Chai Lane</p>
-        <div id="win-stars" class="stars-row">
-          <span class="star-icon">★</span>
-          <span class="star-icon">★</span>
-          <span class="star-icon">★</span>
+        <div class="sunburst-wrap">
+          <div id="win-stars" class="stars-row">
+            <span class="star-icon">★</span>
+            <span class="star-icon">★</span>
+            <span class="star-icon">★</span>
+          </div>
         </div>
         <div class="stat-pair">
           <div class="stat-box"><div id="win-moves-val" class="val">2</div><div class="lbl">Your Moves</div></div>
           <div class="stat-box"><div id="win-opt-val" class="val">2</div><div class="lbl">Optimal</div></div>
         </div>
-        <div class="notice-box amber" id="win-reward-txt">+90 Coins Earned!</div>
-        <button id="btn-win-next" class="btn btn-primary">Next Level →</button>
+        <div class="reward-banner">
+          <svg class="ico-svg"><use href="#ic-coin"/></svg><span id="win-reward-txt">+90 Coins Earned</span>
+        </div>
+        <button id="btn-win-next" class="btn btn-play-hero" style="min-height:58px;font-size:18px">Next Level →</button>
         <div class="btn-row">
-          <button id="btn-win-replay" class="btn btn-light">🔄 Replay</button>
-          <button id="btn-win-menu" class="btn btn-indigo">🏠 Menu</button>
+          <button id="btn-win-replay" class="btn btn-slate">Replay</button>
+          <button id="btn-win-menu" class="btn btn-indigo">Menu</button>
         </div>
       </div>
     </section>
@@ -176,13 +247,13 @@
     <!-- 8. Level Failed Screen -->
     <section id="screen-fail" class="screen modal-backdrop">
       <div class="modal-card">
-        <h2>Out of Moves! 🚦</h2>
-        <p id="fail-subtitle">You reached the move limit. Undo a move or try a fresh strategy!</p>
-        <button id="btn-fail-undo" class="btn btn-emerald">↩️ Undo Last Move</button>
-        <button id="btn-fail-retry" class="btn btn-primary">🔄 Retry Level</button>
+        <h2>Traffic Jam!</h2>
+        <p id="fail-subtitle">Out of moves! Undo your last move or retry for a better route.</p>
+        <button id="btn-fail-undo" class="btn btn-emerald"><svg class="ico-svg sm"><use href="#ic-undo"/></svg>Undo Last Move</button>
+        <button id="btn-fail-retry" class="btn btn-play-hero" style="min-height:54px;font-size:17px">Retry Level</button>
         <div class="btn-row">
-          <button id="btn-fail-hint" class="btn btn-indigo">💡 Hint</button>
-          <button id="btn-fail-levels" class="btn btn-light">🗺️ Levels</button>
+          <button id="btn-fail-hint" class="btn btn-indigo"><svg class="ico-svg sm"><use href="#ic-hint"/></svg>Hint</button>
+          <button id="btn-fail-levels" class="btn btn-slate">Levels</button>
         </div>
       </div>
     </section>
@@ -191,32 +262,33 @@
     <section id="screen-settings" class="screen panel-backdrop">
       <div class="panel">
         <div class="panel-header">
-          <button id="btn-settings-back" class="back-btn">←</button>
+          <button id="btn-settings-back" class="back-btn"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>Settings</h2>
-          <span class="hdr-spacer"></span>
+          <span class="hdr-badge">v1.1</span>
         </div>
         <div class="panel-body">
           <div class="setting-row">
-            <div class="setting-top"><span>🎵 Music</span><button id="tog-music" class="toggle on" aria-label="Toggle Music"></button></div>
+            <div class="setting-top"><span>Music</span><button id="tog-music" class="toggle on" aria-label="Toggle Music"></button></div>
             <input id="rng-music" type="range" min="0" max="100" value="45" />
           </div>
           <div class="setting-row">
-            <div class="setting-top"><span>🔊 Sound Effects</span><button id="tog-sfx" class="toggle on" aria-label="Toggle SFX"></button></div>
+            <div class="setting-top"><span>Sound Effects</span><button id="tog-sfx" class="toggle on" aria-label="Toggle SFX"></button></div>
             <input id="rng-sfx" type="range" min="0" max="100" value="85" />
           </div>
           <div class="setting-row">
-            <div class="setting-top"><span>📳 Vibration / Haptics</span><button id="tog-haptics" class="toggle on" aria-label="Toggle Haptics"></button></div>
+            <div class="setting-top"><span>Vibration / Haptics</span><button id="tog-haptics" class="toggle on" aria-label="Toggle Haptics"></button></div>
           </div>
           <div class="setting-row">
-            <div class="setting-top"><span>🎮 Graphics Quality</span></div>
+            <div class="setting-top"><span>Graphics Quality</span></div>
             <div class="seg-group">
               <button class="seg-btn" data-quality="low">Low</button>
               <button class="seg-btn active" data-quality="balanced">Balanced</button>
               <button class="seg-btn" data-quality="high">High</button>
             </div>
           </div>
-          <button class="btn btn-light" data-nav="stats">📊 View Game Statistics</button>
-          <button id="btn-reset-save" class="btn btn-danger">🗑️ Reset All Progress</button>
+          <button class="btn btn-indigo" data-nav="stats">Game Statistics</button>
+          <button class="btn btn-slate" data-nav="about">About & Support</button>
+          <button id="btn-reset-save" class="btn btn-danger">Reset Progress</button>
         </div>
       </div>
     </section>
@@ -225,18 +297,18 @@
     <section id="screen-daily" class="screen panel-backdrop">
       <div class="panel">
         <div class="panel-header">
-          <button class="back-btn" data-nav="menu">←</button>
+          <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>Daily Rewards</h2>
-          <span class="hdr-spacer">🪙 <span id="daily-coins-val">120</span></span>
+          <span class="hdr-badge"><svg class="ico-svg sm"><use href="#ic-coin"/></svg><span id="daily-coins-val">120</span></span>
         </div>
         <div class="panel-body">
           <div id="daily-grid" class="daily-grid"></div>
-          <button id="btn-claim-daily" class="btn btn-primary">Claim Today's Reward</button>
+          <button id="btn-claim-daily" class="btn btn-play-hero" style="min-height:56px;font-size:17px">Claim Reward</button>
           <div class="list-card">
-            <div class="lc-ico">📅</div>
+            <div class="lc-ico"><svg class="ico-svg lg" style="color:#38bdf8"><use href="#ic-map"/></svg></div>
             <div class="lc-info">
               <div class="lc-title">Daily Challenge</div>
-              <div id="daily-chal-desc" class="lc-desc">Play today's featured puzzle for +120 bonus coins!</div>
+              <div id="daily-chal-desc" class="lc-desc">Today's featured puzzle • +120 bonus coins!</div>
             </div>
             <button id="btn-play-daily-card" class="mini-btn green">Play</button>
           </div>
@@ -248,9 +320,9 @@
     <section id="screen-achievements" class="screen panel-backdrop">
       <div class="panel">
         <div class="panel-header">
-          <button class="back-btn" data-nav="menu">←</button>
-          <h2>Achievements</h2>
-          <span class="hdr-spacer" id="ach-count-val">0/10</span>
+          <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
+          <h2>Goals</h2>
+          <span class="hdr-badge" id="ach-count-val">0/10</span>
         </div>
         <div id="ach-list" class="panel-body"></div>
       </div>
@@ -260,9 +332,9 @@
     <section id="screen-skins" class="screen panel-backdrop">
       <div class="panel">
         <div class="panel-header">
-          <button class="back-btn" data-nav="menu">←</button>
-          <h2>Vehicle Skins</h2>
-          <span class="hdr-spacer">🪙 <span id="skins-coins-val">120</span></span>
+          <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
+          <h2>Garage Skins</h2>
+          <span class="hdr-badge"><svg class="ico-svg sm"><use href="#ic-coin"/></svg><span id="skins-coins-val">120</span></span>
         </div>
         <div id="skins-list" class="panel-body"></div>
       </div>
@@ -272,27 +344,27 @@
     <section id="screen-shop" class="screen panel-backdrop">
       <div class="panel">
         <div class="panel-header">
-          <button class="back-btn" data-nav="menu">←</button>
+          <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>Coin Shop</h2>
-          <span class="hdr-spacer">🪙 <span id="shop-coins-val">120</span></span>
+          <span class="hdr-badge"><svg class="ico-svg sm"><use href="#ic-coin"/></svg><span id="shop-coins-val">120</span></span>
         </div>
         <div class="panel-body">
           <div id="shop-status-box" class="notice-box amber">
-            Offline Release Mode: In-app purchases and AdMob rewarded ads are cleanly prepared but disabled in this build. You can play 100% free and earn coins from Levels, Daily Rewards, and Achievements!
+            Offline Release: AdMob and Play Billing are cleanly prepared but disabled in v1.0.0. Play 100% free and earn coins from levels, Daily Rewards, and Goals!
           </div>
           <div class="list-card">
-            <div class="lc-ico">🎁</div>
+            <div class="lc-ico"><svg class="ico-svg lg" style="color:#facc15"><use href="#ic-gift"/></svg></div>
             <div class="lc-info">
               <div class="lc-title">Free Daily Bonus</div>
-              <div class="lc-desc">Claim 60–350 coins every day for logging in.</div>
+              <div class="lc-desc">Claim 60–350 free coins every day.</div>
             </div>
             <button class="mini-btn green" data-nav="daily">Open</button>
           </div>
           <div class="list-card">
-            <div class="lc-ico">📺</div>
+            <div class="lc-ico"><svg class="ico-svg lg" style="color:#38bdf8"><use href="#ic-play"/></svg></div>
             <div class="lc-info">
               <div class="lc-title">Rewarded Ad (+50 Coins)</div>
-              <div class="lc-desc">AdMob adapter ready • Disabled in offline build</div>
+              <div class="lc-desc">AdMob adapter ready • Disabled offline</div>
             </div>
             <button id="btn-shop-ad" class="mini-btn gray">Status</button>
           </div>
@@ -305,13 +377,13 @@
     <section id="screen-stats" class="screen panel-backdrop">
       <div class="panel">
         <div class="panel-header">
-          <button class="back-btn" data-nav="menu">←</button>
-          <h2>Game Statistics</h2>
-          <span class="hdr-spacer"></span>
+          <button id="btn-stats-back" class="back-btn"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
+          <h2>Statistics</h2>
+          <span class="hdr-badge">RANK</span>
         </div>
         <div class="panel-body">
           <div id="stats-grid" class="stats-grid"></div>
-          <div class="notice-box" id="stats-rank-box">Current Rank: Street Rookie</div>
+          <div class="notice-box amber" id="stats-rank-box">Current Rank: Street Rookie</div>
         </div>
       </div>
     </section>
@@ -320,39 +392,32 @@
     <section id="screen-about" class="screen panel-backdrop">
       <div class="panel">
         <div class="panel-header">
-          <button class="back-btn" data-nav="menu">←</button>
-          <h2>About & Support</h2>
-          <span class="hdr-spacer">v1.0.0</span>
+          <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
+          <h2>About</h2>
+          <span class="hdr-badge">v1.1.0</span>
         </div>
         <div class="panel-body">
           <div class="notice-box">
-            <strong>Bharat Traffic Escape</strong><br/>
-            Version 1.0.0 • Offline 3D Traffic Puzzle<br/>
-            Package: <code>com.bharattrafficescape.game</code>
+            <strong>Bharat Traffic Escape</strong> • Version 1.1.0<br/>
+            3D Indian Traffic Puzzle • Offline Ready<br/>
+            <code>com.bharattrafficescape.game</code>
           </div>
           <div class="list-card">
-            <div class="lc-ico">🔒</div>
+            <div class="lc-ico"><svg class="ico-svg lg" style="color:#34d399"><use href="#ic-lock"/></svg></div>
             <div class="lc-info">
               <div class="lc-title">Privacy First</div>
-              <div class="lc-desc">Works 100% offline. Progress is stored locally on your device with backup recovery. No login required.</div>
+              <div class="lc-desc">100% offline. Progress saves locally on device with automatic backup recovery.</div>
             </div>
           </div>
           <div class="list-card">
-            <div class="lc-ico">🧱</div>
+            <div class="lc-ico"><svg class="ico-svg lg" style="color:#38bdf8"><use href="#ic-info"/></svg></div>
             <div class="lc-info">
-              <div class="lc-title">Open-Source Credits</div>
-              <div class="lc-desc">3D rendering powered by Three.js (MIT License). All vehicle geometry, environments, UI, and procedural audio are original assets.</div>
+              <div class="lc-title">Credits</div>
+              <div class="lc-desc">3D powered by Three.js (MIT License). Original vehicles, environments, UI, and audio.</div>
             </div>
           </div>
-          <div class="list-card">
-            <div class="lc-ico">📩</div>
-            <div class="lc-info">
-              <div class="lc-title">Support & Feedback</div>
-              <div class="lc-desc">Configure your official support email before Google Play launch in DOCUMENTATION/PLAY_STORE_CHECKLIST.md.</div>
-            </div>
-          </div>
-          <button class="btn btn-indigo" data-nav="stats">📊 Player Statistics</button>
-          <button class="btn btn-light" data-nav="menu">Back to Main Menu</button>
+          <button class="btn btn-indigo" data-nav="stats">View Statistics</button>
+          <button class="btn btn-slate" data-nav="menu">Back to Menu</button>
         </div>
       </div>
     </section>
@@ -361,9 +426,9 @@
     <div id="confirm-reset" class="screen modal-backdrop">
       <div class="modal-card">
         <h2>Reset Progress?</h2>
-        <p>This will erase all unlocked levels, stars, coins, skins, and statistics stored on this device.</p>
+        <p>This will erase all unlocked levels, stars, coins, skins, and stats stored on this device.</p>
         <div class="btn-row">
-          <button id="btn-confirm-cancel" class="btn btn-light">Cancel</button>
+          <button id="btn-confirm-cancel" class="btn btn-slate">Cancel</button>
           <button id="btn-confirm-yes" class="btn btn-danger">Reset</button>
         </div>
       </div>
@@ -373,7 +438,6 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Local Offline Libraries & Modular Game Engine -->
   <script src="vendor/three.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/levels.js"></script>
