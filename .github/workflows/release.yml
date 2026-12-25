@@ -110,9 +110,9 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
           BADGE=$("$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 1)
           echo "$BADGE"
-          PKG=$(echo "$BADGE" | sed -n "s/.*name='\([^']*\)'.*/\1/p")
-          VCODE=$(echo "$BADGE" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
-          VNAME=$(echo "$BADGE" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          PKG=$(echo "$BADGE" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          VCODE=$(echo "$BADGE" | sed -n "s/.* versionCode='\([^']*\)'.*/\1/p")
+          VNAME=$(echo "$BADGE" | sed -n "s/.* versionName='\([^']*\)'.*/\1/p")
 
           if [ "$PKG" != "com.bharattrafficescape.game" ]; then
             echo "::error::Unexpected package name: $PKG"
