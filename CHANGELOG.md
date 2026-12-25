@@ -1,6 +1,22 @@
 # Changelog
 
-## [2.0.0] — 2026-12-25
+## [4.0.0] — 2026-12-25 *(Branch: `dev/v4.0`, pre-release)*
+### Added & Changed
+- **8 Consolidated Game Modes** (down from 26): Classic Traffic Puzzle, Extreme Challenge, Time Attack, Indian City Traffic, Emergency Rescue, Monsoon Challenge, Night Drive, and Daily Brain Challenge.
+- **100 Strictly Ascending, BFS-Verified Levels** fixing the v3.0 difficulty regression (now `3.1` avg Easy → `13.7` avg Extreme, zero duplicates).
+- **Strict Sequential Progression** with anti-tamper save sanitizer, fair Undo limits (`Extreme`: 3, `Expert/Master`: 4, `Hard`: 5), Restart confirmation modal, and Optimal Move Delta badge.
+- **Vehicle & Environment Realism**: rotating spoke wheels, chassis suspension pitch, headlight beam cones, dynamic weather (`fog`, `light_rain`, `heavy_rain`, `sunset`), `BHARAT FUEL` petrol pump, `BUS STOP` shelter, and road divider medians.
+- **Audio Immersion**: vehicle-specific horns (`playHornFor`), synthesized rain ambience, engine slide, and brake SFX.
+- **4 Quality Presets**: `Low`, `Medium` (auto-migrated from `balanced`), `High`, and `Ultra`.
+- **Sandbox Payment Architecture**: 6 non-consumable products prepared cleanly with `direct` vs `playStore` channel separation (live billing disabled).
+### Fixed
+- Fixed crash bug in `scene3d.js` where removed `GRAPHICS_PRESETS.balanced` fallback could throw when `quality` was unset or `'balanced'`.
+- Cleaned stale UI defaults in `index.html` (`0/90` → `0/300`, `0/10` → `0/14`, `v1.0.0`/`v2.0.0` → `v4.0.0`).
+
+## [3.0.0] — 2026-12-25
+- Added `direct` / `playStore` Gradle product flavors (isolated `REQUEST_INSTALL_PACKAGES`), hardened WebView CSP & path checks, crash-safe `SaveManager.java`, `touch-action` scroll fix, 18 Indian vehicles, 8 environments, Traffic Signals, Locked Vehicles, EN/HI i18n, Garage, Weekly Missions, and 100 levels.
+
+## [2.0.0] — 2026-12-25 *(Live Production Release)*
 ### Added
 - **+50 New Clean Levels (80 Total)** across 4 environments (`Indian City 1–25`, `Modern Metro 26–45`, `Highway NH-48 46–65`, `Marine Drive Night 66–80`), all BFS-verified with `<=11` vehicles per board to eliminate congestion.
 - **20 New Playable Game Modes (22 Total)** with real live countdown timers, Undo/Hint lockouts, exact Par challenges, coin multipliers, and multi-level chained gauntlets.

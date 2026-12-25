@@ -1,4 +1,4 @@
-/* Bharat Traffic Escape v2.0 - HD Realistic Sculpted Low/Mid-Poly 3D Engine (Three.js) */
+/* Bharat Traffic Escape v4.0 - HD Realistic Sculpted Low/Mid-Poly 3D Engine (Three.js) */
 /* Features: Extruded beveled realistic vehicle silhouettes, 1024px PBR asphalt + bump maps,
    4 environments (Indian City, Modern Metro, Highway NH-48, Marine Drive Night),
    clean spacious de-congested car spacing, generous hitboxes & swipe-flick assist. */
@@ -312,7 +312,7 @@
     boardGroup: null, envGroup: null, cloudsGroup: null,
     vehicleGroup: null, guideGroup: null, fxGroup: null, hintGroup: null,
     boomArm: null, exitArrowMesh: null, lightbars: [], vehicleMeshes: {},
-    particles: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'balanced',
+    particles: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'medium',
     reduceMotion: false, batterySaver: false, contextLost: false, _lastFrameAt: 0,
     rafId: null, clock: 0, paused: false, orbitMode: true, exitAnim: null,
     shakeTime: 0, dragState: null, raycaster: null, groundPlane: null,
@@ -321,7 +321,8 @@
     init: function (container, callbacks, quality) {
       this.container = container;
       this.callbacks = callbacks || {};
-      this.quality = quality || 'balanced';
+      var initQ = quality === 'balanced' ? 'medium' : quality;
+      this.quality = (GameConfig.GRAPHICS_PRESETS[initQ] ? initQ : 'medium');
       if (this._initialized) return;
 
       var preset = GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.medium;
@@ -831,7 +832,7 @@
         this._addTree(-5.2, -4.6, 'palm', 1.08);
         this._addTree(5.6, 4.2, 'palm', 1.1);
         // Falling 3D monsoon rain streaks!
-        var rCount = (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.balanced).rainCount || 110;
+        var rCount = (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.medium).rainCount || 110;
         var rPos = new Float32Array(rCount * 6);
         for (var ri = 0; ri < rCount; ri++) {
           var rx = (Math.random() - 0.5) * 18;
@@ -1261,9 +1262,27 @@
 
     _clearSlideGuide: function () { this._clearGroup(this.guideGroup); },
 
+    applyWeather: function (weather) {
+      if (!this.scene || !this.scene.fog) return;
+      var w = weather || 'clear';
+      if (w === 'heavy_rain') {
+        this.scene.fog.near = 18; this.scene.fog.far = 52;
+        if (this.rainDrops) this.rainDrops.material.opacity = 0.76;
+      } else if (w === 'light_rain') {
+        this.scene.fog.near = 28; this.scene.fog.far = 74;
+        if (this.rainDrops) this.rainDrops.material.opacity = 0.42;
+      } else if (w === 'fog') {
+        this.scene.fog.near = 16; this.scene.fog.far = 48;
+      } else if (w === 'sunset') {
+        this.scene.fog.color.setHex(0xfdba74);
+        this.scene.fog.near = 30; this.scene.fog.far = 82;
+      }
+    },
+
     loadBoard: function (level, vehicles, skinObj) {
       this.heroSkin = skinObj || GameConfig.SKINS[0];
       if (level.environment && level.environment !== this.currentEnvId) this.setEnvironment(level.environment);
+      this.applyWeather(level.weather);
       this._clearGroup(this.vehicleGroup);
       this._clearGroup(this.hintGroup);
       this._clearSlideGuide();
@@ -1362,7 +1381,7 @@
     },
 
     spawnBurst: function (x, y, z, color, count) {
-      var maxP = (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.balanced).particles;
+      var maxP = (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.medium).particles;
       var n = Math.min(count || 10, maxP);
       var geo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
       for (var i = 0; i < n; i++) {
