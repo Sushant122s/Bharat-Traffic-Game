@@ -1,9 +1,18 @@
-# Real Device Test Checklist (Vivo T2 Pro 5G)
+# Real-Device Test Checklist (Vivo T2 Pro 5G)
 
-- [ ] Install direct-flavor APK over `v2.0.0` — confirm coins/stars/levels preserved.
-- [ ] Play Levels 1, 30, 52, 72, 81 (Signal RED→GREEN), 82 (Locked vehicle), 89 (Village Tractor), 93 (Rainy City), 97 (Festival City).
-- [ ] Test natural vertical scrolling in Game Modes (26), Levels (100), Garage (18 vehicles), and Settings.
-- [ ] Toggle English ↔ हिन्दी, Reduce Motion, and Battery-Friendly 30 FPS mode.
-- [ ] Switch app to background and resume — verify audio pauses/resumes & zero WebGL black screen.
-- [ ] Open Settings → Check for Updates — confirm Last Checked updates and no crash offline.
-- [ ] Confirm `Sushant Pandey` watermark is readable and never blocks touch controls.
+**Status:** `PENDING` — attach device via USB debugging and run checks below before approving production release.
+
+- [ ] Install `direct` Debug/Release APK on top of existing `v2.0.0` (do NOT uninstall!) and confirm save data migration (`v1/v2 → v4`).
+- [ ] Verify Splash → Main Menu displays `100 Levels • 8 Modes • 18 Vehicles` and `Created by Sushant Pandey`.
+- [ ] Verify scrolling on Modes, Levels, Settings, Garage, and Shop screens.
+- [ ] Test strict progression: tap Level 2 on fresh save → blocked with `"Clear Level 1 to unlock!"`.
+- [ ] Clear Level 1 → Level 2 unlocks; verify wheel rotation, suspension tilt, and optimal comparison badge on Win screen.
+- [ ] Test Restart confirmation modal when `moves > 0`.
+- [ ] Test Traffic Signal RED/GREEN switching and Locked Vehicle countdown.
+- [ ] Test `Low`, `Medium`, `High`, and `Ultra` presets + Battery-Friendly 30 FPS mode + `Reduce Motion`.
+- [ ] Test `Monsoon Challenge` (rain ambience + wet road) & `Night Drive` (headlight beam cones + streetlights).
+- [ ] Test vehicle-specific horns via Horn button.
+- [ ] Test English ↔ Hindi (`हिन्दी`) toggle.
+- [ ] Test backgrounding/resuming app (music pauses, state preserved).
+- [ ] Check thermal & FPS feel on 10+ minute play session.
+- [ ] Verify OTA update modal checks `latest.json` gracefully when online and handles offline gracefully.

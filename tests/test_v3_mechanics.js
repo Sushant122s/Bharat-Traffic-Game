@@ -44,14 +44,14 @@ test('All 8 distinct Indian environments exist in config and levels', () => {
 
 test('Traffic Signal mechanic blocks exit while RED and opens when toggled GREEN', () => {
   SaveMgr._resetMemoryStore(); SaveMgr.load();
-  const lv = Levels.getById(81);
-  assert.strictEqual(lv.hasSignal, true);
+  const lv = Levels.getAll().find(l => l.hasSignal);
+  assert.ok(lv, 'Must have at least one Traffic Signal level');
   Game.loadLevel(lv);
   assert.strictEqual(Game.signalOpen, false, 'Signal level must start RED');
 
   // Solve board using BFS hints while signal stays RED
   let safety = 0;
-  while (safety < 30 && Game.state === 'playing') {
+  while (safety < 40 && Game.state === 'playing') {
     safety++;
     const h = Game.requestHint(false);
     if (!h.ok) break;
@@ -66,23 +66,25 @@ test('Traffic Signal mechanic blocks exit while RED and opens when toggled GREEN
 
 test('Locked vehicle mechanic refuses movement until unlocked by other slides', () => {
   SaveMgr._resetMemoryStore(); SaveMgr.load();
-  const lv = Levels.getById(82);
-  assert.ok(lv.lockedVehicleId);
+  const lv = Levels.getAll().find(l => !!l.lockedVehicleId);
+  assert.ok(lv && lv.lockedVehicleId, 'Must have at least one locked-vehicle level');
   Game.loadLevel(lv);
   const blocked = Game.moveVehicle(lv.lockedVehicleId, 0, 0);
   assert.strictEqual(blocked.locked, true);
   assert.strictEqual(blocked.moved, false);
 });
 
-test('Backwards-compatible Save migration preserves v1/v2 progress into v3 schema', () => {
+test('Backwards-compatible Save migration preserves v1/v2/v3 progress into v4 schema with strict lock', () => {
+  const cl = {};
+  for (let i = 1; i <= 80; i++) cl[String(i)] = { stars: 2, bestMoves: 10, clears: 1 };
   const migrated = SaveMgr.sanitizeSave({
     schemaVersion: 1,
     unlockedLevel: 24,
     coins: 777,
-    completedLevels: { '1': { stars: 3, bestMoves: 2, clears: 2 }, '80': { stars: 2, bestMoves: 12, clears: 1 } },
+    completedLevels: cl,
     settings: { musicEnabled: false, quality: 'high' }
   });
-  assert.strictEqual(migrated.schemaVersion, 3);
+  assert.strictEqual(migrated.schemaVersion, 4);
   assert.strictEqual(migrated.coins, 777);
   assert.strictEqual(migrated.unlockedLevel, 81);
   assert.strictEqual(migrated.settings.musicEnabled, false);

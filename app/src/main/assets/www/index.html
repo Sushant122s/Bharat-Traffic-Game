@@ -80,7 +80,7 @@
             <span class="logo-sub">Traffic Escape</span>
           </div>
           <div class="tricolor-ribbon"></div>
-          <div class="menu-badge-pill">100 Levels • 26 Modes • 18 Vehicles</div>
+          <div class="menu-badge-pill">100 Levels • 8 Modes • 18 Vehicles</div>
         </div>
       </div>
 
@@ -93,7 +93,7 @@
           <button id="btn-menu-play" class="btn btn-play-hero" data-nav="play">
           <svg class="ico-svg lg"><use href="#ic-play"/></svg>
           <span id="lbl-menu-play">Play Modes</span>
-          <span id="menu-next-lvl-tag" class="play-level-tag">26 MODES</span>
+          <span id="menu-next-lvl-tag" class="play-level-tag">8 MODES</span>
         </button>
 
         <div class="arcade-dock">
@@ -123,19 +123,18 @@
       <div class="panel">
         <div class="panel-header">
           <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
-          <h2>Game Modes (26)</h2>
+          <h2>Game Modes (8)</h2>
           <span class="hdr-badge"><svg class="ico-svg sm"><use href="#ic-coin"/></svg><span id="play-coins-val">120</span></span>
         </div>
         <div class="panel-body">
           <div id="mode-tabs" class="mode-tabs">
-            <button class="mode-tab active" data-cat="All">All (26)</button>
+            <button class="mode-tab active" data-cat="All">All (8)</button>
             <button class="mode-tab" data-cat="Core">Core</button>
-            <button class="mode-tab" data-cat="Special">Special</button>
+            <button class="mode-tab" data-cat="Challenge">Challenge</button>
             <button class="mode-tab" data-cat="Timed">Timed</button>
-            <button class="mode-tab" data-cat="Skill">Skill</button>
-            <button class="mode-tab" data-cat="Relax">Relax</button>
             <button class="mode-tab" data-cat="World">World</button>
-            <button class="mode-tab" data-cat="Gauntlet">Gauntlet</button>
+            <button class="mode-tab" data-cat="Special">Special</button>
+            <button class="mode-tab" data-cat="Weather">Weather</button>
           </div>
           <div id="modes-grid" class="modes-grid"></div>
         </div>
@@ -235,6 +234,7 @@
           <div class="stat-box"><div id="win-moves-val" class="val">2</div><div class="lbl">Your Moves</div></div>
           <div class="stat-box"><div id="win-opt-val" class="val">2</div><div class="lbl">Optimal</div></div>
         </div>
+        <div id="win-delta" style="text-align:center;font-size:12px;font-weight:900;color:#4ade80;margin-top:-2px">Optimal Solution!</div>
         <div class="reward-banner">
           <svg class="ico-svg"><use href="#ic-coin"/></svg><span id="win-reward-txt">+90 Coins Earned</span>
         </div>
@@ -267,7 +267,7 @@
         <div class="panel-header">
           <button id="btn-settings-back" class="back-btn"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>Settings</h2>
-          <span class="hdr-badge">v3.0</span>
+          <span class="hdr-badge">v4.0</span>
         </div>
         <div class="panel-body">
           <div class="setting-row">
@@ -283,10 +283,11 @@
           </div>
           <div class="setting-row">
             <div class="setting-top"><span>Graphics Quality</span></div>
-            <div class="seg-group">
+            <div class="seg-group" style="grid-template-columns:repeat(4,1fr)">
               <button class="seg-btn" data-quality="low">Low</button>
-              <button class="seg-btn active" data-quality="balanced">Balanced</button>
+              <button class="seg-btn active" data-quality="medium">Medium</button>
               <button class="seg-btn" data-quality="high">High</button>
+              <button class="seg-btn" data-quality="ultra">Ultra</button>
             </div>
           </div>
           <div class="setting-row">
@@ -422,13 +423,13 @@
         <div class="panel-header">
           <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>About</h2>
-          <span class="hdr-badge">v3.0.0</span>
+          <span class="hdr-badge">v4.0.0</span>
         </div>
         <div class="panel-body">
           <div class="notice-box amber">
             <strong>Creator & Developer: Sushant Pandey</strong><br/>
-            Bharat Traffic Escape • Version 3.0.0<br/>
-            100 Verified Levels • 26 Modes • 18 Vehicles • 8 Environments
+            Bharat Traffic Escape • Version 4.0.0<br/>
+            100 Ascending Levels • 8 Modes • 18 Vehicles • 8 Environments
           </div>
           <div class="list-card">
             <div class="lc-ico"><svg class="ico-svg lg" style="color:#34d399"><use href="#ic-lock"/></svg></div>
@@ -450,6 +451,18 @@
         </div>
       </div>
     </section>
+
+    <!-- Confirm Restart Modal -->
+    <div id="confirm-restart" class="screen modal-backdrop">
+      <div class="modal-card">
+        <h2>Restart Level?</h2>
+        <p>Your current moves on this puzzle will reset to 0.</p>
+        <div class="btn-row">
+          <button id="btn-restart-cancel" class="btn btn-slate">Keep Playing</button>
+          <button id="btn-restart-yes" class="btn btn-play-hero" style="min-height:46px;font-size:15px">Restart</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Confirm Reset Modal -->
     <div id="confirm-reset" class="screen modal-backdrop">

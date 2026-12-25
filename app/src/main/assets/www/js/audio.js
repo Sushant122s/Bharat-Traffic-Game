@@ -13,6 +13,9 @@
     sfxEnabled: true,
     sfxVolume: 0.85,
     hapticsEnabled: true,
+    rainNode: null,
+    rainGain: null,
+    rainActive: false,
 
     init: function (settings) {
       if (settings) this.applySettings(settings);
@@ -33,6 +36,9 @@
       this.sfxVolume = typeof settings.sfxVolume === 'number' ? settings.sfxVolume : 0.85;
       this.hapticsEnabled = settings.hapticsEnabled !== false;
       this._updateMusicState();
+      if (this.rainGain) {
+        this.rainGain.gain.value = (this.rainActive && this.sfxEnabled && !this.pausedBySystem) ? (0.045 * this.sfxVolume) : 0;
+      }
     },
 
     unlock: function () {
@@ -119,6 +125,56 @@
       osc.stop(t0 + dur + 0.02);
     },
 
+    setRainAmbience: function (active) {
+      this.rainActive = !!active;
+      if (!active) {
+        if (this.rainGain) this.rainGain.gain.value = 0;
+        return;
+      }
+      var ctx = this._ensureCtx();
+      if (!ctx) return;
+      if (!this.rainNode) {
+        try {
+          var len = ctx.sampleRate * 2;
+          var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          var d = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.6;
+          var src = ctx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          var filt = ctx.createBiquadFilter();
+          filt.type = 'bandpass'; filt.frequency.value = 950; filt.Q.value = 0.7;
+          var g = ctx.createGain();
+          g.gain.value = 0;
+          src.connect(filt); filt.connect(g); g.connect(ctx.destination);
+          src.start();
+          this.rainNode = src; this.rainGain = g;
+        } catch (e) { /* ignore */ }
+      }
+      if (this.rainGain) {
+        this.rainGain.gain.value = (this.sfxEnabled && !this.pausedBySystem) ? (0.045 * this.sfxVolume) : 0;
+      }
+    },
+
+    playHornFor: function (vehicleType) {
+      if (!this.sfxEnabled || this.pausedBySystem) return;
+      if (vehicleType === 'bus' || vehicleType === 'truck' || vehicleType === 'fire_engine') {
+        // Deep Indian diesel air horn
+        this._tone(185, 180, 0.24, 'sawtooth', 0.08);
+        this._tone(233, 228, 0.24, 'sawtooth', 0.07);
+      } else if (vehicleType === 'ambulance' || vehicleType === 'police') {
+        // Quick emergency siren chirp
+        this._tone(660, 920, 0.14, 'triangle', 0.09);
+        this._tone(920, 660, 0.14, 'triangle', 0.09, 0.14);
+      } else if (vehicleType === 'auto' || vehicleType === 'e_rickshaw' || vehicleType === 'bike' || vehicleType === 'scooter') {
+        // Nimble high double beep
+        this._tone(620, 620, 0.07, 'square', 0.05);
+        this._tone(620, 620, 0.07, 'square', 0.05, 0.1);
+      } else {
+        this.play('horn');
+      }
+      this.haptic('light');
+    },
+
     play: function (name) {
       if (!this.sfxEnabled || this.pausedBySystem) return;
       switch (name) {
@@ -136,6 +192,13 @@
         case 'snap':
           this._tone(320, 180, 0.065, 'sine', 0.14);
           this.haptic('light');
+          break;
+        case 'brake':
+          this._tone(780, 260, 0.12, 'sawtooth', 0.05);
+          this.haptic('light');
+          break;
+        case 'engine':
+          this._tone(95, 145, 0.11, 'sawtooth', 0.045);
           break;
         case 'bump':
           this._tone(145, 70, 0.11, 'sawtooth', 0.12);
