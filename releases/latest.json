@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 9,
-  "versionName": "4.2.1",
-  "title": "Bharat Traffic Escape v4.2.1 \u2014 Visual Polish & UX Fixes",
-  "releaseNotes": "Screenshot-verified fixes: grounded vehicles (no floating drop-in on Menu/Time Attack), wrapped mode & environment filter tabs (no clipped labels), toast raised above watermark, accurate Level 1 tip, distinct colored delivery vans, and exact Par/Optimal move matching on Win screen.",
+  "versionCode": 10,
+  "versionName": "4.2.2",
+  "title": "Bharat Traffic Escape v4.2.2 \u2014 Crystal-Clear Fog & Visual Polish",
+  "releaseNotes": "Fixed washed-out milky fog on Indian Village levels (fog pushed to 30-88) keeping the board, vehicles, and 3D golden padlock crystal clear. Includes PBR reflections, real Google Play Billing 7.1.1 (playStore flavor), and all screenshot-verified v4.2.1 fixes.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.2.1/bharat-traffic-escape-v4.2.1.apk",
-  "apkSize": 1050563,
-  "sha256": "8222f7c8bb9d0c507e81d04d82968d9923d2b958b57f41ed81bd58154572da13",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.2.2/bharat-traffic-escape-v4.2.2.apk",
+  "apkSize": 1050559,
+  "sha256": "bc8fb8a25a2a065bdca6f44583ba532e43eefb7ce415cc2f34ab290b154ee8aa",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-25T19:01:44Z"
+  "publishedAt": "2026-12-25T19:05:45Z"
 }
