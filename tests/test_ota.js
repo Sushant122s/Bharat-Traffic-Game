@@ -84,5 +84,13 @@ test('Rejects invalid APK sizes (zero, negative, oversized)', () => {
   assert.strictEqual(Updater.validateManifest(Object.assign({}, latestManifest, { apkSize: 999999999 })).valid, false);
 });
 
+test('Native UpdateManager event JSON includes packageName required by JS validator', () => {
+  const javaSrc = fs.readFileSync(
+    path.join(__dirname, '..', 'app', 'src', 'main', 'java', 'com', 'bharattrafficescape', 'game', 'UpdateManager.java'),
+    'utf8'
+  );
+  assert.ok(javaSrc.includes('out.put("packageName"'), 'UpdateManager.java must include packageName in update_available event JSON!');
+});
+
 console.log(`\n=== OTA SUMMARY: ${passed} passed, ${failed} failed ===`);
 process.exit(failed > 0 ? 1 : 0);

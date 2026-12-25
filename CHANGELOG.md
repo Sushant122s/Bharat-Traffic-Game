@@ -1,6 +1,11 @@
 # Changelog
 
-## [4.0.0] — 2026-12-25 *(Branch: `dev/v4.0`, pre-release)*
+## [4.0.1] — 2026-12-25 *(OTA Hotfix — Live Release)*
+### Fixed
+- **CRITICAL OTA Fix:** `UpdateManager.java` was omitting `packageName` in the `update_available` JSON event passed to `js/updater.js`, causing **`Package identity mismatch.`** when players tapped **Download Update** inside the app. Added `out.put("packageName", m.getString("packageName"))` plus a permanent regression test in `tests/test_ota.js`.
+- Updated `js/updater.js` fallback version string from `2.0.0` to `4.0.1`.
+
+## [4.0.0] — 2026-12-25 *(Branch: `dev/v4.0` → `main`)*
 ### Added & Changed
 - **8 Consolidated Game Modes** (down from 26): Classic Traffic Puzzle, Extreme Challenge, Time Attack, Indian City Traffic, Emergency Rescue, Monsoon Challenge, Night Drive, and Daily Brain Challenge.
 - **100 Strictly Ascending, BFS-Verified Levels** fixing the v3.0 difficulty regression (now `3.1` avg Easy → `13.7` avg Extreme, zero duplicates).

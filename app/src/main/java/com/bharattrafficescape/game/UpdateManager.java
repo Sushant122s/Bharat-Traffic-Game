@@ -196,6 +196,7 @@ public class UpdateManager {
 
                 JSONObject out = new JSONObject();
                 out.put("event", remoteCode > installedCode ? "update_available" : "up_to_date");
+                out.put("packageName", m.getString("packageName"));
                 out.put("installedVersionCode", installedCode);
                 out.put("installedVersionName", getInstalledVersionName());
                 out.put("versionCode", remoteCode);
