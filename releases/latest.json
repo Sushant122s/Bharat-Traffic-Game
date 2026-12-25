@@ -2,7 +2,7 @@
   "packageName": "com.bharattrafficescape.game",
   "versionCode": 3,
   "versionName": "2.0.0",
-  "title": "Bharat Traffic Escape v2.0.0 — HD Overhaul",
+  "title": "Bharat Traffic Escape v2.0.0 \u2014 HD Overhaul",
   "releaseNotes": "Major update: 80 clean BFS-verified levels, 22 playable game modes, realistic sculpted 3D vehicles, Marine Drive Night theme, and Sushant Pandey creator watermark.",
   "newFeatures": [
     "50 new clean levels (80 total) with spacious non-congested boards",
@@ -17,9 +17,9 @@
     "Fixed Highway NH-48 gantry sign & EXIT archway readability"
   ],
   "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v2.0.0/bharat-traffic-escape-v2.0.0.apk",
-  "apkSize": 1031000,
-  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "apkSize": 1026800,
+  "sha256": "ba0008649d3bd6717fee11ef9bf15a8f6556a99ba66b8805f30da3f779eaaa60",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-25T16:15:00Z"
+  "publishedAt": "2026-12-25T12:22:01Z"
 }
