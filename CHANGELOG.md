@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.2.1] — 2026-12-26 *(Visual Screenshot Polish & UX Bug Fixes — Live OTA)*
+### Fixed
+- **Fixed mid-air floating vehicles on Menu/Time Attack:** Replaced tall sky-drop animation (`1.9m+`) with crisp grounded `0.24m` bounce in gameplay and instant `y = 0` grounding on Main Menu.
+- **Fixed Optimal Move mismatch on Win screen:** Now displays exact blocker-clear par (`Math.max(1, optimalMoves - 1)`) so winning in 1 move shows `Your Moves: 1 / Optimal: 1`.
+- **Fixed clipped filter tabs (`Special` / `Festival`):** Wrapped `.mode-tabs` cleanly so every tab renders fully on narrow mobile screens.
+- **Fixed `#toast` overlapping `© Sushant Pandey` watermark:** Raised toast above the HUD watermark bar.
+- **Fixed outdated Level 1 tip (`"yellow auto"` → `"blocking vehicle"`), compact single-line HUD meta pill, and colored delivery vans** so vans never look identical to white ambulances.
+
 ## [4.2.0] — 2026-12-26 *(PBR Realism, Real Play Billing 7.1.1 & Gameplay/UI Bug Fixes — Live OTA)*
 ### Added
 - **Genuine Google Play Billing 7.1.1 (`playStore` flavor ONLY):** Real `FlavorBillingAdapter.java` with `queryProductDetailsAsync`, `launchBillingFlow`, `PENDING` / `USER_CANCELED` / `ITEM_ALREADY_OWNED`, `restorePurchases()`, and strict HTTPS server-side `purchaseToken` verification guard (`BILLING_VERIFY_URL`). `direct` flavor stays cleanly separated with zero Billing SDK.

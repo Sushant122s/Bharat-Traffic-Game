@@ -176,32 +176,41 @@ async function main() {
     await sleep(300);
     await cdp.screenshot('v42_03_level_select_100.png');
 
-    // Capture Level 1 (Indian City PBR vehicles + clear glass + grilles!)
+    // Capture Level 1 (Indian City PBR vehicles + clear glass + grilles + colored van!)
     await cdp.eval(`UIManager.startLevel(1);`);
     await sleep(850);
     await cdp.screenshot('v42_04_gameplay_indian_city.png');
 
-    // Capture Monsoon Rainy City (wet puddle roughnessMap + rain + headlights!)
-    await cdp.eval(`var mLv = LevelData.getAll().find(l => l.environment === 'rainy_city'); UIManager.startLevel(mLv.id);`);
-    await sleep(850);
+    // Capture Monsoon Rainy City via Monsoon mode (wet puddle roughnessMap + rain + headlights!)
+    await cdp.eval(`UIManager.startMode('monsoon');`);
+    await sleep(950);
     await cdp.screenshot('v42_05_gameplay_rainy_city.png');
 
-    // Capture Locked Vehicle with Floating 3D Golden Padlock Badge!
-    await cdp.eval(`var lkLv = LevelData.getAll().find(l => !!l.lockedVehicleId); UIManager.startLevel(lkLv.id);`);
-    await sleep(850);
+    // Capture Locked Vehicle with Floating 3D Golden Padlock Badge via Extreme mode!
+    await cdp.eval(`
+      (function() {
+        var lkLv = LevelData.getAll().find(function(l) { return !!l.lockedVehicleId; });
+        var mode = GameConfig.GAME_MODES.find(function(m) { return m.id === 'extreme'; });
+        GameManager.loadLevel(lkLv, mode);
+        Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, GameConfig.SKINS[0]);
+        UIManager.showScreen('gameplay');
+        UIManager.renderHUD();
+      })();
+    `);
+    await sleep(950);
     await cdp.screenshot('v42_06_gameplay_3d_padlock.png');
 
-    // Capture Night Drive (headlight beam cones + streetlights + neon reflections!)
-    await cdp.eval(`var nLv = LevelData.getAll().find(l => l.environment === 'coastal_night'); UIManager.startLevel(nLv.id);`);
-    await sleep(850);
+    // Capture Night Drive via Night Drive mode (headlight beam cones + streetlights + neon reflections!)
+    await cdp.eval(`UIManager.startMode('night_drive');`);
+    await sleep(950);
     await cdp.screenshot('v42_07_gameplay_night_drive.png');
 
     // Capture Time Attack Mode with live ticking countdown timer!
     await cdp.eval(`UIManager.startMode('time_attack');`);
-    await sleep(650);
+    await sleep(750);
     await cdp.screenshot('v42_08_time_attack.png');
 
-    // Test solving Level 1 to confirm win persistence & capture Win screen!
+    // Test solving Level 1 to confirm win persistence & capture lit 3-star Win screen!
     await cdp.eval(`
       (function() {
         UIManager.startLevel(1);
@@ -211,7 +220,7 @@ async function main() {
         UIManager.renderWin(wd);
       })();
     `);
-    await sleep(450);
+    await sleep(950);
     await cdp.screenshot('v42_09_win_screen.png');
 
     // Test Pause & Fail screens

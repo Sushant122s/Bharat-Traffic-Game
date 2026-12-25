@@ -1093,7 +1093,7 @@ input[type="range"] { width: 100%; accent-color: #ff7a18; }
 #toast {
   position: fixed;
   left: 50%;
-  bottom: calc(86px + var(--safe-bottom));
+  bottom: calc(122px + var(--safe-bottom));
   transform: translateX(-50%) translateY(20px);
   background: rgba(11, 16, 38, 0.96);
   color: #fef08a;
@@ -1159,9 +1159,10 @@ input[type="range"] { width: 100%; accent-color: #ff7a18; }
 /* 22 Game Modes Grid */
 .mode-tabs {
   display: flex;
+  flex-wrap: wrap;
   flex-shrink: 0;
-  gap: 6px;
-  overflow-x: auto;
+  gap: 5px;
+  padding-bottom: 4px;
   padding: 2px 0 6px;
   scrollbar-width: none;
 }

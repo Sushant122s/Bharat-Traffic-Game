@@ -302,9 +302,10 @@
       var chainTag = snap.chainProgress ? ('[' + snap.chainProgress + '] ') : '';
       $('hud-level-name').textContent = chainTag + (lv.isDaily ? 'Daily' : (modeTag || ('Level ' + lv.id)));
       var mLimit = lv.effectiveMoveLimit || lv.moveLimit;
-      $('hud-moves').textContent = mLimit >= 999 ? ('Moves: ' + snap.moves + ' / ∞') : ('Moves: ' + snap.moves + '/' + mLimit);
-      $('hud-par').textContent = 'Par: ' + lv.optimalMoves;
-      $('hud-env').textContent = env.name + (lv.difficulty ? (' • ' + lv.difficulty) : '');
+      $('hud-moves').textContent = mLimit >= 999 ? (snap.moves + '/∞') : (snap.moves + '/' + mLimit);
+      var displayPar = Math.max(1, lv.optimalMoves - 1);
+      $('hud-par').textContent = 'Par ' + displayPar;
+      $('hud-env').textContent = (lv.difficulty || env.name);
       this.updateTimerDisplay(snap.timeRemaining);
       if (window.AudioManager && AudioManager.setRainAmbience) {
         AudioManager.setRainAmbience(lv.environment === 'rainy_city');
@@ -354,7 +355,7 @@
           $('hud-tip').textContent = lv.lockedVehicleId + ' is locked! Make ' + snap.lockMovesLeft + ' move(s) to unlock.';
           $('hud-tip').style.display = 'inline-block';
         } else if (lv.id === 1 && snap.moves === 0) {
-          $('hud-tip').textContent = 'Drag the yellow auto down, then slide your car → EXIT!';
+          $('hud-tip').textContent = 'Slide the blocking vehicle clear, then your car exits →!';
           $('hud-tip').style.display = 'inline-block';
         } else if (lv.id === 2 && snap.moves === 0) {
           $('hud-tip').textContent = 'Clear vertical blockers to free your hero car!';
@@ -370,9 +371,10 @@
       $('win-title').textContent = res.isDaily ? 'Daily Cleared!' : (res.stars === 3 ? 'Flawless Escape!' : 'Road Cleared!');
       $('win-subtitle').textContent = res.isDaily ? res.levelName : ('Level ' + res.levelId + ' • ' + res.levelName);
       $('win-moves-val').textContent = res.moves;
-      $('win-opt-val').textContent = res.optimalMoves;
+      var winPar = Math.max(1, res.optimalMoves - 1);
+      $('win-opt-val').textContent = winPar;
       if ($('win-delta')) {
-        var delta = res.moves - res.optimalMoves;
+        var delta = res.moves - winPar;
         $('win-delta').textContent = delta <= 0 ? 'Optimal Solution!' : ('+' + delta + ' move(s) over optimal');
         $('win-delta').style.color = delta <= 0 ? '#4ade80' : '#fde047';
       }

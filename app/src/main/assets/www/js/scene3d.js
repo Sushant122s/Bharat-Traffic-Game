@@ -1282,8 +1282,8 @@
         this._addAlloyWheels(model, L, W, 0.24, 0.72);
       } else if (v.type === 'van') {
         var vPts = [[-halfL, 0.2], [halfL, 0.2], [halfL, 0.72], [halfL - 0.34, 0.98], [-halfL, 0.98]];
-        model.add(createExtrudedCarBody(vPts, W * 0.9, 0.06, paintMat(0xf8fafc, 0.22, 0.18)));
-        var vBand = new THREE.Mesh(new THREE.BoxGeometry(L * 0.98, 0.14, W * 1.05), paintMat(0xf97316)); vBand.position.y = 0.44;
+        model.add(createExtrudedCarBody(vPts, W * 0.9, 0.06, paintMat(v.color || '#0ea5e9', 0.20, 0.24)));
+        var vBand = new THREE.Mesh(new THREE.BoxGeometry(L * 0.98, 0.14, W * 1.05), paintMat(0xfef08a)); vBand.position.y = 0.44;
         this._addClearGlass(model, L * 0.28, 0.28, W * 1.08, halfL - 0.52, 0.76, 0, 0);
         this._addBodyDetailing(model, L, W, halfL);
         model.add(vBand);
@@ -1489,12 +1489,12 @@
         var mesh = this._buildVehicleMesh(v, this.heroSkin, i);
         this.vehicleGroup.add(mesh);
         var wp = gridToWorld(v.x, v.y, v.len, v.dir);
-        var startDrop = this.reduceMotion ? 0 : (1.9 + i * 0.16);
+        var startDrop = (this.reduceMotion || this.orbitMode) ? 0 : 0.24;
         mesh.position.y = startDrop;
         this.vehicleMeshes[v.id] = {
           group: mesh, data: Object.assign({}, v),
           targetX: wp.x, targetZ: wp.z, baseY: 0, idx: i,
-          dropY: startDrop, dropVel: 0, dropDelay: this.reduceMotion ? 0 : (i * 0.035),
+          dropY: startDrop, dropVel: 0, dropDelay: (this.reduceMotion || this.orbitMode) ? 0 : (i * 0.025),
           brakeFlash: 0, lockBadge: null
         };
       }
