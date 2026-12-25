@@ -104,6 +104,15 @@
     },
 
     handleBack: function () {
+      var updModal = $('modal-update');
+      if (updModal && updModal.classList.contains('active')) {
+        if (window.UpdateClient && UpdateClient.latestManifest && UpdateClient.latestManifest.mandatory) {
+          showToast('Mandatory update required.');
+          return true;
+        }
+        updModal.classList.remove('active');
+        return true;
+      }
       switch (this.currentScreen) {
         case 'gameplay':
           GameManager.pause();
@@ -739,6 +748,111 @@
           showToast(res.reason || 'Ads disabled offline.', 3200);
         });
       });
+
+      // OTA Update Controls (Settings, About, Modal)
+      function triggerUpdateCheck(manual) {
+        if (!window.UpdateClient) return;
+        showToast('Checking for updates...', 1800);
+        UpdateClient.checkForUpdates(manual);
+      }
+      if ($('btn-check-updates')) $('btn-check-updates').addEventListener('click', function () { triggerUpdateCheck(true); });
+      if ($('btn-about-updates')) $('btn-about-updates').addEventListener('click', function () { triggerUpdateCheck(true); });
+      if ($('btn-upd-check')) $('btn-upd-check').addEventListener('click', function () { triggerUpdateCheck(true); });
+      if ($('btn-upd-later')) {
+        $('btn-upd-later').addEventListener('click', function () {
+          if (window.UpdateClient && UpdateClient.latestManifest && UpdateClient.latestManifest.mandatory) {
+            showToast('This update is mandatory to continue.');
+            return;
+          }
+          $('modal-update').classList.remove('active');
+        });
+      }
+      if ($('btn-upd-download')) {
+        $('btn-upd-download').addEventListener('click', function () {
+          if (window.UpdateClient && UpdateClient.latestManifest) {
+            $('upd-progress-wrap').classList.remove('hidden');
+            $('btn-upd-cancel').classList.remove('hidden');
+            $('btn-upd-download').disabled = true;
+            $('upd-status').textContent = 'Starting secure HTTPS download...';
+            UpdateClient.downloadUpdate(UpdateClient.latestManifest);
+          }
+        });
+      }
+      if ($('btn-upd-cancel')) {
+        $('btn-upd-cancel').addEventListener('click', function () {
+          if (window.UpdateClient) UpdateClient.cancelDownload();
+        });
+      }
+      if ($('btn-upd-install')) {
+        $('btn-upd-install').addEventListener('click', function () {
+          if (window.UpdateClient) UpdateClient.installUpdate();
+        });
+      }
+
+      if (window.UpdateClient) {
+        UpdateClient.onEvent = function (evt) {
+          if (!evt) return;
+          if (evt.event === 'update_available') {
+            $('upd-heading').textContent = evt.mandatory ? 'Mandatory Update' : 'Update Available';
+            $('upd-badge').textContent = evt.mandatory ? 'REQUIRED' : 'OPTIONAL';
+            $('upd-badge').style.background = evt.mandatory ? '#dc2626' : '#059669';
+            $('upd-title').textContent = evt.title || 'New Version Ready';
+            $('upd-cur-ver').textContent = 'v' + (evt.installedVersionName || UpdateClient.getInstalledVersion());
+            $('upd-new-ver').textContent = 'v' + evt.versionName;
+            $('upd-size-row').textContent = 'APK Size: ' + UpdateClient.formatBytes(evt.apkSize);
+
+            var notesHtml = '';
+            if (evt.releaseNotes) notesHtml += '<div>' + evt.releaseNotes.replace(/</g, '&lt;') + '</div>';
+            if (Array.isArray(evt.newFeatures) && evt.newFeatures.length) {
+              notesHtml += '<div style="margin-top:6px;color:#4ade80;font-weight:800">New Features:</div><ul style="margin:3px 0 0 16px;padding:0">' +
+                evt.newFeatures.map(function (x) { return '<li>' + String(x).replace(/</g, '&lt;') + '</li>'; }).join('') + '</ul>';
+            }
+            if (Array.isArray(evt.bugFixes) && evt.bugFixes.length) {
+              notesHtml += '<div style="margin-top:6px;color:#fde047;font-weight:800">Bug Fixes:</div><ul style="margin:3px 0 0 16px;padding:0">' +
+                evt.bugFixes.map(function (x) { return '<li>' + String(x).replace(/</g, '&lt;') + '</li>'; }).join('') + '</ul>';
+            }
+            $('upd-notes-box').innerHTML = notesHtml || 'Performance improvements and bug fixes.';
+            $('upd-progress-wrap').classList.add('hidden');
+            $('btn-upd-install').classList.add('hidden');
+            $('btn-upd-cancel').classList.add('hidden');
+            $('btn-upd-download').classList.remove('hidden');
+            $('btn-upd-download').disabled = false;
+            $('btn-upd-later').classList.toggle('hidden', !!evt.mandatory);
+            $('upd-status').textContent = 'SHA-256 & signing certificate will be verified automatically.';
+            $('modal-update').classList.add('active');
+          } else if (evt.event === 'up_to_date') {
+            if (evt.code !== 'throttled') showToast('You are on the latest version (v' + UpdateClient.getInstalledVersion() + ')!');
+          } else if (evt.event === 'progress') {
+            $('upd-progress-wrap').classList.remove('hidden');
+            $('upd-prog-fill').style.width = (evt.percent || 0) + '%';
+            $('upd-prog-pct').textContent = (evt.percent || 0) + '%';
+            $('upd-prog-speed').textContent = (evt.speedKbps || 0) + ' KB/s';
+            $('upd-status').textContent = 'Downloading ' + UpdateClient.formatBytes(evt.downloaded) + ' / ' + UpdateClient.formatBytes(evt.total);
+          } else if (evt.event === 'ready') {
+            $('upd-prog-fill').style.width = '100%';
+            $('upd-prog-pct').textContent = '100%';
+            $('btn-upd-download').classList.add('hidden');
+            $('btn-upd-cancel').classList.add('hidden');
+            $('btn-upd-install').classList.remove('hidden');
+            $('upd-status').textContent = evt.message || 'Verified! Ready to install.';
+            showToast('Update verified! Tap Install Update.');
+          } else if (evt.event === 'cancelled') {
+            $('btn-upd-cancel').classList.add('hidden');
+            $('btn-upd-download').disabled = false;
+            $('upd-status').textContent = 'Download cancelled. You can retry anytime.';
+          } else if (evt.event === 'permission_required' || evt.event === 'installer_launched') {
+            $('upd-status').textContent = evt.message || '';
+            showToast(evt.message || '', 3600);
+          } else if (evt.event === 'error') {
+            if (evt.code !== 'throttled' && evt.code !== 'disabled') {
+              $('btn-upd-cancel').classList.add('hidden');
+              $('btn-upd-download').disabled = false;
+              $('upd-status').textContent = evt.message || 'Update failed.';
+              showToast(evt.message || 'Could not check updates.', 3200);
+            }
+          }
+        };
+      }
     }
   };
 

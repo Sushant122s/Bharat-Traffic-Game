@@ -80,6 +80,10 @@
     // 4. Transition smoothly from Splash Screen to Main Menu
     setTimeout(function () {
       UIManager.showScreen('menu');
+      // Gentle throttled OTA check (max once every 12h inside native UpdateManager)
+      if (window.UpdateClient && window.AndroidBridge && typeof window.AndroidBridge.checkForUpdates === 'function') {
+        setTimeout(function () { UpdateClient.checkForUpdates(false); }, 2500);
+      }
     }, 950);
   }
 

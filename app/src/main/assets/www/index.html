@@ -280,6 +280,7 @@
               <button class="seg-btn" data-quality="high">High</button>
             </div>
           </div>
+          <button id="btn-check-updates" class="btn btn-emerald">Check for Updates</button>
           <button class="btn btn-indigo" data-nav="stats">Game Statistics</button>
           <button class="btn btn-slate" data-nav="about">About & Support</button>
           <button id="btn-reset-save" class="btn btn-danger">Reset Progress</button>
@@ -410,6 +411,7 @@
               <div class="lc-desc">3D powered by Three.js (MIT License). Original vehicles, environments, UI, and audio.</div>
             </div>
           </div>
+          <button id="btn-about-updates" class="btn btn-emerald">Check for Updates</button>
           <button class="btn btn-indigo" data-nav="stats">View Statistics</button>
           <button class="btn btn-slate" data-nav="menu">Back to Menu</button>
         </div>
@@ -428,6 +430,38 @@
       </div>
     </div>
 
+    <!-- In-Game OTA Update Modal -->
+    <div id="modal-update" class="screen modal-backdrop" style="z-index:60">
+      <div class="modal-card" style="max-width:392px;text-align:left">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <h2 id="upd-heading" style="font-size:20px;text-align:left">Update Available</h2>
+          <span id="upd-badge" class="mode-tile-badge" style="background:#059669;color:#fff">OPTIONAL</span>
+        </div>
+        <p id="upd-title" style="color:#fff;font-weight:800;font-size:14px">Bharat Traffic Escape</p>
+        <div class="stat-pair">
+          <div class="stat-box" style="padding:8px"><div id="upd-cur-ver" class="val" style="font-size:16px">v2.0.0</div><div class="lbl">Installed</div></div>
+          <div class="stat-box" style="padding:8px"><div id="upd-new-ver" class="val" style="font-size:16px;color:#4ade80">v2.0.0</div><div class="lbl">Latest</div></div>
+        </div>
+        <div id="upd-size-row" style="font-size:11px;font-weight:700;color:#cbd5e1;text-align:center">APK Size: --</div>
+        <div id="upd-notes-box" class="notice-box" style="max-height:130px;overflow-y:auto;text-align:left"></div>
+        <div id="upd-progress-wrap" class="hidden" style="display:flex;flex-direction:column;gap:5px">
+          <div class="prog-bar" style="height:10px;margin:0"><div id="upd-prog-fill" class="prog-fill" style="width:0%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#fde68a">
+            <span id="upd-prog-pct">0%</span>
+            <span id="upd-prog-speed">0 KB/s</span>
+          </div>
+        </div>
+        <div id="upd-status" style="font-size:12px;font-weight:700;color:#fde68a;text-align:center"></div>
+        <button id="btn-upd-download" class="btn btn-play-hero" style="min-height:50px;font-size:15px">Download Update</button>
+        <button id="btn-upd-install" class="btn btn-emerald hidden" style="min-height:50px;font-size:15px">Install Update</button>
+        <div class="btn-row">
+          <button id="btn-upd-cancel" class="btn btn-danger hidden" style="min-height:44px;font-size:12px">Cancel</button>
+          <button id="btn-upd-later" class="btn btn-slate" style="min-height:44px;font-size:12px">Remind Later</button>
+          <button id="btn-upd-check" class="btn btn-indigo" style="min-height:44px;font-size:12px">Check Again</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
@@ -438,6 +472,7 @@
   <script src="js/solver.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/monetization.js"></script>
+  <script src="js/updater.js"></script>
   <script src="js/achievements.js"></script>
   <script src="js/rewards.js"></script>
   <script src="js/audio.js"></script>

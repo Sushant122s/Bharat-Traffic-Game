@@ -9,9 +9,15 @@ if (keystorePropsFile.exists()) {
     keystoreProps.load(new FileInputStream(keystorePropsFile))
 }
 
+def playStoreBuild = project.hasProperty('playStoreBuild') && project.property('playStoreBuild').toString().toBoolean()
+
 android {
     namespace 'com.bharattrafficescape.game'
     compileSdk 36
+
+    buildFeatures {
+        buildConfig true
+    }
 
     defaultConfig {
         applicationId "com.bharattrafficescape.game"
@@ -19,6 +25,8 @@ android {
         targetSdk 36
         versionCode 3
         versionName "2.0.0"
+
+        buildConfigField "boolean", "OTA_ENABLED", "${!playStoreBuild}"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

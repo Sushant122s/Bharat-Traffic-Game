@@ -1,0 +1,186 @@
+name: Release Build & Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_title:
+        description: 'Release Title (e.g. Bharat Traffic Escape v2.0.0)'
+        required: true
+        default: 'Bharat Traffic Escape v2.0.0'
+      release_notes:
+        description: 'Short What''s New summary'
+        required: false
+        default: '80 clean levels, 22 playable modes, sculpted 3D vehicles, and in-game OTA updater.'
+      mandatory:
+        description: 'Mark this update as mandatory?'
+        type: boolean
+        default: false
+      min_supported_version_code:
+        description: 'Minimum supported versionCode'
+        required: false
+        default: '1'
+      publish_release:
+        description: 'Publish GitHub Release (keep false for dry-run)'
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-verify-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run JS syntax checks & full unit test suite
+        run: |
+          for f in app/src/main/assets/www/js/*.js; do node --check "$f"; done
+          node tests/test_core.js
+          node tests/test_ota.js
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Gradle 8.14.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Decode release keystore from GitHub Secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Missing Android signing secrets. Add ANDROID_KEYSTORE_BASE64, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          cat > keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/upload-keystore.jks
+          storePassword=$STORE_PASS
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASS
+          EOF
+          chmod 600 "$RUNNER_TEMP/upload-keystore.jks" keystore.properties
+
+      - name: Build Direct-Distribution Signed Release APK (OTA Enabled)
+        run: gradle --no-daemon assembleRelease -PplayStoreBuild=false
+
+      - name: Build Google Play Compliant Signed Release AAB (OTA Disabled)
+        run: gradle --no-daemon bundleRelease -PplayStoreBuild=true
+
+      - name: Verify APK signature, package identity & generate SHA-256 + latest.json
+        id: meta
+        env:
+          REPO: ${{ github.repository }}
+          TITLE: ${{ inputs.release_title || github.ref_name }}
+          NOTES: ${{ inputs.release_notes || 'Bug fixes, optimizations, and new content.' }}
+          MANDATORY: ${{ inputs.mandatory || false }}
+          MIN_CODE: ${{ inputs.min_supported_version_code || '1' }}
+        run: |
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          APK="app/build/outputs/apk/release/app-release.apk"
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
+          BADGE=$("$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 1)
+          echo "$BADGE"
+          PKG=$(echo "$BADGE" | sed -n "s/.*name='\([^']*\)'.*/\1/p")
+          VCODE=$(echo "$BADGE" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
+          VNAME=$(echo "$BADGE" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+
+          if [ "$PKG" != "com.bharattrafficescape.game" ]; then
+            echo "::error::Unexpected package name: $PKG"
+            exit 1
+          fi
+
+          OUT_APK="bharat-traffic-escape-v${VNAME}.apk"
+          OUT_AAB="bharat-traffic-escape-v${VNAME}.aab"
+          cp "$APK" "$OUT_APK"
+          cp "$AAB" "$OUT_AAB"
+
+          SHA256=$(sha256sum "$OUT_APK" | awk '{print $1}')
+          SIZE=$(stat -c%s "$OUT_APK")
+          PUB_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          TAG="v${VNAME}"
+          APK_URL="https://github.com/${REPO}/releases/download/${TAG}/${OUT_APK}"
+
+          echo "$SHA256  $OUT_APK" > "${OUT_APK}.sha256"
+
+          python3 - <<PY
+          import json
+          manifest = {
+              "packageName": "${PKG}",
+              "versionCode": int("${VCODE}"),
+              "versionName": "${VNAME}",
+              "title": "${TITLE}",
+              "releaseNotes": "${NOTES}",
+              "newFeatures": [],
+              "bugFixes": [],
+              "apkUrl": "${APK_URL}",
+              "apkSize": int("${SIZE}"),
+              "sha256": "${SHA256}",
+              "minSupportedVersionCode": int("${MIN_CODE}"),
+              "mandatory": "${MANDATORY}".lower() == "true",
+              "publishedAt": "${PUB_DATE}"
+          }
+          with open("latest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          PY
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk=$OUT_APK" >> "$GITHUB_OUTPUT"
+          echo "aab=$OUT_AAB" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA256" >> "$GITHUB_OUTPUT"
+          cat latest.json
+
+      - name: Cleanup signing secrets
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks" keystore.properties
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bharat-traffic-escape-release-${{ steps.meta.outputs.tag }}
+          path: |
+            ${{ steps.meta.outputs.apk }}
+            ${{ steps.meta.outputs.apk }}.sha256
+            ${{ steps.meta.outputs.aab }}
+            latest.json
+          retention-days: 30
+
+      - name: Publish Authorized GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_release == true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ inputs.release_title || steps.meta.outputs.tag }}
+          body: |
+            ${{ inputs.release_notes || 'Bharat Traffic Escape release.' }}
+
+            **SHA-256 (`${{ steps.meta.outputs.apk }}`):**
+            `${{ steps.meta.outputs.sha }}`
+          files: |
+            ${{ steps.meta.outputs.apk }}
+            ${{ steps.meta.outputs.apk }}.sha256
+            ${{ steps.meta.outputs.aab }}
+            latest.json

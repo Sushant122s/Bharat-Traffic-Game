@@ -10,18 +10,22 @@ import android.webkit.WebView;
 import org.json.JSONObject;
 
 /**
- * Controlled JavaScript-to-Android bridge for persistence, haptics, and monetization status.
+ * Controlled JavaScript-to-Android bridge for persistence, haptics,
+ * monetization status, and hardened OTA updates.
  */
 public class GameBridge {
     private final Context context;
     private final SaveManager saveManager;
     private final MonetizationAdapter monetization;
+    private final UpdateManager updateManager;
     private final WebView webView;
 
-    public GameBridge(Context context, SaveManager saveManager, MonetizationAdapter monetization, WebView webView) {
+    public GameBridge(Context context, SaveManager saveManager, MonetizationAdapter monetization,
+                      UpdateManager updateManager, WebView webView) {
         this.context = context;
         this.saveManager = saveManager;
         this.monetization = monetization;
+        this.updateManager = updateManager;
         this.webView = webView;
     }
 
@@ -86,6 +90,43 @@ public class GameBridge {
 
     @JavascriptInterface
     public String getAppVersion() {
-        return "2.0.0";
+        return updateManager.getInstalledVersionName();
+    }
+
+    @JavascriptInterface
+    public long getAppVersionCode() {
+        return updateManager.getInstalledVersionCode();
+    }
+
+    @JavascriptInterface
+    public boolean isOtaEnabled() {
+        return updateManager.isOtaEnabled();
+    }
+
+    private void emitOta(String jsonEvent) {
+        webView.post(() -> webView.evaluateJavascript(
+                "if(window.BTE_OTA_CALLBACK) window.BTE_OTA_CALLBACK(" + JSONObject.quote(jsonEvent) + ");",
+                null
+        ));
+    }
+
+    @JavascriptInterface
+    public void checkForUpdates(boolean manual) {
+        updateManager.checkForUpdates(manual, this::emitOta);
+    }
+
+    @JavascriptInterface
+    public void downloadUpdate(String apkUrl, long apkSize, String sha256, long versionCode) {
+        updateManager.downloadUpdate(apkUrl, apkSize, sha256, versionCode, this::emitOta);
+    }
+
+    @JavascriptInterface
+    public void cancelUpdateDownload() {
+        updateManager.cancelDownload();
+    }
+
+    @JavascriptInterface
+    public void installUpdate() {
+        updateManager.installVerifiedUpdate(this::emitOta);
     }
 }

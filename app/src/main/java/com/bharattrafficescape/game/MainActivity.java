@@ -30,6 +30,7 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private SaveManager saveManager;
     private MonetizationAdapter monetizationAdapter;
+    private UpdateManager updateManager;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -42,6 +43,7 @@ public class MainActivity extends AppCompatActivity {
 
         saveManager = new SaveManager(getApplicationContext());
         monetizationAdapter = new MonetizationAdapter();
+        updateManager = new UpdateManager(getApplicationContext());
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#1E1B4B"));
@@ -87,7 +89,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         webView.addJavascriptInterface(
-                new GameBridge(getApplicationContext(), saveManager, monetizationAdapter, webView),
+                new GameBridge(getApplicationContext(), saveManager, monetizationAdapter, updateManager, webView),
                 "AndroidBridge"
         );
 

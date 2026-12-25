@@ -6,3 +6,4 @@
 -keep class com.bharattrafficescape.game.GameBridge { *; }
 -keep class com.bharattrafficescape.game.SaveManager { *; }
 -keep class com.bharattrafficescape.game.MonetizationAdapter { *; }
+-keep class com.bharattrafficescape.game.UpdateManager { *; }
