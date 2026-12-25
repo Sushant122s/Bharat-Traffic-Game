@@ -72,7 +72,8 @@ test('Detects mandatory update via flag OR minSupportedVersionCode', () => {
 });
 
 test('FormatBytes renders KB and MB cleanly', () => {
-  assert.strictEqual(Updater.formatBytes(1031000), '1.0 MB');
+  assert.strictEqual(Updater.formatBytes(1031000), '1007 KB');
+  assert.strictEqual(Updater.formatBytes(2 * 1024 * 1024), '2.0 MB');
   assert.strictEqual(Updater.formatBytes(51200), '50 KB');
 });
 
