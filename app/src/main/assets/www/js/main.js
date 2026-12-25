@@ -22,6 +22,16 @@
       Scene3D.init(container, {
         canInteract: function () { return GameManager.state === 'playing'; },
         getSlideBounds: function (vid) { return GameManager.getSlideBounds(vid); },
+        onTick: function (dt) {
+          if (GameManager.state === 'playing' && GameManager.activeMode && GameManager.activeMode.timeSec > 0) {
+            var expired = GameManager.tickTimer(dt);
+            UIManager.updateTimerDisplay(GameManager.timeRemaining);
+            if (expired) {
+              AudioManager.play('fail');
+              UIManager.renderFail();
+            }
+          }
+        },
         onGrab: function () {
           AudioManager.unlock();
           AudioManager.play('grab');

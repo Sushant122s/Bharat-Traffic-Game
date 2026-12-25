@@ -162,54 +162,57 @@ async function main() {
     if (missing.length) throw new Error('Missing screens: ' + missing.map(m => m.s).join(','));
     console.log('CHECK: All 15 UI screens present in DOM.');
 
-    // Capture Main Menu (live sunlit 3D Indian City diorama)
+    // Capture Main Menu (Sushant Pandey watermark + sunlit sculpted 3D Indian City!)
     await cdp.eval(`UIManager.showScreen('menu');`);
-    await sleep(600);
+    await sleep(650);
     await cdp.screenshot('01_main_menu.png');
 
-    // Capture Level Select screen
+    // Capture 22 Playable Game Modes Hub!
+    await cdp.eval(`UIManager.showScreen('play');`);
+    await sleep(350);
+    await cdp.screenshot('02_modes_hub.png');
+
+    // Capture Level Select (80 levels across 4 worlds!)
     await cdp.eval(`UIManager.showScreen('levels');`);
     await sleep(300);
-    await cdp.screenshot('02_level_select.png');
+    await cdp.screenshot('03_level_select_80.png');
 
-    // Capture Daily Rewards & Vehicle Skins
-    await cdp.eval(`UIManager.showScreen('daily');`);
-    await sleep(250);
-    await cdp.screenshot('03_daily_rewards.png');
-
-    await cdp.eval(`UIManager.showScreen('skins');`);
-    await sleep(250);
-    await cdp.screenshot('04_vehicle_skins.png');
-
-    // Start Level 1 (Indian City) & show live BFS Hint arrow!
+    // Capture Level 1 (Indian City sculpted vehicles + clean breathing room!)
     await cdp.eval(`UIManager.startLevel(1);`);
-    await sleep(600);
-    await cdp.eval(`document.getElementById('btn-hud-hint').click();`);
-    await sleep(500);
-    await cdp.screenshot('05_gameplay_indian_city_hint.png');
+    await sleep(650);
+    await cdp.screenshot('04_gameplay_indian_city.png');
 
-    // Execute the hinted move -> win Level 1 -> capture Win modal!
+    // Capture Level 30 (Modern Metro City, spacious!)
+    await cdp.eval(`UIManager.startLevel(30);`);
+    await sleep(650);
+    await cdp.screenshot('05_gameplay_metro_city.png');
+
+    // Capture Level 52 (Highway NH-48 sunset + fixed sign!)
+    await cdp.eval(`UIManager.startLevel(52);`);
+    await sleep(650);
+    await cdp.screenshot('06_gameplay_highway.png');
+
+    // Capture Level 72 (NEW Marine Drive Night glowing neon sky & lamps!)
+    await cdp.eval(`UIManager.startLevel(72);`);
+    await sleep(750);
+    await cdp.screenshot('07_gameplay_marine_night.png');
+
+    // Capture Time Rush mode with live ticking countdown timer!
+    await cdp.eval(`UIManager.startMode('time_rush');`);
+    await sleep(650);
+    await cdp.screenshot('08_time_rush_mode.png');
+
+    // Test solving Level 1 to confirm win persistence
     await cdp.eval(`
       (function() {
-        var h = GameManager.activeHint;
-        GameManager.moveVehicle(h.vehicleId, h.toX, h.toY);
-        Scene3D.syncVehicles(GameManager.vehicles);
+        UIManager.startLevel(1);
+        var h = GameManager.requestHint(false);
+        GameManager.moveVehicle(h.hint.vehicleId, h.hint.toX, h.hint.toY);
         var wd = GameManager.finalizeWin();
         UIManager.renderWin(wd);
       })();
     `);
-    await sleep(800);
-    await cdp.screenshot('06_level_complete.png');
-
-    // Capture Level 12 (Modern Metro City 3D environment)
-    await cdp.eval(`UIManager.startLevel(12);`);
-    await sleep(700);
-    await cdp.screenshot('07_gameplay_metro_city.png');
-
-    // Capture Level 24 (Highway Traffic sunset 3D environment)
-    await cdp.eval(`UIManager.startLevel(24);`);
-    await sleep(700);
-    await cdp.screenshot('08_gameplay_highway.png');
+    await sleep(300);
 
     // Test Pause & Fail screens
     await cdp.eval(`GameManager.pause(); UIManager.showScreen('pause');`);

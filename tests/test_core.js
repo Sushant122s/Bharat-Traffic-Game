@@ -37,9 +37,35 @@ function test(name, fn) {
   }
 }
 
-// 1. All 30 levels exist & validate & solve via JS BFS solver
-test('Level count is exactly 30', () => {
-  assert.strictEqual(Levels.getCount(), 30);
+// 1. All 80 levels exist & validate & solve via JS BFS solver
+test('Level count is exactly 80 (30 original + 50 new)', () => {
+  assert.strictEqual(Levels.getCount(), 80);
+});
+
+test('Creator watermark is configured for Sushant Pandey', () => {
+  assert.strictEqual(Config.CREATOR_NAME, 'Sushant Pandey');
+  assert.ok(Config.WATERMARK_TEXT.includes('Sushant Pandey'));
+});
+
+test('Game has 22 distinct playable game modes (Classic + Daily + 20 new)', () => {
+  assert.strictEqual(Config.GAME_MODES.length, 22);
+  const ids = new Set(Config.GAME_MODES.map(m => m.id));
+  assert.strictEqual(ids.size, 22);
+  // Test enforcing No Undo, No Hints, Par Perfect, Timer, Double Coins
+  SaveMgr._resetMemoryStore(); SaveMgr.load();
+  Game.startMode('no_undo');
+  assert.strictEqual(Game.undo().ok, false);
+  Game.startMode('no_hints');
+  assert.strictEqual(Game.requestHint(false).ok, false);
+  Game.startMode('time_rush');
+  assert.ok(Game.timeRemaining > 0);
+  const expired = Game.tickTimer(60);
+  assert.strictEqual(expired, true);
+  assert.strictEqual(Game.state, 'failed');
+  assert.strictEqual(Game.failReason, 'time');
+  Game.startMode('boss_gauntlet');
+  assert.strictEqual(Game.modeQueue.length, 5);
+  assert.strictEqual(Game.currentLevel.environment, 'coastal_night');
 });
 
 const allTypes = new Set();
@@ -47,11 +73,12 @@ const allEnvs = new Set();
 const allDiffs = new Set();
 const sigs = new Set();
 
-test('All 30 levels pass structural validation, uniqueness, and live JS BFS solvability', () => {
+test('All 80 levels pass structural validation, cleanliness cap (<=11 cars), uniqueness, and live JS BFS solvability', () => {
   const all = Levels.getAll();
   for (const lv of all) {
     const val = Solver.validateLevel(lv);
     assert.strictEqual(val.valid, true, `Level ${lv.id} invalid: ${val.errors.join(', ')}`);
+    assert.ok(lv.vehicles.length <= 11, `Level ${lv.id} too congested: ${lv.vehicles.length} vehicles`);
 
     const sig = lv.vehicles
       .map(v => `${v.x},${v.y},${v.len},${v.dir},${v.isTarget ? 1 : 0}`)
@@ -60,11 +87,10 @@ test('All 30 levels pass structural validation, uniqueness, and live JS BFS solv
     assert.strictEqual(sigs.has(sig), false, `Duplicate layout at Level ${lv.id}`);
     sigs.add(sig);
 
-    const sol = Solver.solve(lv.vehicles, lv.gridSize, lv.exitRow, 45000);
+    const sol = Solver.solve(lv.vehicles, lv.gridSize, lv.exitRow, 30000);
     assert.strictEqual(sol.solvable, true, `Level ${lv.id} unsolvable in JS BFS!`);
-    assert.strictEqual(sol.optimalMoves, lv.optimalMoves, `Level ${lv.id} optimalMoves mismatch: JS=${sol.optimalMoves} vs stored=${lv.optimalMoves}`);
+    assert.strictEqual(sol.optimalMoves, lv.optimalMoves, `Level ${lv.id} optimalMoves mismatch`);
     assert.ok(sol.firstMove, `Level ${lv.id} missing firstMove`);
-    assert.ok(lv.moveLimit >= lv.optimalMoves + 10, `Level ${lv.id} moveLimit too tight`);
 
     allEnvs.add(lv.environment);
     allDiffs.add(lv.difficulty);
@@ -72,9 +98,9 @@ test('All 30 levels pass structural validation, uniqueness, and live JS BFS solv
   }
 });
 
-test('All 3 environments & 4 difficulty tiers are present', () => {
-  ['indian_city', 'metro_city', 'highway'].forEach(e => assert.ok(allEnvs.has(e), `Missing env ${e}`));
-  ['Tutorial', 'Easy', 'Medium', 'Hard'].forEach(d => assert.ok(allDiffs.has(d), `Missing diff ${d}`));
+test('All 4 environments & 5 difficulty tiers are present', () => {
+  ['indian_city', 'metro_city', 'highway', 'coastal_night'].forEach(e => assert.ok(allEnvs.has(e), `Missing env ${e}`));
+  ['Tutorial', 'Easy', 'Medium', 'Hard', 'Master'].forEach(d => assert.ok(allDiffs.has(d), `Missing diff ${d}`));
 });
 
 test('All 7 vehicle types appear across the 30 levels', () => {

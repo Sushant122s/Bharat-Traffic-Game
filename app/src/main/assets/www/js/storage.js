@@ -24,6 +24,7 @@
       selectedSkin: 'saffron_classic',
       unlockedSkins: ['saffron_classic'],
       completedLevels: {}, // { "1": { stars: 3, bestMoves: 2, clears: 1 } }
+      modesWon: {}, // { "time_rush": 2, ... }
       claimedAchievements: {}, // { "first_escape": true }
       dailyReward: {
         lastClaimDate: '',
@@ -100,7 +101,14 @@
       if (n > highestCompleted) highestCompleted = n;
     });
     if (highestCompleted + 1 > out.unlockedLevel) {
-      out.unlockedLevel = Math.min(30, highestCompleted + 1);
+      out.unlockedLevel = Math.min(80, highestCompleted + 1);
+    }
+
+    if (raw.modesWon && typeof raw.modesWon === 'object' && !Array.isArray(raw.modesWon)) {
+      Object.keys(raw.modesWon).forEach(function (k) {
+        var cnt = parseInt(raw.modesWon[k], 10);
+        if (cnt > 0) out.modesWon[k] = cnt;
+      });
     }
 
     if (raw.claimedAchievements && typeof raw.claimedAchievements === 'object' && !Array.isArray(raw.claimedAchievements)) {
@@ -283,6 +291,9 @@
     },
     getDailyCompletedCount: function () {
       return Object.keys(this.data.dailyChallenges).length;
+    },
+    getModesWonCount: function () {
+      return Object.keys(this.data.modesWon || {}).length;
     },
     // Test helper to reset memory store
     _resetMemoryStore: function () {

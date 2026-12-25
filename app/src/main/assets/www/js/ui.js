@@ -43,6 +43,7 @@
     statsReturnScreen: 'menu',
     shopReturnScreen: 'menu',
     levelFilter: 'all',
+    modeFilter: 'All',
 
     init: function () {
       this._bindGlobalNav();
@@ -136,6 +137,31 @@
       }
     },
 
+    startMode: function (modeId) {
+      var res = GameManager.startMode(modeId);
+      if (!res.ok) { showToast('Could not start mode: ' + res.error); return; }
+      Scene3D.loadBoard(res.level, GameManager.vehicles, getSelectedSkinObj());
+      this.showScreen('gameplay');
+      this.renderHUD();
+      AudioManager.play('click');
+      if (res.mode && res.mode.id !== 'career') {
+        showToast(res.mode.name + ' started!', 1800);
+      }
+    },
+
+    updateTimerDisplay: function (sec) {
+      var el = $('hud-timer');
+      if (!el) return;
+      if (!GameManager.activeMode || !GameManager.activeMode.timeSec) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.classList.remove('hidden');
+      var s = Math.max(0, Math.ceil(sec));
+      el.textContent = s + 's';
+      el.classList.toggle('urgent', s <= 10);
+    },
+
     startLevel: function (levelId) {
       var res = GameManager.loadLevelById(levelId);
       if (!res.ok) { showToast('Could not load level: ' + res.error); return; }
@@ -165,7 +191,7 @@
       if ($('menu-stars-val')) $('menu-stars-val').textContent = stars + '/' + maxStars;
       if ($('levels-stars-val')) $('levels-stars-val').textContent = stars + '/' + maxStars;
       if ($('menu-next-lvl-tag')) {
-        $('menu-next-lvl-tag').textContent = 'LVL ' + Math.min(LevelData.getCount(), SaveManager.data.unlockedLevel);
+        $('menu-next-lvl-tag').textContent = (GameConfig.GAME_MODES ? GameConfig.GAME_MODES.length : 22) + ' MODES';
       }
 
       var claimAch = AchievementManager.getClaimableCount(SaveManager);
@@ -180,12 +206,38 @@
     },
 
     renderPlay: function () {
-      var nextLv = Math.min(LevelData.getCount(), SaveManager.data.unlockedLevel);
-      var cleared = SaveManager.getCompletedCount();
-      $('career-progress-txt').textContent = 'Continue from Level ' + nextLv + ' • ' + cleared + '/' + LevelData.getCount() + ' Cleared';
-      var today = SaveManager.getTodayStr();
-      var doneToday = !!SaveManager.data.dailyChallenges[today];
-      $('daily-mode-txt').textContent = doneToday ? 'Completed today! Replay anytime' : "Today's puzzle • Bonus +120 coins";
+      var grid = $('modes-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      var self = this;
+      var modes = GameConfig.GAME_MODES || [];
+      var filtered = this.modeFilter === 'All' ? modes : modes.filter(function (m) { return m.cat === self.modeFilter; });
+      var modesWon = SaveManager.data.modesWon || {};
+
+      document.querySelectorAll('.mode-tab').forEach(function (tab) {
+        tab.classList.toggle('active', tab.dataset.cat === self.modeFilter);
+      });
+
+      filtered.forEach(function (m) {
+        var wins = modesWon[m.id] || 0;
+        var btn = document.createElement('button');
+        btn.className = 'mode-tile';
+        btn.style.background = 'linear-gradient(145deg, ' + m.color + ', #1e1b4b)';
+        btn.innerHTML =
+          '<div class="mode-tile-top">' +
+            '<span class="mode-tile-badge">' + m.badge + '</span>' +
+            (wins > 0 ? '<span class="mode-tile-won">' + wins + ' WIN</span>' : '') +
+          '</div>' +
+          '<div>' +
+            '<div class="mode-tile-title">' + m.name + '</div>' +
+            '<div class="mode-tile-desc">' + m.desc + '</div>' +
+          '</div>';
+        btn.addEventListener('click', function () {
+          AudioManager.unlock();
+          self.startMode(m.id);
+        });
+        grid.appendChild(btn);
+      });
     },
 
     renderLevels: function () {
@@ -228,10 +280,14 @@
       var lv = snap.level;
       if (!lv) return;
       var env = GameConfig.ENVIRONMENTS[lv.environment] || GameConfig.ENVIRONMENTS.indian_city;
-      $('hud-level-name').textContent = (lv.isDaily ? 'Daily' : 'Level ' + lv.id);
-      $('hud-moves').textContent = 'Moves: ' + snap.moves + '/' + lv.moveLimit;
+      var modeTag = (snap.mode && snap.mode.id !== 'career' && !lv.isDaily) ? (snap.mode.name + ' ') : '';
+      var chainTag = snap.chainProgress ? ('[' + snap.chainProgress + '] ') : '';
+      $('hud-level-name').textContent = chainTag + (lv.isDaily ? 'Daily' : (modeTag || ('Level ' + lv.id)));
+      var mLimit = lv.effectiveMoveLimit || lv.moveLimit;
+      $('hud-moves').textContent = mLimit >= 999 ? ('Moves: ' + snap.moves + ' / ∞') : ('Moves: ' + snap.moves + '/' + mLimit);
       $('hud-par').textContent = 'Par: ' + lv.optimalMoves;
       $('hud-env').textContent = env.name;
+      this.updateTimerDisplay(snap.timeRemaining);
 
       // Live projected 3-star indicator
       var projStars = GameManager.computeStars(snap.moves, lv);
@@ -240,8 +296,10 @@
       }
 
       $('btn-hud-undo').disabled = !snap.canUndo;
+      var hintsLocked = snap.mode && snap.mode.hints === false;
+      $('btn-hud-hint').disabled = !!hintsLocked;
       var freeH = SaveManager.data.freeHints;
-      $('hud-hint-label').textContent = freeH > 0 ? ('Hint (' + freeH + ')') : (GameConfig.HINT_COST + ' ₹');
+      $('hud-hint-label').textContent = hintsLocked ? 'No Hint' : (freeH > 0 ? ('Hint (' + freeH + ')') : (GameConfig.HINT_COST + ' ₹'));
       if ($('hud-tip')) {
         if (lv.id === 1 && snap.moves === 0) {
           $('hud-tip').textContent = 'Drag the yellow auto down, then slide your car → EXIT!';
@@ -279,9 +337,14 @@
 
     renderFail: function () {
       var lv = GameManager.currentLevel;
-      $('fail-subtitle').textContent = lv
-        ? ('Reached move limit (' + lv.moveLimit + ') on ' + lv.name + '. Undo a move or retry!')
-        : 'Out of moves! Retry to solve the puzzle.';
+      if (GameManager.failReason === 'time') {
+        $('fail-subtitle').textContent = 'Time ran out! Tap Retry to beat the clock.';
+      } else {
+        var mLim = lv ? (lv.effectiveMoveLimit || lv.moveLimit) : 0;
+        $('fail-subtitle').textContent = lv
+          ? ('Reached move limit (' + mLim + ') on ' + lv.name + '. Undo a move or retry!')
+          : 'Out of moves! Retry to solve the puzzle.';
+      }
       this.showScreen('fail');
     },
 
@@ -432,6 +495,7 @@
         ['Hints Used', s.totalHints],
         ['Undos Used', s.totalUndos],
         ['Best Streak', s.bestWinStreak],
+        ['Modes Won', SaveManager.getModesWonCount ? SaveManager.getModesWonCount() : 0],
         ['Daily Cleared', SaveManager.getDailyCompletedCount()]
       ];
       var grid = $('stats-grid');
@@ -442,10 +506,10 @@
         box.innerHTML = '<div class="val">' + it[1] + '</div><div class="lbl">' + it[0] + '</div>';
         grid.appendChild(box);
       });
-      var rank = completed >= 30 ? 'Bharat Traffic Legend'
-        : completed >= 20 ? 'Highway Strategist'
-        : completed >= 10 ? 'Metro Navigator'
-        : completed >= 5 ? 'City Driver'
+      var rank = completed >= 80 ? 'Bharat Traffic Legend'
+        : completed >= 50 ? 'Expressway Master'
+        : completed >= 25 ? 'Metro Navigator'
+        : completed >= 10 ? 'City Driver'
         : 'Street Rookie';
       $('stats-rank-box').textContent = 'Current Rank: ' + rank;
     },
@@ -480,18 +544,13 @@
         });
       }
 
-      // Play Mode Cards
-      $('mode-career').addEventListener('click', function () {
-        AudioManager.unlock();
-        self.startLevel(Math.min(LevelData.getCount(), SaveManager.data.unlockedLevel));
-      });
-      $('mode-daily').addEventListener('click', function () {
-        AudioManager.unlock();
-        self.startDailyChallenge();
-      });
-      $('mode-levels').addEventListener('click', function () {
-        AudioManager.unlock();
-        self.showScreen('levels');
+      // Mode category filter tabs
+      document.querySelectorAll('.mode-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          AudioManager.play('click');
+          self.modeFilter = tab.dataset.cat;
+          self.renderPlay();
+        });
       });
 
       // Environment tabs
@@ -562,11 +621,19 @@
         AudioManager.play('click'); self.showScreen('menu');
       });
 
-      // Win Screen
+      // Win Screen (supports chained modes & career progression!)
       $('btn-win-next').addEventListener('click', function () {
         var lr = GameManager.lastResult;
-        if (lr && lr.hasNext) self.startLevel(lr.levelId + 1);
-        else self.showScreen('levels');
+        if (lr && lr.hasNext) {
+          var nextRes = GameManager.advanceChainOrNext();
+          if (nextRes && nextRes.ok) {
+            Scene3D.loadBoard(nextRes.level, GameManager.vehicles, getSelectedSkinObj());
+            self.showScreen('gameplay');
+            self.renderHUD();
+            return;
+          }
+        }
+        self.showScreen('play');
       });
       $('btn-win-replay').addEventListener('click', function () {
         var lv = GameManager.currentLevel;

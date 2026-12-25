@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """
-Bharat Traffic Escape - Level Generator & Exact BFS Solver Verifier.
-Generates 30 unique, verified, progressively harder 6x6 traffic escape puzzles
-across 3 environments (indian_city, metro_city, highway) and writes
-app/src/main/assets/www/js/levels.js.
+Bharat Traffic Escape v2.0 - 80 Clean, Less-Congested, BFS-Verified Levels Generator.
+Creates 80 unique 6x6 traffic puzzles across 4 difficulty tiers & 5 rich environments:
+  - Levels 1-10:  Tutorial / Easy (indian_city)   [4-7 vehicles, ultra clean]
+  - Levels 11-25: Easy / Classic  (indian_city)   [6-8 vehicles]
+  - Levels 26-45: Medium          (metro_city)    [6-9 vehicles]
+  - Levels 46-65: Hard            (highway)       [7-10 vehicles]
+  - Levels 66-80: Master / Night  (coastal_night) [7-11 vehicles]
+
+Deliberately caps vehicle density so boards feel crisp, spacious, and readable
+(NO cluttered "hochpoch" 14-car gridlocks!).
 """
 
 from collections import deque
@@ -16,286 +22,154 @@ import time
 GRID = 6
 EXIT_ROW = 2
 
-# Vehicle visual styles (matched with config.js / scene3d.js)
-VEHICLE_TYPES_2 = ["auto", "hatch", "sedan", "suv", "emergency"]
-VEHICLE_TYPES_3 = ["bus", "truck"]
-
 VEHICLE_COLORS = {
-    "auto": ["#f4b400", "#eab308"],
-    "hatch": ["#2563eb", "#0ea5e9", "#ec4899", "#10b981", "#f97316", "#8b5cf6"],
-    "sedan": ["#14b8a6", "#6366f1", "#64748b", "#0d9488", "#e11d48", "#3b82f6"],
-    "suv": ["#1e293b", "#475569", "#7c3aed", "#15803d", "#b45309", "#334155"],
+    "auto": ["#facc15"],
+    "hatch": ["#2563eb", "#0ea5e9", "#ec4899", "#10b981", "#f43f5e", "#8b5cf6"],
+    "sedan": ["#14b8a6", "#6366f1", "#cbd5e1", "#0d9488", "#e11d48", "#3b82f6"],
+    "suv": ["#334155", "#475569", "#7c3aed", "#15803d", "#b45309", "#1e293b"],
     "emergency": ["#f8fafc"],
     "bus": ["#dc2626", "#2563eb", "#16a34a"],
-    "truck": ["#d97706", "#c2410c", "#ea580c", "#0f766e"],
+    "truck": ["#ea580c", "#d97706", "#0f766e", "#c2410c"],
 }
 
-LEVEL_NAMES = [
-    # 1-5 Tutorial (Indian City)
-    "Morning Chai Lane",
-    "Auto Stand Jam",
-    "School Gate Rush",
-    "Bazaar Turning",
-    "City Bus Crossing",
-    # 6-10 Easy (Indian City)
-    "Temple Street",
-    "Market Square",
-    "Sabzi Mandi Block",
-    "Cycle Rickshaw Row",
-    "Monsoon Detour",
-    # 11-20 Medium (Metro City)
-    "Cyber Hub Signal",
-    "Metro Pillar Grid",
-    "IT Park Exit",
-    "Mall Basement",
-    "Flyover Merge",
-    "Business Plaza",
-    "Ring Road Loop",
-    "Tech Park Rush",
-    "Station Approach",
-    "Skyline Bottleneck",
-    # 21-30 Hard (Highway)
-    "Expressway Toll",
-    "NH-48 Gridlock",
-    "Trucker's Convoy",
-    "Golden Quadrilateral",
-    "Bypass Junction",
-    "Freight Corridor",
-    "Monsoon Highway",
-    "Overpass Squeeze",
-    "Midnight Tollgate",
-    "Grand Bharat Escape",
-]
+NAME_POOLS = {
+    "indian_city": [
+        "Morning Chai Lane", "Auto Stand Jam", "School Gate Rush", "Bazaar Turning",
+        "City Bus Crossing", "Temple Street", "Market Square", "Sabzi Mandi Block",
+        "Rickshaw Row", "Monsoon Detour", "Haweli Corner", "Chowk Signal",
+        "Lassi Corner", "Station Road", "Clock Tower", "Old Delhi Gate",
+        "Johari Bazaar", "Charminar Lane", "Connaught Outer", "Gandhi Marg",
+        "Park Street", "College Road", "Jodhpur Blue Lane", "Mall Road Twist", "Hawa Mahal Path"
+    ],
+    "metro_city": [
+        "Cyber Hub Signal", "Metro Pillar Grid", "IT Park Exit", "Mall Basement",
+        "Flyover Merge", "Business Plaza", "Ring Road Loop", "Tech Park Rush",
+        "Station Approach", "Skyline Gate", "Glass Tower Turn", "Express Metro",
+        "BKC Crossing", "Hitec Avenue", "Whitefield Jam", "Indiranagar Curve",
+        "MG Road Rush", "Bandra Link", "Noida Sector 18", "Cyber City Loop"
+    ],
+    "highway": [
+        "Expressway Toll", "NH-48 Gridlock", "Trucker's Convoy", "Golden Quad",
+        "Bypass Junction", "Freight Corridor", "Monsoon Highway", "Overpass Squeeze",
+        "Sunset Tollgate", "Yamuna Express", "Mumbai-Pune Exit", "Ghat Turn",
+        "FastTag Lane", "Highway Dhaba", "Outer Ring Exit", "Container Depot",
+        "State Border Gate", "NH-44 Stretch", "Bridge Approach", "Grand Trunk Jam"
+    ],
+    "coastal_night": [
+        "Marine Drive Night", "Gateway Harbour", "Bandra Sea Link", "Neon Promenade",
+        "Midnight Ferry", "Colaba Causeway", "Juhu Beach Lane", "Kochi Backwaters",
+        "Goa Shacks Turn", "Vizag Coastline", "Puducherry Grid", "Lighthouse Curve",
+        "Harbour Lights", "Moonlight Drive", "Grand Bharat Finale"
+    ]
+}
 
 
 def is_valid_board(vehicles, grid=GRID, exit_row=EXIT_ROW):
-    """Validate grid bounds, dimensions, overlaps, orientations, target existence."""
     occ = [[None] * grid for _ in range(grid)]
     hero_count = 0
     for v in vehicles:
         vid = v["id"]
-        x, y, length, d = v["x"], v["y"], v["len"], v["dir"]
-        if d not in ("H", "V"):
-            return False, f"Invalid direction for {vid}: {d}"
-        if length not in (2, 3):
-            return False, f"Invalid length for {vid}: {length}"
-        if x < 0 or y < 0:
-            return False, f"Negative coord for {vid}"
-        if d == "H" and x + length > grid:
-            return False, f"H out of bounds for {vid}"
-        if d == "V" and y + length > grid:
-            return False, f"V out of bounds for {vid}"
-        if y >= grid or x >= grid:
-            return False, f"Coord out of bounds for {vid}"
+        x, y, L, d = v["x"], v["y"], v["len"], v["dir"]
+        if d not in ("H", "V") or L not in (2, 3):
+            return False
+        if x < 0 or y < 0 or (x + L > grid if d == "H" else x >= grid) or (y + L > grid if d == "V" else y >= grid):
+            return False
         if v.get("isTarget"):
             hero_count += 1
             if d != "H" or y != exit_row:
-                return False, f"Target must be H on exitRow {exit_row}"
-        for k in range(length):
+                return False
+        for k in range(L):
             cx = x + (k if d == "H" else 0)
             cy = y + (k if d == "V" else 0)
             if occ[cy][cx] is not None:
-                return False, f"Overlap at ({cx},{cy}) between {occ[cy][cx]} and {vid}"
+                return False
             occ[cy][cx] = vid
-    if hero_count != 1:
-        return False, f"Expected 1 target vehicle, found {hero_count}"
-    return True, "OK"
+    return hero_count == 1
 
 
-def solve_bfs(vehicles, grid=GRID, exit_row=EXIT_ROW, max_states=40000):
-    """
-    Exact BFS solver where 1 continuous slide along a vehicle's axis = 1 move.
-    Returns (optimal_moves, states_explored, first_move) or (None, states, None).
-    """
+def solve_bfs(vehicles, grid=GRID, exit_row=EXIT_ROW, max_states=32000):
     n = len(vehicles)
     dirs = [v["dir"] == "H" for v in vehicles]
     lens = [v["len"] for v in vehicles]
     target_idx = next(i for i, v in enumerate(vehicles) if v.get("isTarget"))
     goal_x = grid - lens[target_idx]
-
-    # State stores only the variable coordinate (x for H, y for V)
     fixed = [v["y"] if dirs[i] else v["x"] for i, v in enumerate(vehicles)]
     start = tuple(v["x"] if dirs[i] else v["y"] for i, v in enumerate(vehicles))
 
-    # Build occupied bitmask helper
     def build_mask(state):
         mask = 0
         for i in range(n):
-            p = state[i]
-            f = fixed[i]
-            L = lens[i]
+            p, f, L = state[i], fixed[i], lens[i]
             if dirs[i]:
-                row_base = f * grid + p
+                base = f * grid + p
                 for k in range(L):
-                    mask |= 1 << (row_base + k)
+                    mask |= 1 << (base + k)
             else:
                 for k in range(L):
                     mask |= 1 << ((p + k) * grid + f)
         return mask
 
     if start[target_idx] == goal_x:
-        return 0, 1, None
+        return 0, 1
 
     visited = {start}
-    q = deque([(start, 0, None)])
+    q = deque([(start, 0)])
     states = 0
-
     while q:
-        state, dist, first = q.popleft()
+        state, dist = q.popleft()
         states += 1
         if states > max_states:
-            return None, states, None
-
+            return None, states
         mask = build_mask(state)
         nd = dist + 1
 
-        # Quick check: can target directly reach goal_x?
-        tp = state[target_idx]
-        tf = fixed[target_idx]
-        tl = lens[target_idx]
+        tp, tf, tl = state[target_idx], fixed[target_idx], lens[target_idx]
         clear = True
         for x in range(tp + tl, grid):
             if mask & (1 << (tf * grid + x)):
                 clear = False
                 break
         if clear:
-            move = first if first is not None else (target_idx, goal_x)
-            return nd, states, move
+            return nd, states
 
         for i in range(n):
-            p = state[i]
-            f = fixed[i]
-            L = lens[i]
+            p, f, L = state[i], fixed[i], lens[i]
             if dirs[i]:
-                # slide left
                 np = p - 1
-                while np >= 0:
-                    if mask & (1 << (f * grid + np)):
-                        break
+                while np >= 0 and not (mask & (1 << (f * grid + np))):
                     ns = state[:i] + (np,) + state[i + 1 :]
                     if ns not in visited:
-                        visited.add(ns)
-                        mv = first if first is not None else (i, np)
-                        q.append((ns, nd, mv))
+                        visited.add(ns); q.append((ns, nd))
                     np -= 1
-                # slide right
                 np = p + 1
-                while np + L <= grid:
-                    if mask & (1 << (f * grid + np + L - 1)):
-                        break
+                while np + L <= grid and not (mask & (1 << (f * grid + np + L - 1))):
                     ns = state[:i] + (np,) + state[i + 1 :]
                     if ns not in visited:
-                        visited.add(ns)
-                        mv = first if first is not None else (i, np)
-                        q.append((ns, nd, mv))
+                        visited.add(ns); q.append((ns, nd))
                     np += 1
             else:
-                # slide up
                 np = p - 1
-                while np >= 0:
-                    if mask & (1 << (np * grid + f)):
-                        break
+                while np >= 0 and not (mask & (1 << (np * grid + f))):
                     ns = state[:i] + (np,) + state[i + 1 :]
                     if ns not in visited:
-                        visited.add(ns)
-                        mv = first if first is not None else (i, np)
-                        q.append((ns, nd, mv))
+                        visited.add(ns); q.append((ns, nd))
                     np -= 1
-                # slide down
                 np = p + 1
-                while np + L <= grid:
-                    if mask & (1 << ((np + L - 1) * grid + f)):
-                        break
+                while np + L <= grid and not (mask & (1 << ((np + L - 1) * grid + f))):
                     ns = state[:i] + (np,) + state[i + 1 :]
                     if ns not in visited:
-                        visited.add(ns)
-                        mv = first if first is not None else (i, np)
-                        q.append((ns, nd, mv))
+                        visited.add(ns); q.append((ns, nd))
                     np += 1
-
-    return None, states, None
+    return None, states
 
 
 def board_sig(vehicles):
     return tuple(sorted((v["x"], v["y"], v["len"], v["dir"], bool(v.get("isTarget"))) for v in vehicles))
 
 
-def make_vehicle(vid, vtype, x, y, length, direction, color=None, is_target=False):
-    if color is None:
-        if is_target:
-            color = "#f97316"
-        else:
-            palette = VEHICLE_COLORS[vtype]
-            color = palette[hash(vid) % len(palette)]
-    return {
-        "id": vid,
-        "type": vtype,
-        "x": x,
-        "y": y,
-        "len": length,
-        "dir": direction,
-        "color": color,
-        "isTarget": is_target,
-    }
-
-
-def hand_crafted_tutorials():
-    """Levels 1-5: lovingly crafted onboarding puzzles."""
-    return [
-        # L1: 2 moves - move 1 auto down, slide hero out!
-        [
-            make_vehicle("HERO", "sedan", 0, 2, 2, "H", "#f97316", True),
-            make_vehicle("V1", "auto", 3, 1, 2, "V", "#f4b400"),
-            make_vehicle("V2", "hatch", 1, 0, 2, "H", "#2563eb"),
-            make_vehicle("V3", "suv", 4, 4, 2, "H", "#15803d"),
-        ],
-        # L2: 3 moves - two blockers (auto + hatch)
-        [
-            make_vehicle("HERO", "sedan", 0, 2, 2, "H", "#f97316", True),
-            make_vehicle("V1", "auto", 2, 1, 2, "V", "#f4b400"),
-            make_vehicle("V2", "bus", 4, 0, 3, "V", "#dc2626"),
-            make_vehicle("V3", "hatch", 1, 4, 2, "H", "#0ea5e9"),
-            make_vehicle("V4", "sedan", 3, 5, 2, "H", "#6366f1"),
-        ],
-        # L3: 4 moves - shift horizontal blocker to drop bus down
-        [
-            make_vehicle("HERO", "sedan", 0, 2, 2, "H", "#f97316", True),
-            make_vehicle("V1", "bus", 3, 0, 3, "V", "#dc2626"),
-            make_vehicle("V2", "hatch", 2, 3, 2, "H", "#ec4899"),
-            make_vehicle("V3", "auto", 1, 3, 2, "V", "#f4b400"),
-            make_vehicle("V4", "emergency", 4, 4, 2, "H", "#f8fafc"),
-            make_vehicle("V5", "suv", 0, 0, 2, "H", "#1e293b"),
-        ],
-        # L4: 5 moves - classic domino release
-        [
-            make_vehicle("HERO", "sedan", 1, 2, 2, "H", "#f97316", True),
-            make_vehicle("V1", "truck", 3, 1, 3, "V", "#d97706"),
-            make_vehicle("V2", "hatch", 3, 4, 2, "H", "#10b981"),
-            make_vehicle("V3", "auto", 5, 3, 2, "V", "#f4b400"),
-            make_vehicle("V4", "sedan", 0, 0, 2, "V", "#0d9488"),
-            make_vehicle("V5", "bus", 0, 5, 3, "H", "#2563eb"),
-            make_vehicle("V6", "suv", 1, 0, 2, "H", "#7c3aed"),
-        ],
-        # L5: 6 moves - first real mini-jam
-        [
-            make_vehicle("HERO", "sedan", 0, 2, 2, "H", "#f97316", True),
-            make_vehicle("V1", "auto", 2, 1, 2, "V", "#f4b400"),
-            make_vehicle("V2", "bus", 4, 1, 3, "V", "#dc2626"),
-            make_vehicle("V3", "hatch", 0, 3, 2, "H", "#0ea5e9"),
-            make_vehicle("V4", "truck", 2, 4, 3, "H", "#c2410c"),
-            make_vehicle("V5", "emergency", 5, 0, 2, "V", "#f8fafc"),
-            make_vehicle("V6", "sedan", 2, 0, 2, "H", "#6366f1"),
-            make_vehicle("V7", "suv", 0, 4, 2, "V", "#15803d"),
-        ],
-    ]
-
-
 def assign_types(vehicles, rng, level_num):
-    """Assign varied Indian vehicle types & colors cleanly."""
-    colors_used = {}
     out = []
-    # Guarantee an emergency vehicle on many levels for visual charm
-    placed_emergency = False
+    placed_em = False
     for i, v in enumerate(vehicles):
         nv = dict(v)
         if nv.get("isTarget"):
@@ -306,196 +180,179 @@ def assign_types(vehicles, rng, level_num):
         if nv["len"] == 3:
             vtype = "bus" if (i + level_num) % 2 == 0 else "truck"
         else:
-            if not placed_emergency and level_num >= 3 and (i == 2 or i == 3):
+            if not placed_em and level_num >= 3 and (i == 2 or i == 3):
                 vtype = "emergency"
-                placed_emergency = True
+                placed_em = True
             else:
                 choices = ["auto", "hatch", "sedan", "suv"]
                 vtype = choices[(i * 3 + level_num + rng.randint(0, 1)) % len(choices)]
         palette = VEHICLE_COLORS[vtype]
-        c = palette[rng.randrange(len(palette))]
         nv["type"] = vtype
-        nv["color"] = c
+        nv["color"] = palette[rng.randrange(len(palette))]
         out.append(nv)
     return out
 
 
-def generate_random_candidate(rng, target_count_range, prob_len3):
-    """Generate a valid random Rush-Hour-style board (no horizontal blocker on exit row)."""
+def gen_candidate(rng, count_range, prob_len3):
     occ = [[False] * GRID for _ in range(GRID)]
     vehicles = []
-
     hero_x = rng.randint(0, 2)
-    occ[EXIT_ROW][hero_x] = True
-    occ[EXIT_ROW][hero_x + 1] = True
-    vehicles.append(
-        {"id": "HERO", "x": hero_x, "y": EXIT_ROW, "len": 2, "dir": "H", "isTarget": True}
-    )
+    occ[EXIT_ROW][hero_x] = occ[EXIT_ROW][hero_x + 1] = True
+    vehicles.append({"id": "HERO", "x": hero_x, "y": EXIT_ROW, "len": 2, "dir": "H", "isTarget": True})
 
-    # Guarantee at least 1 vertical blocker right of hero
-    blocker_x = rng.randint(hero_x + 2, GRID - 1)
-    blen = 3 if rng.random() < 0.45 else 2
+    bx = rng.randint(hero_x + 2, GRID - 1)
+    blen = 3 if rng.random() < 0.4 else 2
     valid_by = [y for y in range(GRID - blen + 1) if y <= EXIT_ROW <= y + blen - 1]
     by = rng.choice(valid_by)
     for k in range(blen):
-        occ[by + k][blocker_x] = True
-    vehicles.append(
-        {"id": "V1", "x": blocker_x, "y": by, "len": blen, "dir": "V", "isTarget": False}
-    )
+        occ[by + k][bx] = True
+    vehicles.append({"id": "V1", "x": bx, "y": by, "len": blen, "dir": "V", "isTarget": False})
 
-    goal_count = rng.randint(*target_count_range)
+    goal = rng.randint(*count_range)
     attempts = 0
-    while len(vehicles) < goal_count and attempts < 140:
+    while len(vehicles) < goal and attempts < 140:
         attempts += 1
         d = rng.choice(["H", "V"])
         L = 3 if rng.random() < prob_len3 else 2
         if d == "H":
-            x = rng.randint(0, GRID - L)
-            y = rng.randint(0, GRID - 1)
-            if y == EXIT_ROW:
-                continue  # never block target's exit lane with an un-movable horizontal vehicle
-            if any(occ[y][x + k] for k in range(L)):
+            x, y = rng.randint(0, GRID - L), rng.randint(0, GRID - 1)
+            if y == EXIT_ROW or any(occ[y][x + k] for k in range(L)):
                 continue
             for k in range(L):
                 occ[y][x + k] = True
         else:
-            x = rng.randint(0, GRID - 1)
-            y = rng.randint(0, GRID - L)
+            x, y = rng.randint(0, GRID - 1), rng.randint(0, GRID - L)
             if any(occ[y + k][x] for k in range(L)):
                 continue
             for k in range(L):
                 occ[y + k][x] = True
-        vehicles.append(
-            {"id": f"V{len(vehicles)}", "x": x, "y": y, "len": L, "dir": d, "isTarget": False}
-        )
-
+        vehicles.append({"id": f"V{len(vehicles)}", "x": x, "y": y, "len": L, "dir": d, "isTarget": False})
     return vehicles
 
 
-def build_all_levels():
-    rng = random.Random(20261225)
-    seen_sigs = set()
+def build_all_80():
+    rng = random.Random(2026122580)
+    seen = set()
     levels = []
+    name_idx = {k: 0 for k in NAME_POOLS}
 
-    # Exact target specs: (level_num, env, difficulty, min_opt, max_opt, v_range, prob3, max_states, move_buf)
-    specs = []
-    # Tutorial 1-5 (hand-crafted)
-    # Easy 6-10 (indian_city)
-    for lv in range(6, 11):
-        specs.append((lv, "indian_city", "Easy", 5 + (lv - 6) // 2, 7 + (lv - 6) // 2, (7, 10), 0.25, 18000, 12))
-    # Medium 11-20 (metro_city)
-    for lv in range(11, 21):
-        min_o = 7 + (lv - 11) // 2
-        max_o = min_o + 2
-        specs.append((lv, "metro_city", "Medium", min_o, max_o, (8, 12), 0.30, 26000, 14))
-    # Hard 21-30 (highway)
-    for lv in range(21, 31):
-        min_o = 11 + (lv - 21) // 2
-        max_o = min_o + 4
-        specs.append((lv, "highway", "Hard", min_o, max_o, (10, 14), 0.35, 36000, 18))
+    def next_name(env):
+        pool = NAME_POOLS[env]
+        idx = name_idx[env]
+        name_idx[env] += 1
+        return pool[idx % len(pool)]
 
-    # Process tutorials
-    tuts = hand_crafted_tutorials()
-    for idx, raw_vs in enumerate(tuts):
+    # Hand-crafted ultra-clean onboarding levels 1-3
+    crafted = [
+        [
+            {"id": "HERO", "type": "hero", "x": 0, "y": 2, "len": 2, "dir": "H", "color": "#f97316", "isTarget": True},
+            {"id": "V1", "type": "auto", "x": 3, "y": 1, "len": 2, "dir": "V", "color": "#facc15", "isTarget": False},
+            {"id": "V2", "type": "hatch", "x": 1, "y": 0, "len": 2, "dir": "H", "color": "#2563eb", "isTarget": False},
+            {"id": "V3", "type": "suv", "x": 4, "y": 4, "len": 2, "dir": "H", "color": "#15803d", "isTarget": False},
+        ],
+        [
+            {"id": "HERO", "type": "hero", "x": 0, "y": 2, "len": 2, "dir": "H", "color": "#f97316", "isTarget": True},
+            {"id": "V1", "type": "auto", "x": 2, "y": 1, "len": 2, "dir": "V", "color": "#facc15", "isTarget": False},
+            {"id": "V2", "type": "bus", "x": 4, "y": 0, "len": 3, "dir": "V", "color": "#dc2626", "isTarget": False},
+            {"id": "V3", "type": "hatch", "x": 1, "y": 4, "len": 2, "dir": "H", "color": "#0ea5e9", "isTarget": False},
+        ],
+        [
+            {"id": "HERO", "type": "hero", "x": 0, "y": 2, "len": 2, "dir": "H", "color": "#f97316", "isTarget": True},
+            {"id": "V1", "type": "bus", "x": 3, "y": 0, "len": 3, "dir": "V", "color": "#dc2626", "isTarget": False},
+            {"id": "V2", "type": "hatch", "x": 2, "y": 3, "len": 2, "dir": "H", "color": "#ec4899", "isTarget": False},
+            {"id": "V3", "type": "auto", "x": 1, "y": 3, "len": 2, "dir": "V", "color": "#facc15", "isTarget": False},
+            {"id": "V4", "type": "emergency", "x": 4, "y": 4, "len": 2, "dir": "H", "color": "#f8fafc", "isTarget": False},
+        ],
+    ]
+
+    for idx, vs in enumerate(crafted):
         lv = idx + 1
-        ok, msg = is_valid_board(raw_vs)
-        if not ok:
-            raise RuntimeError(f"Tutorial {lv} invalid: {msg}")
-        opt, states, _ = solve_bfs(raw_vs, max_states=15000)
-        if opt is None or opt < 1:
-            raise RuntimeError(f"Tutorial {lv} unsolvable! opt={opt}, states={states}")
-        # Ensure L1-L5 feel smooth & progressive
-        seen_sigs.add(board_sig(raw_vs))
-        par3 = opt
-        par2 = max(opt + 2, math.ceil(opt * 1.5))
-        move_limit = opt + 12
+        opt, _ = solve_bfs(vs)
+        seen.add(board_sig(vs))
         levels.append({
             "id": lv,
-            "name": LEVEL_NAMES[lv - 1],
+            "name": next_name("indian_city"),
             "difficulty": "Tutorial",
             "environment": "indian_city",
             "gridSize": GRID,
             "exitRow": EXIT_ROW,
             "optimalMoves": opt,
-            "par3": par3,
-            "par2": par2,
-            "moveLimit": move_limit,
-            "rewardCoins": 40 + lv * 10,
-            "statesChecked": states,
-            "vehicles": raw_vs,
+            "par3": opt,
+            "par2": max(opt + 2, math.ceil(opt * 1.5)),
+            "moveLimit": opt + 14,
+            "rewardCoins": 50 + lv * 10,
+            "vehicles": vs,
         })
-        print(f"L{lv:02d} [Tutorial | indian_city] opt={opt:2d} limit={move_limit:2d} vehicles={len(raw_vs):2d} states={states:5d} - {LEVEL_NAMES[lv-1]}")
 
-    # Process Easy, Medium, Hard
-    for (lv, env, diff, min_o, max_o, v_range, prob3, max_states, move_buf) in specs:
+    # Clean, non-cluttered difficulty curve for Levels 4-80!
+    specs = []
+    for lv in range(4, 26):
+        diff = "Tutorial" if lv <= 5 else "Easy"
+        min_o = 3 + (lv - 4) // 5
+        max_o = min_o + 3
+        specs.append((lv, "indian_city", diff, min_o, max_o, (5, 8), 0.22, 14))
+    for lv in range(26, 46):
+        min_o = 5 + (lv - 26) // 5
+        max_o = min_o + 4
+        specs.append((lv, "metro_city", "Medium", min_o, max_o, (6, 9), 0.26, 15))
+    for lv in range(46, 66):
+        min_o = 7 + (lv - 46) // 5
+        max_o = min_o + 4
+        specs.append((lv, "highway", "Hard", min_o, max_o, (7, 10), 0.28, 17))
+    for lv in range(66, 81):
+        min_o = 8 + (lv - 66) // 4
+        max_o = min_o + 5
+        specs.append((lv, "coastal_night", "Master", min_o, max_o, (7, 11), 0.30, 19))
+
+    for (lv, env, diff, min_o, max_o, c_range, p3, mbuf) in specs:
         best = None
-        for attempt in range(4000):
-            cand = generate_random_candidate(rng, v_range, prob3)
+        for _ in range(1800):
+            cand = gen_candidate(rng, c_range, p3)
             sig = board_sig(cand)
-            if sig in seen_sigs:
+            if sig in seen or not is_valid_board(cand):
                 continue
-            ok, _ = is_valid_board(cand)
-            if not ok:
-                continue
-            # Quick sanity: ensure at least 1 vehicle blocks the path immediately
-            opt, states, _ = solve_bfs(cand, max_states=max_states)
-            if opt is not None and min_o <= opt <= max_o:
-                # Keep states reasonable so live JS BFS hints are snappy (<100ms even on budget phones!)
-                if states <= 25000:
+            opt, states = solve_bfs(cand, max_states=18000)
+            if opt is not None and opt >= 2 and states <= 16000:
+                if min_o <= opt <= max_o:
                     best = (cand, opt, states, sig)
                     break
-            elif opt is not None and opt >= max(4, min_o - 1) and states <= 25000:
-                if best is None or opt > best[1]:
+                if best is None or abs(opt - (min_o + max_o) / 2) < abs(best[1] - (min_o + max_o) / 2):
                     best = (cand, opt, states, sig)
         if best is None:
-            raise RuntimeError(f"Could not find puzzle for Level {lv} ({diff})")
-
+            raise RuntimeError(f"Failed generating L{lv}")
         cand, opt, states, sig = best
-        seen_sigs.add(sig)
+        seen.add(sig)
         typed = assign_types(cand, rng, lv)
-        par3 = opt
         par2 = max(opt + 2, math.ceil(opt * 1.45))
-        move_limit = opt + move_buf
-        reward = 60 + lv * 12 if diff == "Easy" else (100 + lv * 15 if diff == "Medium" else 150 + lv * 18)
-
+        reward = 60 + lv * 8 if diff in ("Tutorial", "Easy") else (100 + lv * 10 if diff == "Medium" else 140 + lv * 12)
         levels.append({
             "id": lv,
-            "name": LEVEL_NAMES[lv - 1],
+            "name": next_name(env),
             "difficulty": diff,
             "environment": env,
             "gridSize": GRID,
             "exitRow": EXIT_ROW,
             "optimalMoves": opt,
-            "par3": par3,
+            "par3": opt,
             "par2": par2,
-            "moveLimit": move_limit,
+            "moveLimit": opt + mbuf,
             "rewardCoins": reward,
-            "statesChecked": states,
             "vehicles": typed,
         })
-        print(f"L{lv:02d} [{diff:8s} | {env:11s}] opt={opt:2d} limit={move_limit:2d} vehicles={len(typed):2d} states={states:5d} - {LEVEL_NAMES[lv-1]}")
 
     return levels
 
 
 def main():
     t0 = time.time()
-    levels = build_all_levels()
-    out_dir = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "assets", "www", "js")
-    os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, "levels.js")
-
-    # Export clean UMD-compatible JS module
-    payload = []
-    for lv in levels:
-        payload.append({k: v for k, v in lv.items() if k != "statesChecked"})
+    levels = build_all_80()
+    out_path = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "assets", "www", "js", "levels.js")
 
     js_code = (
-        "/* Auto-generated & BFS-verified by scripts/generate_levels.py */\n"
-        "/* All 30 levels verified solvable with exact optimalMoves. */\n"
+        "/* Auto-generated & BFS-verified by scripts/generate_levels.py (v2.0 - 80 Clean Levels) */\n"
         "(function (root) {\n"
         "  'use strict';\n"
-        "  const LEVELS = " + json.dumps(payload, indent=2) + ";\n\n"
+        "  const LEVELS = " + json.dumps(levels, indent=2) + ";\n\n"
         "  const LevelData = {\n"
         "    GRID_SIZE: 6,\n"
         "    EXIT_ROW: 2,\n"
@@ -504,18 +361,23 @@ def main():
         "      return LEVELS.find(function (l) { return l.id === Number(id); }) || null;\n"
         "    },\n"
         "    getCount: function () { return LEVELS.length; },\n"
+        "    getByDifficulty: function (diff) {\n"
+        "      return LEVELS.filter(function (l) { return l.difficulty === diff; });\n"
+        "    },\n"
+        "    getByEnvironment: function (env) {\n"
+        "      return LEVELS.filter(function (l) { return l.environment === env; });\n"
+        "    },\n"
         "    getDailyLevel: function (dateStr) {\n"
-        "      // Deterministic daily challenge selected from verified Medium/Hard levels\n"
         "      var s = dateStr || new Date().toISOString().slice(0, 10);\n"
         "      var hash = 0;\n"
         "      for (var i = 0; i < s.length; i++) { hash = ((hash << 5) - hash) + s.charCodeAt(i); hash |= 0; }\n"
-        "      var pool = LEVELS.filter(function (l) { return l.id >= 8; });\n"
+        "      var pool = LEVELS.filter(function (l) { return l.id >= 10; });\n"
         "      var pick = pool[Math.abs(hash) % pool.length];\n"
         "      return JSON.parse(JSON.stringify(Object.assign({}, pick, {\n"
         "        isDaily: true,\n"
         "        dailyDate: s,\n"
         "        name: 'Daily Challenge (' + pick.name + ')',\n"
-        "        rewardCoins: pick.rewardCoins + 120\n"
+        "        rewardCoins: pick.rewardCoins + 150\n"
         "      })));\n"
         "    }\n"
         "  };\n\n"
@@ -527,7 +389,12 @@ def main():
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(js_code)
 
-    print(f"\nSUCCESS: Generated {len(levels)} verified levels in {time.time() - t0:.2f}s -> {out_path}")
+    envs = {}
+    max_v = 0
+    for l in levels:
+        envs[l["environment"]] = envs.get(l["environment"], 0) + 1
+        max_v = max(max_v, len(l["vehicles"]))
+    print(f"SUCCESS: Generated {len(levels)} clean verified levels in {time.time() - t0:.2f}s! Max vehicles/board={max_v}, Envs={envs}")
 
 
 if __name__ == "__main__":

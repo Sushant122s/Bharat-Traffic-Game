@@ -14,6 +14,8 @@
         totalStars: saveMgr.getTotalStars(),
         threeStarCount: saveMgr.getThreeStarCount(),
         dailyCompleted: saveMgr.getDailyCompletedCount(),
+        modesWonCount: typeof saveMgr.getModesWonCount === 'function' ? saveMgr.getModesWonCount() : Object.keys(d.modesWon || {}).length,
+        totalCoinsEarned: d.stats.totalCoinsEarned || 0,
         unlockedSkinsCount: d.unlockedSkins.length,
         totalMoves: d.stats.totalMoves
       };
