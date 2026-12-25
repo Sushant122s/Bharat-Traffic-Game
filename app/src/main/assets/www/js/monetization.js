@@ -34,6 +34,8 @@
   var MonetizationAdapter = {
     status: getNativeMonetization(),
     entitlements: {}, // Populated strictly by verified native billing responses
+    livePrices: {}, // Populated by Google Play Billing queryProductDetailsAsync
+    onBillingEvent: null,
 
     getCatalog: function () {
       return PRODUCT_CATALOG.slice();
@@ -117,8 +119,13 @@
           success: false,
           pending: false,
           productId: productId,
-          reason: 'Billing is in sandbox/disabled mode. See docs/PAYMENT_SETUP_GUIDE.md to connect Google Play Billing.'
+          reason: 'Billing is enabled on the Google Play Store build only. Earn everything free in this APK!'
         });
+      }
+      if (typeof window !== 'undefined' && window.AndroidBridge &&
+          typeof window.AndroidBridge.launchBillingPurchase === 'function') {
+        window.AndroidBridge.launchBillingPurchase(productId);
+        return Promise.resolve({ success: false, pending: true, productId: productId, reason: 'Opening Google Play checkout...' });
       }
       return Promise.resolve({ success: false, pending: false, productId: productId, reason: 'Native billing bridge not bound.' });
     },
@@ -131,12 +138,41 @@
         return Promise.resolve({
           ok: false,
           restored: [],
-          reason: 'Purchase restore requires Google Play Billing to be configured on Play Console.'
+          reason: 'Purchase restore requires the Google Play Store build.'
         });
       }
+      if (typeof window !== 'undefined' && window.AndroidBridge &&
+          typeof window.AndroidBridge.restoreBillingPurchases === 'function') {
+        window.AndroidBridge.restoreBillingPurchases();
+        return Promise.resolve({ ok: true, pending: true, restored: [], reason: 'Checking Google Play purchase history...' });
+      }
       return Promise.resolve({ ok: false, restored: [], reason: 'Native billing bridge not bound.' });
+    },
+
+    refreshCatalog: function () {
+      if (this.isBillingEnabled() && typeof window !== 'undefined' && window.AndroidBridge &&
+          typeof window.AndroidBridge.queryBillingCatalog === 'function') {
+        window.AndroidBridge.queryBillingCatalog();
+      }
     }
   };
+
+  if (typeof window !== 'undefined') {
+    window.BTE_BILLING_CALLBACK = function (rawJson) {
+      try {
+        var evt = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+        if (!evt) return;
+        if (evt.event === 'catalog' && Array.isArray(evt.products)) {
+          evt.products.forEach(function (p) {
+            if (p && p.productId && p.formattedPrice) MonetizationAdapter.livePrices[p.productId] = p.formattedPrice;
+          });
+        } else if ((evt.event === 'purchased' || evt.event === 'restored') && evt.verified === true && Array.isArray(evt.products)) {
+          evt.products.forEach(function (pid) { MonetizationAdapter.entitlements[pid] = true; });
+        }
+        if (typeof MonetizationAdapter.onBillingEvent === 'function') MonetizationAdapter.onBillingEvent(evt);
+      } catch (e) { /* ignore malformed event */ }
+    };
+  }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = MonetizationAdapter;
   else root.MonetizationAdapter = MonetizationAdapter;

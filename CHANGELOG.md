@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.2.0] — 2026-12-26 *(PBR Realism, Real Play Billing 7.1.1 & Gameplay/UI Bug Fixes — Live OTA)*
+### Added
+- **Genuine Google Play Billing 7.1.1 (`playStore` flavor ONLY):** Real `FlavorBillingAdapter.java` with `queryProductDetailsAsync`, `launchBillingFlow`, `PENDING` / `USER_CANCELED` / `ITEM_ALREADY_OWNED`, `restorePurchases()`, and strict HTTPS server-side `purchaseToken` verification guard (`BILLING_VERIFY_URL`). `direct` flavor stays cleanly separated with zero Billing SDK.
+- **PBR Environment Reflections (`PMREMGenerator`):** Procedural sky-horizon-sun reflection cubemap (`scene.environment`) makes car roofs, chrome grilles, alloy rims, and tinted windshields reflect real sky light.
+- **Wet Asphalt Roughness Maps:** Glossy rain puddles on `rainy_city` and `coastal_night` roads + fog lamps & dual chrome exhaust tips on vehicles.
+- **Restore Purchases button** in Coin Shop + live Play Store price display.
+### Fixed
+- Fixed `loadDailyLevel()` UTC-vs-local date mismatch (now uses `SaveManager.getTodayStr()`).
+- Fixed `totalCarsCleared` stat missing when exiting via GREEN traffic signal toggle (`completeSignalExit()`).
+- Fixed RED signal move-limit enforcement (now properly emits move count and fails when move limit hits while signal stays RED).
+- Fixed Win screen star-timer overlap on rapid Replay/Next taps.
+- Fixed vehicles floating if grabbed during drop-in bounce animation.
+- Fixed GPU leak by disposing `roughnessMap` and `scene.environment` on environment switches.
+
 ## [4.1.0] — 2026-12-25 *(Ultra-Clear Vehicles, 3D Lock Badge & Proper Animations — Live OTA)*
 ### Added & Improved
 - **Ultra-Clear Automotive Glass & Body Detailing:** Added sky-reflective glass glare bands, vertical B/C window pillars, dark front grilles, chrome emblem badges, and side rocker skirts across all cars, SUVs, vans, buses, trucks, police cruisers, fire engines, and ambulances.

@@ -37,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
     private SaveManager saveManager;
+    private FlavorBillingAdapter billingAdapter;
     private MonetizationAdapter monetizationAdapter;
     private UpdateManager updateManager;
 
@@ -62,10 +63,22 @@ public class MainActivity extends AppCompatActivity {
         hideSystemBars();
 
         saveManager = new SaveManager(getApplicationContext());
-        monetizationAdapter = new MonetizationAdapter();
         updateManager = new UpdateManager(getApplicationContext());
-
         webView = new WebView(this);
+        billingAdapter = new FlavorBillingAdapter(this, jsonEvent -> {
+            if (webView != null) {
+                webView.post(() -> {
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                                "if(window.BTE_BILLING_CALLBACK) window.BTE_BILLING_CALLBACK(" + org.json.JSONObject.quote(jsonEvent) + ");",
+                                null
+                        );
+                    }
+                });
+            }
+        });
+        monetizationAdapter = new MonetizationAdapter(billingAdapter);
+        billingAdapter.connect(null);
         webView.setBackgroundColor(Color.parseColor("#141a3a"));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
@@ -190,6 +203,10 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (billingAdapter != null) {
+            billingAdapter.destroy();
+            billingAdapter = null;
+        }
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();

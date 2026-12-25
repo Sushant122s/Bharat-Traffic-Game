@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       release_title:
-        description: 'Release Title (e.g. Bharat Traffic Escape v4.0.0)'
+        description: 'Release Title (e.g. Bharat Traffic Escape v4.2.0)'
         required: true
-        default: 'Bharat Traffic Escape v4.0.0'
+        default: 'Bharat Traffic Escape v4.2.0'
       release_notes:
         description: 'Short What''s New summary'
         required: false
-        default: '8 consolidated modes, 100 strictly ascending BFS levels, strict progression, rotating wheels, headlight beams, vehicle-specific horns, 4 quality presets, and sandbox billing architecture.'
+        default: 'PBR PMREM reflections, wet asphalt roughness maps, ultra-clear vehicle detailing, 3D floating padlock, genuine Google Play Billing 7.1.1 (playStore flavor) with server verification hook, and gameplay/signal/UI bug fixes.'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean

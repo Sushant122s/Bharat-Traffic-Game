@@ -1,29 +1,33 @@
-# Payment & Monetization Setup Guide (V4.0)
+# Payment & Google Play Billing Setup Guide (V4.2.0)
 
-**App:** Bharat Traffic Escape (`com.bharattrafficescape.game`)  
-**Current State:** **SANDBOX / DISABLED** — zero live charges, zero fake purchases, zero hardcoded secrets.
+**App:** Bharat Traffic Escape (`com.bharattrafficescape.game`)
 
-## Distribution Policy Separation
-| Build Flavor | Channel | Digital Purchase Mechanism |
+## Flavor Separation (Implemented in V4.2.0)
+| Build Flavor | Channel | Billing Implementation |
 |---|---|---|
-| `playStore` | Google Play Store (AAB) | **Google Play Billing Library** (required for digital goods) |
-| `direct` | GitHub Releases (APK) | Digital IAP intentionally disabled until an approved provider is configured |
+| `playStore` | Google Play Store (AAB) | **Real `com.android.billingclient:billing:7.1.1`** (`app/src/playStore/.../FlavorBillingAdapter.java`) |
+| `direct` | GitHub Releases (APK) | Clean disabled stub (`app/src/direct/.../FlavorBillingAdapter.java`) — zero Billing SDK |
 
-## Configured Product Catalog (`js/monetization.js`)
-| Product ID | Type | Description |
-|---|---|---|
-| `premium_upgrade` | `non_consumable` | Ad-free upgrade + bonus garage liveries |
-| `remove_ads` | `non_consumable` | Permanently removes optional interstitial breaks |
-| `vehicle_pack` | `non_consumable` | Cosmetic fleet bundle (zero pay-to-win) |
-| `skin_pack` | `non_consumable` | All 8 tricolor & coastal paint liveries |
-| `extra_levels` | `non_consumable` | Future curated expansion puzzles |
-| `supporter_edition` | `non_consumable` | Support creator Sushant Pandey (cosmetic badge) |
+## Configured Non-Consumable Product IDs
+- `premium_upgrade`
+- `remove_ads`
+- `vehicle_pack`
+- `skin_pack`
+- `extra_levels`
+- `supporter_edition`
 
-## Manual Steps Required by Owner Before Enabling Live Billing
-1. Register/verify your **Google Play Console** developer account and upload the `playStore` AAB to an Internal Testing track.
-2. Create the 6 `non_consumable` one-time products in **Play Console → Monetize → Products → In-app products** with your chosen INR/global prices.
-3. Add the Play Billing dependency to `app/build.gradle` inside `playStoreImplementation`:
-   `playStoreImplementation 'com.android.billingclient:billing:7.x.x'`
-4. Deploy a **lightweight backend verification endpoint** (e.g., Cloud Function / Worker) using the Google Play Developer API to validate `purchaseToken` server-side before granting entitlements. **Never trust client-only purchase flags.**
-5. Handle `PENDING` purchases, `RESTORE`, and `VOIDED` / refund revocations.
-6. Test with Play Console **License Testers** (sandbox cards) before releasing to production.
+## Security Guarantee
+**Entitlements are NEVER granted purely client-side.**  
+`FlavorBillingAdapter.java` checks `BuildConfig.BILLING_VERIFY_URL`:
+- If empty, purchases report honest `verification_required` status and stay locked.
+- When configured via `-PBILLING_VERIFY_URL=https://your-verifier.example.com/verify`, the app POSTs `{ packageName, products, purchaseToken, orderId }` over HTTPS and only acknowledges & unlocks when the backend returns `{ "valid": true }`.
+
+## Manual Owner Steps to Activate Live Billing on Google Play
+1. Upload `bharat-traffic-escape-v4.2.0-playstore.aab` to a Google Play Console Internal Testing track.
+2. Create the 6 `non_consumable` one-time products in **Play Console → Monetize → Products → In-app products**.
+3. Deploy a lightweight HTTPS verification backend (Cloud Function / Worker) calling the **Google Play Developer API** with a Play Console service account.
+4. Build the Play Store AAB with:
+   ```bash
+   gradle bundlePlayStoreRelease -PBILLING_VERIFY_URL=https://your-verifier.example.com/verify
+   ```
+5. Test purchases, `PENDING`, `CANCEL`, and **Restore Purchases** with Play Console **License Testers** before public launch.

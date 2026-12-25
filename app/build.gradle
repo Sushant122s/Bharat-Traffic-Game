@@ -21,8 +21,8 @@ android {
         applicationId "com.bharattrafficescape.game"
         minSdk 24
         targetSdk 36
-        versionCode 7
-        versionName "4.1.0"
+        versionCode 8
+        versionName "4.2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -32,12 +32,17 @@ android {
         direct {
             dimension "distribution"
             buildConfigField "boolean", "OTA_ENABLED", "true"
+            buildConfigField "boolean", "BILLING_ENABLED", "false"
+            buildConfigField "String", "BILLING_VERIFY_URL", "\"\""
             buildConfigField "String", "DISTRIBUTION_CHANNEL", "\"direct\""
         }
         playStore {
             dimension "distribution"
             // Google Play builds NEVER self-update via external APKs or request REQUEST_INSTALL_PACKAGES
             buildConfigField "boolean", "OTA_ENABLED", "false"
+            buildConfigField "boolean", "BILLING_ENABLED", "true"
+            def verifyUrl = project.findProperty("BILLING_VERIFY_URL") ?: ""
+            buildConfigField "String", "BILLING_VERIFY_URL", "\"${verifyUrl}\""
             buildConfigField "String", "DISTRIBUTION_CHANNEL", "\"playStore\""
         }
     }
@@ -85,4 +90,6 @@ dependencies {
     implementation 'androidx.activity:activity:1.10.1'
     implementation 'androidx.core:core:1.15.0'
     implementation 'androidx.webkit:webkit:1.14.0'
+    // Official Google Play Billing Library isolated strictly to Google Play builds
+    playStoreImplementation 'com.android.billingclient:billing:7.1.1'
 }

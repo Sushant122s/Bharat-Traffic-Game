@@ -4,7 +4,9 @@
 
 ![App Icon](store_assets/app_icon_512x512.png)
 
-## Highlights (v4.0.0 — `dev/v4.0`)
+## Highlights (v4.2.0)
+- **Genuine Google Play Billing 7.1.1 (`playStore` flavor)** with strict HTTPS server-side verification hook (`BILLING_VERIFY_URL`) + clean disabled stub in `direct` APK builds.
+- **PBR Environment Reflections (`PMREMGenerator`)**, wet asphalt puddle `roughnessMap`, sky-reflective automotive glass with B/C pillars, front grilles, chrome emblems, fog lamps, dual exhaust tips, and floating **3D golden padlock badge** on locked vehicles.
 - **100 Strictly Ascending, BFS-Verified 6×6 Levels** across 8 distinct Indian environments: *Modern Indian City*, *Mumbai Inspired*, *Delhi Inspired*, *Indian Highway (NH-48)*, *Indian Village*, *Rainy City*, *Night City*, and *Festival City*. Optimal moves climb cleanly from **3.1** avg (Easy) to **13.7** avg (Extreme).
 - **8 Consolidated, Rule-Accurate Game Modes**: *Classic Traffic Puzzle*, *Extreme Challenge*, *Time Attack (45s)*, *Indian City Traffic*, *Emergency Rescue*, *Monsoon Challenge*, *Night Drive*, and *Daily Brain Challenge*.
 - **Strict Sequential Progression**: Level `N` remains locked until Level `N-1` is completed via the game engine, with tamper-resistant `SaveManager` validation and fair Undo limits on Hard/Expert/Master/Extreme.

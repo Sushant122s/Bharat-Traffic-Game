@@ -141,7 +141,8 @@
     },
 
     loadDailyLevel: function (dateStr) {
-      var lv = Levels.getDailyLevel(dateStr);
+      var d = dateStr || (SaveMgr && typeof SaveMgr.getTodayStr === 'function' ? SaveMgr.getTodayStr() : undefined);
+      var lv = Levels.getDailyLevel(d);
       var dailyMode = Config.GAME_MODES.find(function (m) { return m.id === 'daily'; }) || Config.GAME_MODES[0];
       return this.loadLevel(lv, dailyMode, false);
     },
@@ -227,6 +228,16 @@
       var exitClear = (hero.x === goalX || Solver.canTargetExit(this.vehicles, G, this.currentLevel.exitRow));
       if (exitClear && !this.signalOpen) {
         // RED signal blocks exit crossing until switched GREEN!
+        var redLimit = this.currentLevel.effectiveMoveLimit || this.currentLevel.moveLimit;
+        if (redLimit && redLimit < 999 && this.moves >= redLimit) {
+          this.state = 'failed';
+          this.failReason = 'moves';
+          SaveMgr.data.stats.currentWinStreak = 0;
+          SaveMgr.save();
+          this._emit();
+          return { ok: true, moved: true, won: false, failed: true, blockedBySignal: true, unlocked: justUnlocked, hitBoundary: false, vehicle: Object.assign({}, v) };
+        }
+        this._emit();
         return { ok: true, moved: true, won: false, failed: false, blockedBySignal: true, unlocked: justUnlocked, hitBoundary: false, vehicle: Object.assign({}, v) };
       }
       if (exitClear) {
@@ -248,6 +259,14 @@
 
       this._emit();
       return { ok: true, moved: true, won: false, failed: false, hitBoundary: hitBoundary, vehicle: Object.assign({}, v) };
+    },
+
+    completeSignalExit: function () {
+      if (!this.currentLevel || this.state !== 'playing') return false;
+      SaveMgr.data.stats.totalCarsCleared += this.vehicles.length;
+      this.state = 'exiting';
+      this._emit();
+      return true;
     },
 
     finalizeWin: function () {

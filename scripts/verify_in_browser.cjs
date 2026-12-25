@@ -106,13 +106,12 @@ async function main() {
 
   const os = require('os');
   const tmpProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'bte-cdp-'));
-  const chromeBin = fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : '/usr/bin/chromium';
+  const chromeBin = process.env.CHROME_BIN || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : '/usr/bin/google-chrome');
   const chrome = spawn(chromeBin, [
     '--headless=new',
     '--no-sandbox',
     '--disable-dev-shm-usage',
     '--disable-gpu-sandbox',
-    '--disable-software-rasterizer',
     '--enable-webgl',
     '--ignore-gpu-blocklist',
     '--use-gl=angle',
@@ -131,7 +130,7 @@ async function main() {
   try {
     // Wait for CDP endpoint
     let target = null;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 120; i++) {
       try {
         const res = await fetch(`http://127.0.0.1:${dbgPort}/json/list`);
         const list = await res.json();
@@ -162,47 +161,47 @@ async function main() {
     if (missing.length) throw new Error('Missing screens: ' + missing.map(m => m.s).join(','));
     console.log('CHECK: All 15 UI screens present in DOM.');
 
-    // Capture Main Menu (Sushant Pandey watermark + sunlit sculpted 3D Indian City!)
+    // Capture Main Menu (Sushant Pandey watermark + PBR sunlit 3D Indian City!)
     await cdp.eval(`UIManager.showScreen('menu');`);
-    await sleep(650);
-    await cdp.screenshot('01_main_menu.png');
+    await sleep(600);
+    await cdp.screenshot('v42_01_main_menu.png');
 
-    // Capture 22 Playable Game Modes Hub!
+    // Capture 8 Consolidated Game Modes Hub!
     await cdp.eval(`UIManager.showScreen('play');`);
-    await sleep(350);
-    await cdp.screenshot('02_modes_hub.png');
+    await sleep(300);
+    await cdp.screenshot('v42_02_modes_hub_8.png');
 
-    // Capture Level Select (80 levels across 4 worlds!)
+    // Capture Level Select (100 levels!)
     await cdp.eval(`UIManager.showScreen('levels');`);
     await sleep(300);
-    await cdp.screenshot('03_level_select_80.png');
+    await cdp.screenshot('v42_03_level_select_100.png');
 
-    // Capture Level 1 (Indian City sculpted vehicles + clean breathing room!)
+    // Capture Level 1 (Indian City PBR vehicles + clear glass + grilles!)
     await cdp.eval(`UIManager.startLevel(1);`);
+    await sleep(850);
+    await cdp.screenshot('v42_04_gameplay_indian_city.png');
+
+    // Capture Monsoon Rainy City (wet puddle roughnessMap + rain + headlights!)
+    await cdp.eval(`var mLv = LevelData.getAll().find(l => l.environment === 'rainy_city'); UIManager.startLevel(mLv.id);`);
+    await sleep(850);
+    await cdp.screenshot('v42_05_gameplay_rainy_city.png');
+
+    // Capture Locked Vehicle with Floating 3D Golden Padlock Badge!
+    await cdp.eval(`var lkLv = LevelData.getAll().find(l => !!l.lockedVehicleId); UIManager.startLevel(lkLv.id);`);
+    await sleep(850);
+    await cdp.screenshot('v42_06_gameplay_3d_padlock.png');
+
+    // Capture Night Drive (headlight beam cones + streetlights + neon reflections!)
+    await cdp.eval(`var nLv = LevelData.getAll().find(l => l.environment === 'coastal_night'); UIManager.startLevel(nLv.id);`);
+    await sleep(850);
+    await cdp.screenshot('v42_07_gameplay_night_drive.png');
+
+    // Capture Time Attack Mode with live ticking countdown timer!
+    await cdp.eval(`UIManager.startMode('time_attack');`);
     await sleep(650);
-    await cdp.screenshot('04_gameplay_indian_city.png');
+    await cdp.screenshot('v42_08_time_attack.png');
 
-    // Capture Level 30 (Modern Metro City, spacious!)
-    await cdp.eval(`UIManager.startLevel(30);`);
-    await sleep(650);
-    await cdp.screenshot('05_gameplay_metro_city.png');
-
-    // Capture Level 52 (Highway NH-48 sunset + fixed sign!)
-    await cdp.eval(`UIManager.startLevel(52);`);
-    await sleep(650);
-    await cdp.screenshot('06_gameplay_highway.png');
-
-    // Capture Level 72 (NEW Marine Drive Night glowing neon sky & lamps!)
-    await cdp.eval(`UIManager.startLevel(72);`);
-    await sleep(750);
-    await cdp.screenshot('07_gameplay_marine_night.png');
-
-    // Capture Time Rush mode with live ticking countdown timer!
-    await cdp.eval(`UIManager.startMode('time_rush');`);
-    await sleep(650);
-    await cdp.screenshot('08_time_rush_mode.png');
-
-    // Test solving Level 1 to confirm win persistence
+    // Test solving Level 1 to confirm win persistence & capture Win screen!
     await cdp.eval(`
       (function() {
         UIManager.startLevel(1);
@@ -212,7 +211,8 @@ async function main() {
         UIManager.renderWin(wd);
       })();
     `);
-    await sleep(300);
+    await sleep(450);
+    await cdp.screenshot('v42_09_win_screen.png');
 
     // Test Pause & Fail screens
     await cdp.eval(`GameManager.pause(); UIManager.showScreen('pause');`);

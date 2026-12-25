@@ -72,3 +72,21 @@ jobs:
           name: bharat-traffic-escape-direct-debug-apk
           path: app/build/outputs/apk/direct/debug/app-direct-debug.apk
           retention-days: 14
+
+      - name: Capture Real Headless Chrome Gameplay Screenshots
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
+          if [ -z "$CHROME" ]; then
+            echo "Chrome not preinstalled; skipping screenshot step."
+            exit 0
+          fi
+          CHROME_BIN="$CHROME" node scripts/verify_in_browser.cjs
+
+      - name: Upload Gameplay Screenshots artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v42-gameplay-screenshots
+          path: store_assets/screenshots/v42_*.png
+          if-no-files-found: ignore
+          retention-days: 14

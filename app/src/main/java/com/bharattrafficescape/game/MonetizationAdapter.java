@@ -3,25 +3,35 @@ package com.bharattrafficescape.game;
 import org.json.JSONObject;
 
 /**
- * Clean monetization adapter prepared for future Google AdMob & Google Play Billing integration.
- * V4.0 Sandbox / Disabled Mode:
- * - Zero fake ads or fake purchase success
- * - Zero hardcoded production ad IDs or secret keys
- * - Channel-aware (playStore vs direct) to honor Google Play Billing policies
+ * Clean monetization adapter bridged to FlavorBillingAdapter:
+ * - playStore flavor: genuine Google Play Billing 7.1.1 + HTTPS server verification hook
+ * - direct flavor: safely disabled (zero fake ads, zero fake purchases)
  */
 public class MonetizationAdapter {
     private static final boolean ADS_ENABLED = false;
-    private static final boolean BILLING_ENABLED = false;
+    private final FlavorBillingAdapter billing;
+
+    public MonetizationAdapter() {
+        this(null);
+    }
+
+    public MonetizationAdapter(FlavorBillingAdapter billing) {
+        this.billing = billing;
+    }
 
     public String getStatusJson() {
         try {
             JSONObject obj = new JSONObject();
-            obj.put("provider", "disabled");
+            boolean billingOn = billing != null && billing.isBillingEnabled();
+            obj.put("provider", billing != null ? billing.getProviderName() : "disabled");
             obj.put("channel", BuildConfig.DISTRIBUTION_CHANNEL);
             obj.put("adsEnabled", ADS_ENABLED);
-            obj.put("billingEnabled", BILLING_ENABLED);
-            obj.put("testMode", true);
-            obj.put("note", "v4.0 sandbox architecture: Google Play Billing & AdMob remain disabled pending Play Console setup.");
+            obj.put("billingEnabled", billingOn);
+            obj.put("serverVerification", billing != null && billing.hasServerVerification());
+            obj.put("testMode", !billingOn || !(billing != null && billing.hasServerVerification()));
+            obj.put("note", billingOn
+                    ? "Google Play Billing 7.1.1 connected (entitlements strictly require server-side verification)."
+                    : "Direct APK build: billing disabled. Earn everything free via gameplay, Daily Rewards & Goals.");
             return obj.toString();
         } catch (Exception e) {
             return "{\"provider\":\"disabled\",\"channel\":\"offline\",\"adsEnabled\":false,\"billingEnabled\":false,\"testMode\":true}";
@@ -39,5 +49,9 @@ public class MonetizationAdapter {
         } catch (Exception e) {
             return "{\"shown\":false,\"rewarded\":false}";
         }
+    }
+
+    public FlavorBillingAdapter getBilling() {
+        return billing;
     }
 }

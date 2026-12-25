@@ -1,4 +1,4 @@
-/* Bharat Traffic Escape v4.1 - Ultra-Clear Professional 3D Vehicles, 3D Padlock & Smooth Animations */
+/* Bharat Traffic Escape v4.2 - Realistic PBR Vehicles, PMREM Reflections, Wet Roughness & Smooth Animations */
 /* Features: Extruded beveled realistic vehicle silhouettes, 1024px PBR asphalt + bump maps,
    4 environments (Indian City, Modern Metro, Highway NH-48, Marine Drive Night),
    clean spacious de-congested car spacing, generous hitboxes & swipe-flick assist. */
@@ -28,6 +28,24 @@
     var b = document.createElement('canvas');
     b.width = 512; b.height = 512;
     var bctx = b.getContext('2d');
+
+    var rm = document.createElement('canvas');
+    rm.width = 512; rm.height = 512;
+    var rctx = rm.getContext('2d');
+    var isWet = envId === 'rainy_city' || envId === 'coastal_night';
+    rctx.fillStyle = isWet ? '#a8a8a8' : '#d6d6d6';
+    rctx.fillRect(0, 0, 512, 512);
+    if (isWet) {
+      // Glossy rain puddle patches for realistic specular road reflections
+      for (var pi = 0; pi < 22; pi++) {
+        var px = Math.random() * 512, py = Math.random() * 512, pr = 18 + Math.random() * 44;
+        var pg = rctx.createRadialGradient(px, py, 4, px, py, pr);
+        pg.addColorStop(0, '#1e1e1e');
+        pg.addColorStop(1, 'rgba(168,168,168,0)');
+        rctx.fillStyle = pg;
+        rctx.beginPath(); rctx.arc(px, py, pr, 0, Math.PI * 2); rctx.fill();
+      }
+    }
 
     var isNight = envId === 'coastal_night';
     ctx.fillStyle = isNight ? '#263042' : (envId === 'metro_city' ? '#3d4756' : '#4a5360');
@@ -96,7 +114,8 @@
     map.anisotropy = 8;
     if (THREE.SRGBColorSpace) map.colorSpace = THREE.SRGBColorSpace;
     var bump = new THREE.CanvasTexture(b);
-    return { map: map, bump: bump };
+    var rough = new THREE.CanvasTexture(rm);
+    return { map: map, bump: bump, rough: rough };
   }
 
   function makePlazaTexture(envId) {
@@ -480,6 +499,7 @@
             mats.forEach(function (m) {
               if (m && m.map && m.map !== sharedShadowTex && typeof m.map.dispose === 'function') m.map.dispose();
               if (m && m.bumpMap && typeof m.bumpMap.dispose === 'function') m.bumpMap.dispose();
+              if (m && m.roughnessMap && typeof m.roughnessMap.dispose === 'function') m.roughnessMap.dispose();
               if (m && typeof m.dispose === 'function') m.dispose();
             });
           }
@@ -517,6 +537,40 @@
       this.signalLights.green.emissiveIntensity = isOpen ? 1.9 : 0.1;
     },
 
+    _updateEnvReflection: function (pal) {
+      if (!this.renderer || this.quality === 'low' || typeof THREE.PMREMGenerator === 'undefined') {
+        if (this.scene && this.scene.environment) {
+          if (typeof this.scene.environment.dispose === 'function') this.scene.environment.dispose();
+          this.scene.environment = null;
+        }
+        return;
+      }
+      try {
+        var ec = document.createElement('canvas');
+        ec.width = 256; ec.height = 128;
+        var ctx = ec.getContext('2d');
+        var g = ctx.createLinearGradient(0, 0, 0, 128);
+        g.addColorStop(0, '#' + pal.skyTop.toString(16).padStart(6, '0'));
+        g.addColorStop(0.45, '#' + pal.skyMid.toString(16).padStart(6, '0'));
+        g.addColorStop(0.55, '#' + pal.skyBottom.toString(16).padStart(6, '0'));
+        g.addColorStop(1, '#334155');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 128);
+        // Bright solar specular disc for realistic car clearcoat reflections
+        ctx.fillStyle = 'rgba(255,252,225,0.92)';
+        ctx.beginPath(); ctx.arc(192, 34, 16, 0, Math.PI * 2); ctx.fill();
+        var tex = new THREE.CanvasTexture(ec);
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        var pmrem = new THREE.PMREMGenerator(this.renderer);
+        var rt = pmrem.fromEquirectangular(tex);
+        if (this.scene.environment && typeof this.scene.environment.dispose === 'function') this.scene.environment.dispose();
+        this.scene.environment = rt.texture;
+        tex.dispose();
+        pmrem.dispose();
+      } catch (e) { /* safe fallback on limited GPUs */ }
+    },
+
     setEnvironment: function (envId) {
       var env = GameConfig.ENVIRONMENTS[envId] || GameConfig.ENVIRONMENTS.indian_city;
       var pal = ENV_PALETTES[env.id] || ENV_PALETTES.indian_city;
@@ -524,6 +578,7 @@
 
       if (this.scene.background && typeof this.scene.background.dispose === 'function') this.scene.background.dispose();
       this.scene.background = makeSkyTexture(pal.skyTop, pal.skyMid, pal.skyBottom, pal.stars);
+      this._updateEnvReflection(pal);
       this.scene.fog = new THREE.Fog(pal.fogColor, env.id === 'rainy_city' ? 24 : 38, env.id === 'rainy_city' ? 68 : 96);
 
       var isDark = env.id === 'coastal_night' || env.id === 'festival_city';
@@ -564,14 +619,16 @@
       apron.receiveShadow = true;
       this.boardGroup.add(apron);
 
-      // HD 1024px Asphalt with realistic bumpMap!
+      // HD 1024px Asphalt with realistic bumpMap + roughnessMap!
       var asph = makeAsphaltTextures(env.id);
+      var isWetRoad = env.id === 'rainy_city' || isNight;
       var roadMat = new THREE.MeshStandardMaterial({
         map: asph.map,
         bumpMap: asph.bump,
-        bumpScale: 0.035,
-        roughness: isNight ? 0.56 : 0.78,
-        metalness: isNight ? 0.18 : 0.06
+        bumpScale: 0.038,
+        roughnessMap: asph.rough,
+        roughness: isWetRoad ? 0.52 : 0.86,
+        metalness: isWetRoad ? 0.22 : 0.06
       });
       var road = new THREE.Mesh(new THREE.BoxGeometry(boardW, 0.08, boardW), roadMat);
       road.position.y = -0.02;
@@ -1024,18 +1081,26 @@
     },
 
     _addBodyDetailing: function (model, L, W, halfL) {
-      var darkMat = paintMat(0x0f172a, 0.55, 0.35);
-      var chromeMat = paintMat(0xf1f5f9, 0.15, 0.92);
-      // Crisp front grille + chrome badge emblem
+      var darkMat = paintMat(0x0f172a, 0.52, 0.38);
+      var chromeMat = paintMat(0xf1f5f9, 0.12, 0.95);
+      // Crisp front grille + chrome badge emblem + dual lower fog lamps
       var grille = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, W * 0.48), darkMat);
       grille.position.set(halfL + 0.035, 0.34, 0);
       var badge = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.12), chromeMat);
       badge.position.set(halfL + 0.04, 0.34, 0);
+      var fogMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 0.85 });
+      var fogL = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 8), fogMat);
+      fogL.rotation.z = Math.PI / 2; fogL.position.set(halfL + 0.038, 0.24, W * 0.34);
+      var fogR = fogL.clone(); fogR.position.z = -W * 0.34;
+      // Dual chrome exhaust tips at rear bumper
+      var exL = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.09, 8), chromeMat);
+      exL.rotation.z = Math.PI / 2; exL.position.set(-halfL - 0.04, 0.22, W * 0.26);
+      var exR = exL.clone(); exR.position.z = -W * 0.26;
       // Dual lower side rocker skirts for grounded stance
-      var skL = new THREE.Mesh(new THREE.BoxGeometry(L * 0.66, 0.05, 0.04), darkMat);
+      var skL = new THREE.Mesh(new THREE.BoxGeometry(L * 0.66, 0.055, 0.045), darkMat);
       skL.position.set(0, 0.19, W * 0.48);
       var skR = skL.clone(); skR.position.z = -W * 0.48;
-      model.add(grille, badge, skL, skR);
+      model.add(grille, badge, fogL, fogR, exL, exR, skL, skR);
     },
 
     _createPadlockBadge: function (L, W) {
@@ -1561,6 +1626,8 @@
         var pt = self._hitGround(e);
         if (!pt) return;
         try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        // Snap immediately to road surface if grabbed during drop-in cascade
+        entry.dropY = 0; entry.dropVel = 0; entry.dropDelay = 0;
         entry.baseY = 0.14;
         self._showSlideGuide(entry.data, bounds);
         self.dragState = {

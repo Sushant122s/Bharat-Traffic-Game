@@ -45,6 +45,7 @@
     levelFilter: 'all',
     modeFilter: 'All',
     garageTab: 'skins',
+    _starTimers: [],
 
     init: function () {
       this._bindGlobalNav();
@@ -376,14 +377,20 @@
         $('win-delta').style.color = delta <= 0 ? '#4ade80' : '#fde047';
       }
       $('win-reward-txt').textContent = '+' + res.coins + ' Coins Earned' + (res.isFirstClear ? '!' : ' (Replay)');
+      if (this._starTimers && this._starTimers.length) {
+        this._starTimers.forEach(function (t) { clearTimeout(t); });
+        this._starTimers = [];
+      }
       var stars = $('win-stars').querySelectorAll('.star-icon');
+      var self = this;
       stars.forEach(function (el, idx) {
         el.classList.remove('lit');
         if (idx < res.stars) {
-          setTimeout(function () {
+          var tid = setTimeout(function () {
             el.classList.add('lit');
             AudioManager.play('star');
           }, 180 + idx * 170);
+          self._starTimers.push(tid);
         }
       });
       $('btn-win-next').style.display = res.hasNext ? 'inline-flex' : 'none';
@@ -560,25 +567,31 @@
 
     renderShop: function () {
       var status = MonetizationAdapter.refreshStatus();
-      $('shop-status-box').textContent = status.adsEnabled || status.billingEnabled
-        ? 'Live monetization connected.'
-        : 'Offline Build: AdMob & Play Billing are safely disabled (zero fake ads). Earn free coins from Levels, Daily Rewards, and Goals!';
+      $('shop-status-box').textContent = status.billingEnabled
+        ? (status.serverVerification
+          ? 'Google Play Billing 7.1.1 active with HTTPS server verification.'
+          : 'Google Play Billing 7.1.1 linked. Awaiting server verification backend (BILLING_VERIFY_URL) before unlocking entitlements.')
+        : 'Direct APK Build: Play Billing is isolated to the Google Play Store build. Play 100% free and earn coins from Levels, Daily Rewards, and Goals!';
+      if (MonetizationAdapter.refreshCatalog) MonetizationAdapter.refreshCatalog();
       var list = $('shop-packs-list');
       list.innerHTML = '';
       list.style.display = 'flex';
       list.style.flexDirection = 'column';
       list.style.gap = '10px';
       GameConfig.SHOP_PACKS.forEach(function (pack) {
+        var owned = MonetizationAdapter.isEntitled(pack.id);
+        var livePrice = (MonetizationAdapter.livePrices && MonetizationAdapter.livePrices[pack.id]) || pack.priceLabel;
         var card = document.createElement('div');
         card.className = 'list-card';
         card.innerHTML =
           '<div class="lc-ico"><svg class="ico-svg"><use href="#ic-coin"/></svg></div>' +
           '<div class="lc-info"><div class="lc-title">' + pack.title + (pack.amount ? ' (' + pack.amount + ')' : '') + '</div>' +
           '<div class="lc-desc">' + pack.desc + '</div></div>' +
-          '<button class="mini-btn gray">' + pack.priceLabel + '</button>';
+          '<button class="mini-btn ' + (owned ? 'green' : (status.billingEnabled ? 'primary' : 'gray')) + '">' + (owned ? 'Owned' : livePrice) + '</button>';
         card.querySelector('button').addEventListener('click', function () {
+          if (owned) { showToast('Already owned & verified!'); return; }
           MonetizationAdapter.purchaseProduct(pack.id).then(function (res) {
-            showToast(res.reason || 'Billing not configured yet.');
+            showToast(res.reason || 'Billing unavailable.', 3000);
           });
         });
         list.appendChild(card);
@@ -780,7 +793,7 @@
           self.renderHUD();
           // If the exit path is already unobstructed and player switched GREEN, celebrate exit!
           if (sr.signalOpen && PuzzleSolver.canTargetExit(GameManager.vehicles, GameManager.currentLevel.gridSize, GameManager.currentLevel.exitRow)) {
-            GameManager.state = 'exiting';
+            GameManager.completeSignalExit();
             AudioManager.play('exit');
             Scene3D.triggerExitSequence(function () {
               var winData = GameManager.finalizeWin();
@@ -984,12 +997,32 @@
       });
       $('btn-play-daily-card').addEventListener('click', function () { self.startDailyChallenge(); });
 
-      // Shop Ad status
+      // Shop Ad status & Restore Purchases
       $('btn-shop-ad').addEventListener('click', function () {
         MonetizationAdapter.showRewardedAd('shop_bonus').then(function (res) {
           showToast(res.reason || 'Ads disabled offline.', 3200);
         });
       });
+      if ($('btn-shop-restore')) {
+        $('btn-shop-restore').addEventListener('click', function () {
+          MonetizationAdapter.restorePurchases().then(function (res) {
+            showToast(res.reason || 'Restore unavailable.', 3000);
+          });
+        });
+      }
+      if (window.MonetizationAdapter) {
+        MonetizationAdapter.onBillingEvent = function (evt) {
+          if (!evt) return;
+          if (evt.event === 'catalog' && UIManager.currentScreen === 'shop') UIManager.renderShop();
+          else if ((evt.event === 'purchased' || evt.event === 'restored') && evt.verified) {
+            AudioManager.play('coin');
+            showToast('Verified & unlocked!', 2800);
+            if (UIManager.currentScreen === 'shop') UIManager.renderShop();
+          } else if (evt.message) {
+            showToast(evt.message, 3200);
+          }
+        };
+      }
 
       // OTA Update Controls (Settings, About, Modal)
       function triggerUpdateCheck(manual) {

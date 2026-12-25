@@ -139,4 +139,19 @@ public class GameBridge {
     public void installUpdate() {
         updateManager.installVerifiedUpdate(this::emitOta);
     }
+
+    @JavascriptInterface
+    public void queryBillingCatalog() {
+        if (monetization.getBilling() != null) monetization.getBilling().queryCatalog();
+    }
+
+    @JavascriptInterface
+    public void launchBillingPurchase(String productId) {
+        if (monetization.getBilling() != null) monetization.getBilling().purchase(productId);
+    }
+
+    @JavascriptInterface
+    public void restoreBillingPurchases() {
+        if (monetization.getBilling() != null) monetization.getBilling().restorePurchases();
+    }
 }

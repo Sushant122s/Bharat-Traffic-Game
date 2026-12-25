@@ -36,7 +36,7 @@ function test(name, fn) {
 
 test('Level count is exactly 100 and schema version is 4', () => {
   assert.strictEqual(Levels.getCount(), 100);
-  assert.strictEqual(Config.APP_VERSION, '4.1.0');
+  assert.strictEqual(Config.APP_VERSION, '4.2.0');
   assert.strictEqual(Config.SCHEMA_VERSION, 4);
 });
 
@@ -292,7 +292,7 @@ test('SaveManager sanitizes invalid data & migrates legacy balanced -> medium', 
   assert.strictEqual(bad.settings.quality, 'medium');
 });
 
-test('MonetizationAdapter has 6 sandbox products and NEVER fakes purchases or ads', async () => {
+test('MonetizationAdapter has 6 products, verified-only entitlements & no fake purchases', async () => {
   assert.strictEqual(Monetization.getCatalog().length, 6);
   assert.strictEqual(Monetization.isAdsEnabled(), false);
   assert.strictEqual(Monetization.isBillingEnabled(), false);
@@ -303,6 +303,12 @@ test('MonetizationAdapter has 6 sandbox products and NEVER fakes purchases or ad
   assert.strictEqual(Monetization.isEntitled('premium_upgrade'), false);
   const restoreRes = await Monetization.restorePurchases();
   assert.strictEqual(restoreRes.ok, false);
+
+  // Unverified callback MUST NOT grant entitlement!
+  if (typeof globalThis.BTE_BILLING_CALLBACK === 'function') {
+    globalThis.BTE_BILLING_CALLBACK(JSON.stringify({ event: 'purchased', verified: false, products: ['premium_upgrade'] }));
+    assert.strictEqual(Monetization.isEntitled('premium_upgrade'), false);
+  }
 });
 
 setTimeout(() => {

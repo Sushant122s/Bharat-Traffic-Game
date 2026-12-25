@@ -123,6 +123,11 @@ test('Hardened WebView CSP & scroll rules verified', () => {
   assert.strictEqual(html.includes('v2.0.0'), false, 'index.html must not show stale v2.0.0 placeholder');
   assert.strictEqual(html.includes('v1.0.0'), false, 'index.html must not show stale v1.0.0 placeholder');
   assert.ok(scene.includes('_addClearGlass') && scene.includes('_createPadlockBadge') && scene.includes('setLockState') && scene.includes('spawnRing'), 'Missing V4.1 vehicle clarity, padlock, or animation helpers');
+  assert.ok(scene.includes('PMREMGenerator') && scene.includes('roughnessMap'), 'Missing V4.2 PBR reflections or asphalt roughnessMap');
+  const psBilling = fs.readFileSync(path.join(BASE, 'app', 'src', 'playStore', 'java', 'com', 'bharattrafficescape', 'game', 'FlavorBillingAdapter.java'), 'utf8');
+  const drBilling = fs.readFileSync(path.join(BASE, 'app', 'src', 'direct', 'java', 'com', 'bharattrafficescape', 'game', 'FlavorBillingAdapter.java'), 'utf8');
+  assert.ok(psBilling.includes('BillingClient') && psBilling.includes('BILLING_VERIFY_URL'), 'Play Store flavor must include BillingClient 7 + server verification guard');
+  assert.strictEqual(drBilling.includes('BillingClient'), false, 'Direct flavor must NOT include BillingClient SDK');
 });
 
 console.log(`\n=== V3 MECHANICS SUMMARY: ${passed} passed, ${failed} failed ===`);
