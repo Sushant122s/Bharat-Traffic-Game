@@ -168,9 +168,9 @@ async function main() {
     await sleep(600);
     await cdp.screenshot('v42_01_main_menu.png');
 
-    // Capture 8 Consolidated Game Modes Hub!
-    await cdp.eval(`UIManager.showScreen('play');`);
-    await sleep(300);
+    // Capture Daily Lucky Spin Wheel!
+    await cdp.eval(`UIManager.showScreen('daily');`);
+    await sleep(450);
     await cdp.screenshot('v42_02_modes_hub_8.png');
 
     // Capture Live 3D Rotating Garage Showroom Turntable!
@@ -223,10 +223,11 @@ async function main() {
     await sleep(750);
     await cdp.screenshot('v42_08_time_attack.png');
 
-    // Test solving Level 1 completely to confirm win persistence & capture lit 3-star Win screen!
+    // Capture Win screen with 3 Bonus Mini-Challenge Badges!
     await cdp.eval(`
       (function() {
         UIManager.startLevel(1);
+        UIManager.lastRunStats = { coins: 3, bumps: 0, maxCombo: 4 };
         for (var k = 0; k < 20 && GameManager.state === 'playing'; k++) {
           var h = GameManager.requestHint(false);
           if (!h || !h.ok) break;

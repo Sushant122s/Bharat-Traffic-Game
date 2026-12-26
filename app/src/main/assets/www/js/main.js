@@ -20,9 +20,15 @@
     if (fill) fill.style.width = '40%';
 
     var container = document.getElementById('scene-container');
-    var BUMP_QUIPS = ['Horn OK Please!', 'Side do bhai!', 'Arre brake maar!', 'Oye ruko!', 'Jaldi chal yaar!', 'Beep Beep!'];
+    var BUMP_EN = ['Horn OK Please!', 'Side do bhai!', 'Arre brake maar!', 'Oye ruko!', 'Jaldi chal yaar!', 'Beep Beep!'];
+    var BUMP_HI = ['हॉर्न ओके प्लीज़!', 'साइड दो भाई!', 'अरे ब्रेक मारो!', 'ओये रुको!', 'जल्दी चलो यार!', 'बीप बीप!'];
+    function isHi() { return SaveManager.data && SaveManager.data.settings && SaveManager.data.settings.language === 'hi'; }
+    function pickQuip() { var arr = isHi() ? BUMP_HI : BUMP_EN; return arr[Math.floor(Math.random() * arr.length)]; }
     var comboCount = 0;
     var lastMoveAt = 0;
+    var runCoins = 0, runBumps = 0, runMaxCombo = 1;
+    function resetRunStats() { runCoins = 0; runBumps = 0; runMaxCombo = 1; }
+    UIManager.updateFestivalBanner();
 
     try {
       Scene3D.init(container, {
@@ -31,7 +37,7 @@
         onMenuHonk: function () {
           AudioManager.unlock();
           AudioManager.play('horn');
-          UIManager.spawnPopup(BUMP_QUIPS[Math.floor(Math.random() * BUMP_QUIPS.length)], Scene3D.projectVehicleTop('HERO'), 'bubble');
+          UIManager.spawnPopup(pickQuip(), Scene3D.projectVehicleTop('HERO'), 'bubble');
         },
         onCraneTarget: function (vid) {
           var cr = GameManager.useCraneLift(vid);
@@ -61,10 +67,10 @@
           AudioManager.play('grab');
         },
         onBump: function (vid) {
+          runBumps++;
           AudioManager.play('bump');
           Scene3D.triggerBump(vid);
-          var quip = BUMP_QUIPS[Math.floor(Math.random() * BUMP_QUIPS.length)];
-          UIManager.spawnPopup(quip, Scene3D.projectVehicleTop(vid), 'bubble');
+          UIManager.spawnPopup(pickQuip(), Scene3D.projectVehicleTop(vid), 'bubble');
         },
         onMoveCommit: function (vid, toX, toY) {
           var res = GameManager.moveVehicle(vid, toX, toY);
@@ -86,6 +92,7 @@
             // Live 3D Collectible Road Coins pickup!
             if (Scene3D.checkCoinPickup) {
               Scene3D.checkCoinPickup(GameManager.vehicles, function (pt, amt) {
+                runCoins++;
                 SaveManager.data.coins += amt;
                 SaveManager.data.stats.totalCoinsEarned += amt;
                 SaveManager.save();
@@ -99,22 +106,23 @@
             if (nowMs - lastMoveAt < 4800) comboCount = Math.min(8, comboCount + 1);
             else comboCount = 1;
             lastMoveAt = nowMs;
+            if (comboCount > runMaxCombo) runMaxCombo = comboCount;
             UIManager.updateComboBadge(comboCount);
             if (AudioManager.playComboChime) AudioManager.playComboChime(comboCount);
             if (comboCount === 3) {
-              UIManager.spawnPopup('🔥 SUPER FLOW x3!', Scene3D.projectVehicleTop(vid), '');
+              UIManager.spawnPopup(isHi() ? '🔥 सुपर फ्लो x3!' : '🔥 SUPER FLOW x3!', Scene3D.projectVehicleTop(vid), '');
             } else if (comboCount >= 5) {
               AudioManager.play('star');
-              UIManager.spawnPopup('⚡ UNSTOPPABLE x' + comboCount + '!', Scene3D.projectVehicleTop(vid), 'turbo');
+              UIManager.spawnPopup((isHi() ? '⚡ धमाका x' : '⚡ UNSTOPPABLE x') + comboCount + '!', Scene3D.projectVehicleTop(vid), 'turbo');
             }
             if (res.phatakToggled) {
               if (AudioManager.playPhatakBell) AudioManager.playPhatakBell();
-              UIManager.spawnPopup(GameManager.phatakOpen ? '🚂 PHATAK OPEN!' : '🚂 PHATAK CLOSED!', null, 'bubble');
+              UIManager.spawnPopup(GameManager.phatakOpen ? (isHi() ? '🚂 फाटक खुल गया!' : '🚂 PHATAK OPEN!') : (isHi() ? '🚂 फाटक बंद!' : '🚂 PHATAK CLOSED!'), null, 'bubble');
             }
 
             if (res.unlocked) {
               AudioManager.play('unlock');
-              UIManager.spawnPopup('🔓 KHUL GAYA!', Scene3D.projectVehicleTop(vid), 'turbo');
+              UIManager.spawnPopup(isHi() ? '🔓 खुल गया!' : '🔓 KHUL GAYA!', Scene3D.projectVehicleTop(vid), 'turbo');
               UIManager.toast('Vehicle UNLOCKED!', 1800);
             }
           } else if (res.hitBoundary) {
@@ -136,7 +144,9 @@
             AudioManager.play('horn');
             AudioManager.play('exit');
             UIManager.flashTurboOverlay();
-            UIManager.spawnPopup('🚀 SHABASH! NIKAL GAYE!', Scene3D.projectVehicleTop('HERO'), 'turbo');
+            UIManager.spawnPopup(isHi() ? '🚀 शाबाश! निकल गए!' : '🚀 SHABASH! NIKAL GAYE!', Scene3D.projectVehicleTop('HERO'), 'turbo');
+            UIManager.lastRunStats = { coins: runCoins, bumps: runBumps, maxCombo: runMaxCombo };
+            resetRunStats();
             var comboBonus = comboCount >= 3 ? (comboCount * 10) : 0;
             if (comboBonus > 0) {
               SaveManager.data.coins += comboBonus;

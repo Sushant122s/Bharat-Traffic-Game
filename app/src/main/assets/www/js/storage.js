@@ -40,6 +40,7 @@
         lastClaimDate: '',
         streak: 0
       },
+      dailySpinDate: '',
       dailyChallenges: {}, // { "2026-12-25": { completed: true, moves: 9, stars: 3 } }
       settings: {
         musicEnabled: true,
@@ -182,6 +183,9 @@
     if (raw.dailyReward && typeof raw.dailyReward === 'object') {
       out.dailyReward.lastClaimDate = typeof raw.dailyReward.lastClaimDate === 'string' ? raw.dailyReward.lastClaimDate : '';
       out.dailyReward.streak = Math.max(0, Math.min(7, parseInt(raw.dailyReward.streak, 10) || 0));
+    }
+    if (typeof raw.dailySpinDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dailySpinDate)) {
+      out.dailySpinDate = raw.dailySpinDate;
     }
 
     if (raw.dailyChallenges && typeof raw.dailyChallenges === 'object' && !Array.isArray(raw.dailyChallenges)) {

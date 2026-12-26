@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.5.0] — 2026-12-26 *(Lucky Spin Wheel, Bonus Challenges, Metro Train, Police & Victory Card — Live OTA)*
+### Added
+- **🎡 Daily Lucky Spin Wheel (`#screen-daily`):** Interactive 8-slice spinning wheel with free daily spin for coins, Crane Lift, Time Freeze, Free Green, or **500 ₹ Jackpot!**
+- **🎯 3 Level Bonus Mini-Challenges on Win Screen:** *All 3 Road Coins (`+45 ₹`)*, *Zero-Bump Clean Drive (`+35 ₹`)*, and *Combo Master x3+ (`+40 ₹`)*!
+- **🚇 Live Moving Elevated Metro Train + 👮 Animated Traffic Police:** 3-coach articulated Metro train gliding across Delhi/Mumbai viaducts + khaki/white Traffic Police constable waving his STOP/GO baton beside EXIT!
+- **🗣️ Full Hindi (`हिन्दी`) Desi Reaction Bubbles + Auto Festival Dates:** Native Hindi one-liners when language is set to हिन्दी, plus automatic festival banners for Republic Day, Holi, Independence Day & Diwali!
+- **🖼️ Shareable Victory Card PNG Generator:** Branded `720×900` tricolor result card generated offline on HTML5 `<canvas>` for WhatsApp/Instagram sharing!
+
 ## [5.4.0] — 2026-12-26 *(Power-Ups, Railway Phatak & 3D Garage Showroom — Live OTA)*
 ### Added & Polished
 - **3 Real Playable Power-Ups (Buyable with ₹ Coins in Shop + 2 Free Each):**

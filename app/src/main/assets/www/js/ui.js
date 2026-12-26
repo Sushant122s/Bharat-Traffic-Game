@@ -525,6 +525,25 @@
         $('win-delta').style.color = delta <= 0 ? '#4ade80' : '#fde047';
       }
       $('win-reward-txt').textContent = '+' + res.coins + ' Coins Earned' + (res.isFirstClear ? '!' : ' (Replay)');
+      // v5.5.0 Bonus Mini-Challenges (Coins, Zero-Bump, Combo x3+)
+      var chalBox = $('win-challenges');
+      if (chalBox) {
+        var rs = this.lastRunStats || { coins: 0, bumps: 0, maxCombo: 1 };
+        var bonusTot = 0;
+        var cAll = rs.coins >= 3; if (cAll) bonusTot += 45;
+        var cClean = rs.bumps === 0; if (cClean) bonusTot += 35;
+        var cCombo = rs.maxCombo >= 3; if (cCombo) bonusTot += 40;
+        if (bonusTot > 0) {
+          SaveManager.data.coins += bonusTot;
+          SaveManager.data.stats.totalCoinsEarned += bonusTot;
+          SaveManager.save();
+          $('win-reward-txt').textContent = '+' + (res.coins + bonusTot) + ' Coins (incl. +' + bonusTot + ' Bonus!)';
+        }
+        chalBox.innerHTML =
+          '<div class="win-chal-badge ' + (cAll ? 'done' : '') + '"><span>🪙 ' + Math.min(3, rs.coins) + '/3 Coins</span><span>' + (cAll ? '+45 ₹' : 'Goal') + '</span></div>' +
+          '<div class="win-chal-badge ' + (cClean ? 'done' : '') + '"><span>🛡️ Clean Drive</span><span>' + (cClean ? '+35 ₹' : rs.bumps + ' bump') + '</span></div>' +
+          '<div class="win-chal-badge ' + (cCombo ? 'done' : '') + '"><span>🔥 Combo x3+</span><span>' + (cCombo ? '+40 ₹' : 'x' + rs.maxCombo) + '</span></div>';
+      }
       if (this._starTimers && this._starTimers.length) {
         this._starTimers.forEach(function (t) { clearTimeout(t); });
         this._starTimers = [];
@@ -598,6 +617,162 @@
       btn.textContent = state.canClaim ? ('Claim Day ' + state.activeDay + ' (+' + state.rewardToday.coins + ')') : 'Come Back Tomorrow';
       var doneToday = !!SaveManager.data.dailyChallenges[SaveManager.getTodayStr()];
       $('daily-chal-desc').textContent = doneToday ? 'Completed today! Replay anytime.' : "Today's puzzle • +120 bonus coins!";
+      this.drawSpinWheel(this._spinAngle || 0);
+      var sBtn = $('btn-spin-wheel');
+      if (sBtn) {
+        var canSpin = SaveManager.data.dailySpinDate !== SaveManager.getTodayStr();
+        sBtn.disabled = !canSpin;
+        sBtn.textContent = canSpin ? 'SPIN FREE!' : 'Spun Today ✓';
+      }
+    },
+
+    drawSpinWheel: function (angle) {
+      var canvas = $('spin-wheel-canvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var W = canvas.width, H = canvas.height, R = W / 2 - 6;
+      var prizes = GameConfig.SPIN_PRIZES || [];
+      if (!prizes.length) return;
+      var step = (Math.PI * 2) / prizes.length;
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(angle || 0);
+      for (var i = 0; i < prizes.length; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, R, i * step, (i + 1) * step);
+        ctx.closePath();
+        ctx.fillStyle = prizes[i].color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(i * step + step / 2);
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 15px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(prizes[i].label, R - 10, 0);
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+    },
+
+    spinLuckyWheel: function () {
+      var today = SaveManager.getTodayStr();
+      if (SaveManager.data.dailySpinDate === today || this._spinning) return;
+      var prizes = GameConfig.SPIN_PRIZES || [];
+      if (!prizes.length) return;
+      var winIdx = Math.floor(Math.random() * prizes.length);
+      var step = (Math.PI * 2) / prizes.length;
+      // Align winning slice cleanly under top pointer (-PI/2)
+      var targetAngle = Math.PI * 10 - (winIdx * step + step / 2) - Math.PI / 2;
+      var startAngle = this._spinAngle || 0;
+      var t0 = performance.now();
+      var dur = 3200;
+      this._spinning = true;
+      var btn = $('btn-spin-wheel');
+      if (btn) btn.disabled = true;
+      var self = this;
+
+      function anim(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var ease = 1 - Math.pow(1 - p, 3);
+        self._spinAngle = startAngle + (targetAngle - startAngle) * ease;
+        self.drawSpinWheel(self._spinAngle);
+        if (p < 1) { requestAnimationFrame(anim); return; }
+        self._spinning = false;
+        var prize = prizes[winIdx];
+        SaveManager.data.dailySpinDate = today;
+        if (prize.kind === 'powerup') {
+          if (!SaveManager.data.powerups) SaveManager.data.powerups = { crane: 2, freeze: 2, green: 2 };
+          SaveManager.data.powerups[prize.pu] = Math.min(99, (SaveManager.data.powerups[prize.pu] || 0) + prize.amount);
+        } else {
+          SaveManager.data.coins += prize.amount;
+          SaveManager.data.stats.totalCoinsEarned += prize.amount;
+        }
+        SaveManager.save();
+        AudioManager.play('win');
+        showToast('🎉 Won ' + prize.label + '!', 3200);
+        self.refreshAllCounters();
+        self.renderDaily();
+      }
+      requestAnimationFrame(anim);
+    },
+
+    shareVictoryCard: function () {
+      var lr = GameManager.lastResult;
+      if (!lr) { showToast('Play a level to share your victory card!'); return; }
+      var c = document.createElement('canvas');
+      c.width = 720; c.height = 900;
+      var ctx = c.getContext('2d');
+      var bg = ctx.createLinearGradient(0, 0, 0, 900);
+      bg.addColorStop(0, '#0f172a'); bg.addColorStop(0.55, '#1e3a8a'); bg.addColorStop(1, '#ea580c');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 720, 900);
+      // Tricolor top ribbon
+      ctx.fillStyle = '#f97316'; ctx.fillRect(0, 0, 240, 18);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(240, 0, 240, 18);
+      ctx.fillStyle = '#16a34a'; ctx.fillRect(480, 0, 240, 18);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fef08a'; ctx.font = '900 44px system-ui, sans-serif';
+      ctx.fillText('BHARAT TRAFFIC ESCAPE', 360, 110);
+      ctx.fillStyle = '#e0f2fe'; ctx.font = '700 28px system-ui, sans-serif';
+      ctx.fillText(lr.levelName, 360, 165);
+      ctx.fillStyle = '#facc15'; ctx.font = '900 96px system-ui, sans-serif';
+      ctx.fillText('★'.repeat(lr.stars) + '☆'.repeat(3 - lr.stars), 360, 310);
+      ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.fillRect(80, 370, 560, 240);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.strokeRect(80, 370, 560, 240);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 54px system-ui, sans-serif';
+      ctx.fillText('MOVES: ' + lr.moves + ' / ' + Math.max(1, lr.optimalMoves - 1), 360, 465);
+      ctx.fillStyle = '#4ade80'; ctx.font = '800 32px system-ui, sans-serif';
+      ctx.fillText('+' + lr.coins + ' COINS EARNED', 360, 540);
+      ctx.fillStyle = '#fde68a'; ctx.font = '800 24px system-ui, sans-serif';
+      ctx.fillText('Created by Sushant Pandey', 360, 825);
+      try {
+        c.toBlob(function (blob) {
+          var txt = 'I cleared ' + lr.levelName + ' with ' + lr.stars + '★ in ' + lr.moves + ' moves on Bharat Traffic Escape!';
+          if (blob && navigator.canShare && typeof File !== 'undefined') {
+            var file = new File([blob], 'bharat-traffic-win.png', { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+              navigator.share({ title: 'Bharat Traffic Escape', text: txt, files: [file] }).catch(function () {});
+              return;
+            }
+          }
+          if (blob) {
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'bharat-traffic-win.png';
+            a.click();
+            showToast('Victory Card PNG saved!');
+          }
+        }, 'image/png');
+      } catch (e) {
+        showToast('Score: ' + lr.levelName + ' • ' + lr.stars + '★');
+      }
+    },
+
+    updateFestivalBanner: function () {
+      var el = $('menu-festival-banner');
+      if (!el) return;
+      var now = new Date();
+      var m = now.getMonth() + 1, d = now.getDate();
+      var fest = '';
+      if (m === 1 && d >= 25 && d <= 27) fest = '🇮🇳 Happy Republic Day Special!';
+      else if (m === 8 && d >= 14 && d <= 16) fest = '🇮🇳 Happy Independence Day Special!';
+      else if (m === 3 && d >= 3 && d <= 16) fest = '🎨 Happy Holi Festival Special!';
+      else if ((m === 10 && d >= 18 && d <= 24) || (m === 11 && d >= 5 && d <= 12)) fest = '🪔 Happy Diwali Lights Special!';
+      el.classList.toggle('hidden', !fest);
+      if (fest) el.textContent = fest;
     },
 
     renderAchievements: function () {
@@ -1038,17 +1213,13 @@
       }
       if ($('btn-win-share')) {
         $('btn-win-share').addEventListener('click', function () {
-          var lr = GameManager.lastResult;
-          var text = lr
-            ? ('I cleared Level ' + lr.levelId + ' (' + lr.levelName + ') with ' + lr.stars + '★ in ' + lr.moves + ' moves on Bharat Traffic Escape! Created by Sushant Pandey.')
-            : 'Playing Bharat Traffic Escape — 3D Indian Traffic Puzzle!';
-          if (navigator.share) {
-            navigator.share({ title: 'Bharat Traffic Escape', text: text }).catch(function () {});
-          } else if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () { showToast('Result copied to clipboard!'); });
-          } else {
-            showToast(text, 3000);
-          }
+          self.shareVictoryCard();
+        });
+      }
+      if ($('btn-spin-wheel')) {
+        $('btn-spin-wheel').addEventListener('click', function () {
+          AudioManager.unlock();
+          self.spinLuckyWheel();
         });
       }
       $('btn-hud-hint').addEventListener('click', function () {

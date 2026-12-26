@@ -4,7 +4,7 @@
 
   var GameConfig = {
     APP_NAME: 'Bharat Traffic Escape',
-    APP_VERSION: '5.4.0',
+    APP_VERSION: '5.5.0',
     CREATOR_NAME: 'Sushant Pandey',
     WATERMARK_TEXT: 'Created by Sushant Pandey',
     PACKAGE_ID: 'com.bharattrafficescape.game',
@@ -109,6 +109,17 @@
       { id: 'skin_style', title: 'Showroom Shine', desc: 'Unlock any new vehicle skin', goal: 2, metric: 'unlockedSkinsCount', reward: 120 },
       { id: 'clean_mover', title: 'Smooth Operator', desc: 'Make 250 valid vehicle slides', goal: 250, metric: 'totalMoves', reward: 200 },
       { id: 'collector_rich', title: 'Coin Tycoon', desc: 'Earn 2000 lifetime coins', goal: 2000, metric: 'totalCoinsEarned', reward: 300 }
+    ],
+
+    SPIN_PRIZES: [
+      { id: 'c50', label: '+50 ₹', color: '#0284c7', kind: 'coins', amount: 50 },
+      { id: 'crane', label: 'Crane Lift', color: '#f97316', kind: 'powerup', pu: 'crane', amount: 1 },
+      { id: 'c120', label: '+120 ₹', color: '#16a34a', kind: 'coins', amount: 120 },
+      { id: 'freeze', label: 'Freeze', color: '#06b6d4', kind: 'powerup', pu: 'freeze', amount: 1 },
+      { id: 'c200', label: '+200 ₹', color: '#7c3aed', kind: 'coins', amount: 200 },
+      { id: 'green', label: 'Free Green', color: '#22c55e', kind: 'powerup', pu: 'green', amount: 1 },
+      { id: 'c80', label: '+80 ₹', color: '#d97706', kind: 'coins', amount: 80 },
+      { id: 'jackpot', label: '500 ₹ ★', color: '#e11d48', kind: 'coins', amount: 500 }
     ],
 
     POWERUPS: [

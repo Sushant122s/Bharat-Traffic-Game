@@ -344,6 +344,7 @@
     vehicleGroup: null, guideGroup: null, fxGroup: null, hintGroup: null,
     ambientGroup: null, ambientCars: [], birds: [], swayTrees: [], festLights: [],
     strobeHalos: [], rainRipples: [], heroBeacon: null, roadCoins: [],
+    metroTrain: null, policeCop: null,
     boomArm: null, exitArrowMesh: null, lightbars: [], vehicleMeshes: {},
     particles: [], rings: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'medium',
     lockedId: null, lockMovesLeft: 0, heroHalo: null, craneArmed: false,
@@ -826,6 +827,34 @@
       sGreen.position.set(HALF + 0.55, 2.02, exitRowZ + CELL * 0.85 + 0.12);
       this.signalLights = { red: sRedMat, green: sGreenMat };
       this.boardGroup.add(sPole, sBox, sRed, sGreen);
+
+      // Animated Indian Traffic Police Constable standing beside EXIT waving STOP/GO baton!
+      var cop = new THREE.Group();
+      var legs = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.44, 0.14), paintMat(0x1e3a8a, 0.7));
+      legs.position.y = 0.22;
+      var torso = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.20), paintMat(0xf8fafc, 0.6));
+      torso.position.y = 0.64;
+      var belt = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.06, 0.21), paintMat(0x1f2937, 0.5));
+      belt.position.y = 0.48;
+      var head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), paintMat(0xd4a373, 0.7));
+      head.position.y = 0.98;
+      var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.14, 0.09, 10), paintMat(0x1e3a8a, 0.5));
+      cap.position.y = 1.09;
+      var armPivot = new THREE.Group();
+      armPivot.position.set(0.20, 0.78, 0);
+      var arm = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.34, 0.10), paintMat(0xf8fafc, 0.6));
+      arm.position.y = -0.14;
+      var baton = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03, 0.03, 0.34, 8),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e })
+      );
+      baton.position.y = -0.34;
+      armPivot.add(arm, baton);
+      cop.add(legs, torso, belt, head, cap, armPivot);
+      cop.position.set(HALF + 0.58, 0.0, exitRowZ - CELL * 1.02);
+      cop.userData = { armPivot: armPivot, batonMat: baton.material };
+      this.policeCop = cop;
+      this.boardGroup.add(cop);
     },
 
     _addStreetLamp: function (x, z, isNight) {
@@ -1115,9 +1144,33 @@
       }
     },
 
+    _addMetroTrain: function (yPos, zPos) {
+      var train = new THREE.Group();
+      var bodyMat = paintMat(0xe2e8f0, 0.22, 0.55);
+      var stripeMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9 });
+      var winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      for (var c = 0; c < 3; c++) {
+        var cx = (c - 1) * 3.1;
+        var coach = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.85, 0.86), bodyMat);
+        coach.position.x = cx;
+        var band = new THREE.Mesh(new THREE.BoxGeometry(2.88, 0.14, 0.89), stripeMat);
+        band.position.set(cx, -0.18, 0);
+        var win = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.28, 0.90), winMat);
+        win.position.set(cx, 0.14, 0);
+        train.add(coach, band, win);
+      }
+      var hl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.55), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      hl.position.set(4.56, 0.0, 0);
+      train.add(hl);
+      train.position.set(-16, yPos, zPos);
+      this.envGroup.add(train);
+      this.metroTrain = train;
+    },
+
     _buildEnvironmentProps: function (env, pal) {
       this._clearGroup(this.envGroup);
       this.rainDrops = null;
+      this.metroTrain = null;
       this.swayTrees = [];
       this.festLights = [];
       var c = pal.buildingColors;
@@ -1232,9 +1285,10 @@
         this._addBuilding(-0.4, -7.2, 2.8, 8.8, 2.3, c[1], true, false, false);
         this._addBuilding(3.0, -6.7, 2.6, 5.8, 2.2, c[2], true, true, false);
         this._addBuilding(-6.6, -2.5, 2.2, 5.4, 2.4, c[3], true, true, false);
-        // Elevated flyover beam
+        // Elevated flyover beam + live moving Mumbai Metro Train!
         var fly = new THREE.Mesh(new THREE.BoxGeometry(30, 0.6, 1.4), paintMat(0xe2e8f0, 0.5));
         fly.position.set(0, 3.2, -5.2); this.envGroup.add(fly);
+        this._addMetroTrain(3.92, -5.2);
         this._addTree(-5.2, -4.6, 'palm', 1.12);
         this._addTree(5.7, 4.2, 'palm', 1.15);
       } else if (env.id === 'indian_city') {
@@ -1259,6 +1313,7 @@
         var accent = new THREE.Mesh(new THREE.BoxGeometry(30, 0.2, 1.52), paintMat(0x0ea5e9, 0.3));
         accent.position.set(0, 3.2, -5.3);
         this.envGroup.add(beam, accent);
+        this._addMetroTrain(4.15, -5.3);
         for (var px = -9; px <= 9; px += 4.5) {
           var pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 3.4, 10), paintMat(0xe2e8f0, 0.6));
           pillar.position.set(px, 1.55, -5.3); this.envGroup.add(pillar);
@@ -2375,6 +2430,20 @@
             }
           }
         });
+
+        // Live Moving Elevated Metro Train (Delhi / Mumbai / Metro!)
+        if (self.metroTrain && !self.reduceMotion) {
+          self.metroTrain.position.x += dt * 5.2;
+          if (self.metroTrain.position.x > 22) self.metroTrain.position.x = -22;
+        }
+        // Animated Traffic Police Constable waving baton!
+        if (self.policeCop && self.policeCop.userData && !self.reduceMotion) {
+          var isGo = self.signalLights ? (self.signalLights.green.emissiveIntensity > 1.0) : true;
+          self.policeCop.userData.batonMat.color.setHex(isGo ? 0x22c55e : 0xef4444);
+          self.policeCop.userData.armPivot.rotation.z = isGo
+            ? (-2.2 + Math.sin(self.clock * 8.5) * 0.45)
+            : (-1.45 + Math.sin(self.clock * 2.5) * 0.12);
+        }
 
         // Spin gleaming 3D collectible road coins!
         for (var rci = 0; rci < self.roadCoins.length; rci++) {
