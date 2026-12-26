@@ -1,5 +1,9 @@
 # Changelog
 
+## [5.6.1] — 2026-12-26 *(Mystery Chest Modal Overlay Fix — Live OTA)*
+### Fixed
+- **Fixed Mystery Chai Break Chest modal overlay bug:** Added missing `.mini-modal`, `.mini-modal.active`, and `.mini-modal-card` styles in `style.css` so `#modal-chest` stays hidden (`display: none`) until a player unlocks their 5-win Mystery Chest, then opens as a crisp centered glassmorphic card!
+
 ## [5.6.0] — 2026-12-26 *(Unstoppable Addiction & Prestige Edition — Live OTA)*
 ### Added & Polished
 - **🏆 City Rank & Player XP Level-Up System:** Earn real XP on every win and climb **6 Indian Ranks** (*Street Rookie → Auto Ustad → Signal Inspector → Flyover Boss → Traffic King → Bharat Legend*) with live XP progress bar on the Main Menu and bonus ₹ Rank-Up celebrations (`+150` → `+600 ₹`)!
