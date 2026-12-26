@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 17,
-  "versionName": "5.5.0",
-  "title": "Bharat Traffic Escape v5.5.0 \u2014 Spin Wheel, Metro & Victory Card",
-  "releaseNotes": "Packed all 5 upgrades! Daily Lucky Spin Wheel (win coins, Crane Lift, Time Freeze, Free Green or 500 Rs Jackpot!), 3 Bonus Mini-Challenges on Win screen (3/3 Coins +45, Zero-Bump +35, Combo x3+ +40), Live Moving Elevated Metro Train on Delhi/Mumbai viaducts + Animated Traffic Police Constable beside EXIT, full Hindi Desi reaction bubbles + automatic Republic/Holi/Independence/Diwali festival banners, and shareable 720x900 PNG Victory Card!",
+  "versionCode": 18,
+  "versionName": "5.6.0",
+  "title": "Bharat Traffic Escape v5.6.0 \u2014 XP Ranks, Fever 2x & Mystery Chest",
+  "releaseNotes": "Adds unstoppable play-loop excitement! 6 Indian City Ranks with live XP progress bar on Menu & bonus Rank-Up rewards (+150 to +600 Rs), Golden Fever Mode at x4+ Combo (doubles ALL road coin pickups!), Mystery Chai Break Chest every 5 cumulative wins (surprise jackpot coins + free Power-Up!), smart Menu Hook & Win Hype bars, and crisp polished Spin Wheel labels (Crane, Green).",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.5.0/bharat-traffic-escape-v5.5.0.apk",
-  "apkSize": 20319273,
-  "sha256": "4510e7a6ff3eeceec9acceff306257c4f93c1d126f326617a98cfc2aa18e1476",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.6.0/bharat-traffic-escape-v5.6.0.apk",
+  "apkSize": 20321625,
+  "sha256": "b66d6cd5477818f99b1074fefa604f7c14629750b0b079052eeff10da3a863b9",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-26T05:06:21Z"
+  "publishedAt": "2026-12-26T05:28:04Z"
 }
