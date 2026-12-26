@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 12,
-  "versionName": "5.1.0",
-  "title": "Bharat Traffic Escape v5.1.0 \u2014 Grandmaster Realism Edition",
-  "releaseNotes": "ALL 150 levels redefined strictly ascending (ZERO inversions, L1=3 moves -> L150=26 moves!), game modes reduced from 8 -> 5 focused modes, LIVE world animations (moving outer traffic, gliding birds, swaying trees, twinkling festival lights, rain splash ripples, emergency strobe ground washes, bobbing golden target beacon), seamless grass texture (zero seams!), much brighter/clearer Night & Rain visibility with glowing emissiveMap windows, LED cat-eye road studs, streetlamp light pools, CHAI TAPRI stall, and distant skyline.",
+  "versionCode": 13,
+  "versionName": "5.1.1",
+  "title": "Bharat Traffic Escape v5.1.1 \u2014 Crystal-Clear Night & Rain",
+  "releaseNotes": "Fixes black night skyscraper/asphalt loading flash via instant glowing procedural fallbacks + async 1024px PBR swap, pushes heavy_rain fog to 32-88 for razor-sharp board & 3D padlock clarity, and refines sky bird positioning. Includes all v5.1.0 upgrades: 150 strictly ascending tougher levels (0 inversions, L150=26 moves), 5 focused modes, and live world animations.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.1.0/bharat-traffic-escape-v5.1.0.apk",
-  "apkSize": 20301102,
-  "sha256": "993983e66d29758c27fca7eaa2b0330ab29aa7c4d147de5c1be8be0ae9d22b5a",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.1.1/bharat-traffic-escape-v5.1.1.apk",
+  "apkSize": 20301534,
+  "sha256": "a8320dd249d9783868f85c22ffab1e07d1f2be80781761689eeb3e5234246f33",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-26T03:04:41Z"
+  "publishedAt": "2026-12-26T03:08:46Z"
 }
