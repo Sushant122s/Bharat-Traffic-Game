@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 14,
-  "versionName": "5.2.0",
-  "title": "Bharat Traffic Escape v5.2.0 \u2014 Live Rain, Isolated Modes & Showroom Cars",
-  "releaseNotes": "100% isolated mode sections & save slots (zero shared progress between Classic, Extreme Jam, Time Attack, Emergency Rescue & Monsoon/Night \u2014 each side mode has its own 30-stage campaign!), truly LIVE pouring Monsoon rain (InstancedMesh slanted 3D ribbons + CSS rain overlay + 14 wet puddle ripples + subtle lightning flashes), and showroom-grade clearcoat cars (MeshPhysicalMaterial clearcoat, flared wheel arches, 5-spoke alloys, red brake calipers, DRLs, connected rear LED bar, wipers, chrome door handles, shark-fin antenna & panoramic sunroof).",
+  "versionCode": 15,
+  "versionName": "5.3.0",
+  "title": "Bharat Traffic Escape v5.3.0 \u2014 Arcade Juice & Fun Edition",
+  "releaseNotes": "Makes every move exciting & fun! Spinning 3D collectible golden \u20b9 coins right inside puzzle lanes (+15 \u20b9 each), Rush Combo streak multiplier (x2-x8 with bonus coins), hilarious 3D-projected Desi reaction bubbles (Horn OK Please!, Side do bhai!, KHUL GAYA!, SHABASH!), turbo exhaust flame stream + radial speed lines + 4-wave tricolor confetti fireworks on exit, squash-and-stretch bounce physics, Time Attack red urgency glow under 10s, softer crisp rain streaks, and interactive Main Menu hero car honk!",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.2.0/bharat-traffic-escape-v5.2.0.apk",
-  "apkSize": 20305138,
-  "sha256": "e64663821421bd53b0d23af421da95d020899b907746dd982e7659a54124695e",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.3.0/bharat-traffic-escape-v5.3.0.apk",
+  "apkSize": 20308398,
+  "sha256": "122bb91958ef90f0136e2f9086f0872b6da659d5b10a3f70903a7f895e601db6",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-26T03:34:21Z"
+  "publishedAt": "2026-12-26T03:46:41Z"
 }
