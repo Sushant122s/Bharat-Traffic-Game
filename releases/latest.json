@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 18,
-  "versionName": "5.6.0",
-  "title": "Bharat Traffic Escape v5.6.0 \u2014 XP Ranks, Fever 2x & Mystery Chest",
-  "releaseNotes": "Adds unstoppable play-loop excitement! 6 Indian City Ranks with live XP progress bar on Menu & bonus Rank-Up rewards (+150 to +600 Rs), Golden Fever Mode at x4+ Combo (doubles ALL road coin pickups!), Mystery Chai Break Chest every 5 cumulative wins (surprise jackpot coins + free Power-Up!), smart Menu Hook & Win Hype bars, and crisp polished Spin Wheel labels (Crane, Green).",
+  "versionCode": 19,
+  "versionName": "5.6.1",
+  "title": "Bharat Traffic Escape v4.2.0",
+  "releaseNotes": "PBR PMREM reflections, wet asphalt roughness maps, ultra-clear vehicle detailing, 3D floating padlock, genuine Google Play Billing 7.1.1 (playStore flavor) with server verification hook, and gameplay/signal/UI bug fixes.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.6.0/bharat-traffic-escape-v5.6.0.apk",
-  "apkSize": 20321625,
-  "sha256": "b66d6cd5477818f99b1074fefa604f7c14629750b0b079052eeff10da3a863b9",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.6.1/bharat-traffic-escape-v5.6.1.apk",
+  "apkSize": 20321749,
+  "sha256": "f81570a12c52685474391e174539bd09d2c17d57b7d4a3a6958afa800030cb9e",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-26T05:28:04Z"
+  "publishedAt": "2026-12-26T05:33:24Z"
 }
