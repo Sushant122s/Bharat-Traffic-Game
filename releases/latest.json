@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 11,
-  "versionName": "5.0.0",
-  "title": "Bharat Traffic Escape v5.0.0 \u2014 Studio Asset Edition",
-  "releaseNotes": "20MB real studio assets (zero padding): 2K equirectangular skyboxes, 1024px PBR asphalt/pavers/grass maps, Indian Bazaar shopfronts (CHAI WALA, BHARAT BAKERY, MASALA MART, UTSAV BAZAAR, KISAN STORE), splash hero backdrop, 3 stereo OGG music tracks + stereo rain/city ambience + 10 sampled SFX, 150 BFS-verified levels (50 new Grandmaster/Extreme L101-L150), offline local telemetry, and all v4.2.2 fixes.",
+  "versionCode": 12,
+  "versionName": "5.1.0",
+  "title": "Bharat Traffic Escape v5.1.0 \u2014 Grandmaster Realism Edition",
+  "releaseNotes": "ALL 150 levels redefined strictly ascending (ZERO inversions, L1=3 moves -> L150=26 moves!), game modes reduced from 8 -> 5 focused modes, LIVE world animations (moving outer traffic, gliding birds, swaying trees, twinkling festival lights, rain splash ripples, emergency strobe ground washes, bobbing golden target beacon), seamless grass texture (zero seams!), much brighter/clearer Night & Rain visibility with glowing emissiveMap windows, LED cat-eye road studs, streetlamp light pools, CHAI TAPRI stall, and distant skyline.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.0.0/bharat-traffic-escape-v5.0.0.apk",
-  "apkSize": 20161090,
-  "sha256": "648e8c80acf2cbdc638f4583de487e3b3c41148049f199501a0f6fe561fb929a",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.1.0/bharat-traffic-escape-v5.1.0.apk",
+  "apkSize": 20301102,
+  "sha256": "993983e66d29758c27fca7eaa2b0330ab29aa7c4d147de5c1be8be0ae9d22b5a",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-26T02:42:13Z"
+  "publishedAt": "2026-12-26T03:04:41Z"
 }
