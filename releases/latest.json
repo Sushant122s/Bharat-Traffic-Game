@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 13,
-  "versionName": "5.1.1",
-  "title": "Bharat Traffic Escape v5.1.1 \u2014 Crystal-Clear Night & Rain",
-  "releaseNotes": "Fixes black night skyscraper/asphalt loading flash via instant glowing procedural fallbacks + async 1024px PBR swap, pushes heavy_rain fog to 32-88 for razor-sharp board & 3D padlock clarity, and refines sky bird positioning. Includes all v5.1.0 upgrades: 150 strictly ascending tougher levels (0 inversions, L150=26 moves), 5 focused modes, and live world animations.",
+  "versionCode": 14,
+  "versionName": "5.2.0",
+  "title": "Bharat Traffic Escape v5.2.0 \u2014 Live Rain, Isolated Modes & Showroom Cars",
+  "releaseNotes": "100% isolated mode sections & save slots (zero shared progress between Classic, Extreme Jam, Time Attack, Emergency Rescue & Monsoon/Night \u2014 each side mode has its own 30-stage campaign!), truly LIVE pouring Monsoon rain (InstancedMesh slanted 3D ribbons + CSS rain overlay + 14 wet puddle ripples + subtle lightning flashes), and showroom-grade clearcoat cars (MeshPhysicalMaterial clearcoat, flared wheel arches, 5-spoke alloys, red brake calipers, DRLs, connected rear LED bar, wipers, chrome door handles, shark-fin antenna & panoramic sunroof).",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.1.1/bharat-traffic-escape-v5.1.1.apk",
-  "apkSize": 20301534,
-  "sha256": "a8320dd249d9783868f85c22ffab1e07d1f2be80781761689eeb3e5234246f33",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.2.0/bharat-traffic-escape-v5.2.0.apk",
+  "apkSize": 20305138,
+  "sha256": "e64663821421bd53b0d23af421da95d020899b907746dd982e7659a54124695e",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-26T03:08:46Z"
+  "publishedAt": "2026-12-26T03:34:21Z"
 }
