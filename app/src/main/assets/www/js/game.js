@@ -12,22 +12,71 @@
     return vs.map(function (v) { return Object.assign({}, v); });
   }
 
-  function pickModeLevelIds(mode) {
-    if (mode.fixedList && mode.fixedList.length) return mode.fixedList.slice();
+  var EMERGENCY_HEROES = ['ambulance', 'police', 'fire_engine'];
+
+  /* Builds a completely independent, non-connected 30-stage list for each side mode! */
+  function buildModeStageLevel(modeId, stageNum) {
     var all = Levels.getAll();
-    var pool = all.filter(function (l) {
-      if (l.id < (mode.minLv || 1) || l.id > (mode.maxLv || all.length)) return false;
-      if (mode.onlyEmergencyOrSignal) return !!(l.hasSignal || l.missionType === 'emergency');
-      if (mode.onlyWeatherEnvs) return mode.onlyWeatherEnvs.indexOf(l.environment) >= 0;
-      return true;
-    }).map(function (l) { return l.id; });
-    if (!pool.length) pool = [1];
-    // Deterministic-friendly shuffle for chain modes
-    for (var i = pool.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    var idx = Math.max(1, Math.min(30, Number(stageNum) || 1));
+    var sourceId;
+    var envOverride = null;
+    var weatherOverride = null;
+    var forceSignal = false;
+    var forceEmergencyHero = null;
+    var stageLabelPrefix = 'Level';
+
+    if (modeId === 'extreme') {
+      // Strictly maps to toughest 30 levels (L121..L150) with tight opt+1 move limit & 2-undo cap!
+      sourceId = 120 + idx;
+      stageLabelPrefix = 'Extreme';
+    } else if (modeId === 'time_attack') {
+      // Evenly spread across L21..L110 in ascending order
+      sourceId = Math.min(all.length, 18 + idx * 3);
+      stageLabelPrefix = 'Timer';
+    } else if (modeId === 'emergency') {
+      // Spread across L16..L136 with guaranteed emergency hero & live traffic signal!
+      sourceId = Math.min(all.length, 12 + idx * 4);
+      forceSignal = true;
+      forceEmergencyHero = EMERGENCY_HEROES[(idx - 1) % EMERGENCY_HEROES.length];
+      stageLabelPrefix = 'Rescue';
+    } else if (modeId === 'monsoon_night') {
+      // Spread across L20..L140 alternating LIVE pouring heavy rain & glowing night skyline!
+      sourceId = Math.min(all.length, 16 + idx * 4);
+      envOverride = (idx % 2 === 1) ? 'rainy_city' : 'coastal_night';
+      weatherOverride = (idx % 2 === 1) ? 'heavy_rain' : 'clear';
+      stageLabelPrefix = (idx % 2 === 1) ? 'Monsoon' : 'Night';
+    } else {
+      return Levels.getById(stageNum);
     }
-    return pool.slice(0, mode.chain || 1);
+
+    var base = Levels.getById(sourceId) || all[0];
+    var lv = JSON.parse(JSON.stringify(base));
+    lv.sourceLevelId = base.id;
+    lv.id = idx;
+    lv.modeId = modeId;
+    lv.isSideModeStage = true;
+    lv.name = stageLabelPrefix + ' #' + idx + ' • ' + base.name;
+    if (envOverride) lv.environment = envOverride;
+    if (weatherOverride) lv.weather = weatherOverride;
+    if (forceSignal) lv.hasSignal = true;
+    if (forceEmergencyHero) {
+      lv.missionType = 'emergency';
+      lv.heroVehicle = forceEmergencyHero;
+      for (var vi = 0; vi < lv.vehicles.length; vi++) {
+        if (lv.vehicles[vi].isTarget) {
+          lv.vehicles[vi].type = forceEmergencyHero;
+          lv.vehicles[vi].color = forceEmergencyHero === 'fire_engine' ? '#dc2626' : (forceEmergencyHero === 'police' ? '#1d4ed8' : '#f8fafc');
+        }
+      }
+    }
+    return lv;
+  }
+
+  function pickModeLevelIds(mode) {
+    if (mode.id === 'classic') return [];
+    var out = [];
+    for (var i = 1; i <= (mode.stageCount || 30); i++) out.push(i);
+    return out;
   }
 
   var GameManager = {
@@ -59,11 +108,32 @@
       return level.moveLimit;
     },
 
-    isLevelUnlocked: function (levelId) {
+    getModeProgress: function (modeId) {
+      if (!modeId || modeId === 'classic') {
+        return {
+          unlocked: SaveMgr.data.unlockedLevel || 1,
+          completed: SaveMgr.data.completedLevels || {},
+          total: Levels.getCount()
+        };
+      }
+      if (!SaveMgr.data.modeProgress) SaveMgr.data.modeProgress = {};
+      if (!SaveMgr.data.modeProgress[modeId]) SaveMgr.data.modeProgress[modeId] = { unlocked: 1, completed: {} };
+      return {
+        unlocked: SaveMgr.data.modeProgress[modeId].unlocked || 1,
+        completed: SaveMgr.data.modeProgress[modeId].completed || {},
+        total: 30
+      };
+    },
+
+    getModeStageLevel: function (modeId, stageNum) {
+      return buildModeStageLevel(modeId, stageNum);
+    },
+
+    isLevelUnlocked: function (levelId, modeId) {
       var id = Number(levelId);
       if (id <= 1) return true;
-      var cl = (SaveMgr.data && SaveMgr.data.completedLevels) || {};
-      return !!cl[String(id - 1)];
+      var mp = this.getModeProgress(modeId || (this.activeMode && this.activeMode.id) || 'classic');
+      return !!mp.completed[String(id - 1)];
     },
 
     getUndoLimitFor: function (level, mode) {
@@ -77,7 +147,7 @@
       return 0; // unlimited on Easy & Medium
     },
 
-    startMode: function (modeId) {
+    startMode: function (modeId, stageNum) {
       var mode = (Config.GAME_MODES || []).find(function (m) { return m.id === modeId; });
       if (!mode) mode = Config.GAME_MODES[0];
       this.activeMode = mode;
@@ -88,18 +158,20 @@
         this.timeRemaining = mode.timeSec || 0;
         return this.loadDailyLevel();
       }
-      if (mode.id === 'classic') {
-        this.modeQueue = [];
-        this.modeIndex = 0;
-        this.timeRemaining = 0;
-        var nextLv = Math.min(Levels.getCount(), SaveMgr.data.unlockedLevel);
-        return this.loadLevelById(nextLv, mode);
-      }
-
-      this.modeQueue = pickModeLevelIds(mode);
+      this.modeQueue = [];
       this.modeIndex = 0;
-      this.timeRemaining = mode.timeSec || 0;
-      return this.loadLevelById(this.modeQueue[0], mode, true);
+      var mp = this.getModeProgress(mode.id);
+      var targetStage = stageNum ? Number(stageNum) : Math.min(mp.total, mp.unlocked);
+      return this.loadModeStage(mode.id, targetStage);
+    },
+
+    loadModeStage: function (modeId, stageNum) {
+      var mode = (Config.GAME_MODES || []).find(function (m) { return m.id === modeId; }) || Config.GAME_MODES[0];
+      if (mode.strictProgression && !this.isLevelUnlocked(stageNum, mode.id)) {
+        return { ok: false, locked: true, error: 'Complete ' + mode.name + ' #' + (Number(stageNum) - 1) + ' first!' };
+      }
+      var lv = buildModeStageLevel(mode.id, stageNum);
+      return this.loadLevel(lv, mode, false);
     },
 
     loadLevel: function (levelObj, modeOverride, keepTimer) {
@@ -137,8 +209,11 @@
 
     loadLevelById: function (id, modeOverride, keepTimer) {
       var mode = modeOverride || Config.GAME_MODES[0];
+      if (mode.id && mode.id !== 'classic' && !mode.isDaily) {
+        return this.loadModeStage(mode.id, id);
+      }
       // Strict sequential progression enforcement in Classic mode
-      if (mode.strictProgression && !this.isLevelUnlocked(id)) {
+      if (mode.strictProgression && !this.isLevelUnlocked(id, 'classic')) {
         return { ok: false, locked: true, error: 'Complete Level ' + (Number(id) - 1) + ' first to unlock Level ' + id + '.' };
       }
       var lv = Levels.getById(id);
@@ -285,7 +360,11 @@
       var isChainMore = (this.modeQueue.length > 0 && this.modeIndex + 1 < this.modeQueue.length);
 
       var key = String(lv.id);
-      var prevEntry = isDaily ? SaveMgr.data.dailyChallenges[lv.dailyDate] : SaveMgr.data.completedLevels[key];
+      var isSideMode = !isDaily && mode.id && mode.id !== 'classic';
+      var sideMp = isSideMode ? this.getModeProgress(mode.id) : null;
+      var prevEntry = isDaily
+        ? SaveMgr.data.dailyChallenges[lv.dailyDate]
+        : (isSideMode ? sideMp.completed[key] : SaveMgr.data.completedLevels[key]);
       var isFirstClear = !prevEntry;
       var baseCoins = RewardMgr.computeLevelReward(lv, stars, isFirstClear, isDaily);
       var coins = Math.max(15, Math.round(baseCoins * (mode.coinMult || 1.0)));
@@ -308,6 +387,20 @@
           moves: prevEntry ? Math.min(prevEntry.moves, this.moves) : this.moves,
           stars: prevEntry ? Math.max(prevEntry.stars, stars) : stars
         };
+      } else if (isSideMode) {
+        // 100% ISOLATED WRITE: NEVER touches Classic completedLevels or unlockedLevel!
+        if (!SaveMgr.data.modeProgress) SaveMgr.data.modeProgress = {};
+        if (!SaveMgr.data.modeProgress[mode.id]) SaveMgr.data.modeProgress[mode.id] = { unlocked: 1, completed: {} };
+        var mpRef = SaveMgr.data.modeProgress[mode.id];
+        mpRef.completed[key] = {
+          stars: prevEntry ? Math.max(prevEntry.stars, stars) : stars,
+          bestMoves: prevEntry ? Math.min(prevEntry.bestMoves, this.moves) : this.moves,
+          bestTimeSec: Math.round(this.timeRemaining || 0),
+          clears: prevEntry ? prevEntry.clears + 1 : 1
+        };
+        var nextSide = 1;
+        while (nextSide < (mode.stageCount || 30) && mpRef.completed[String(nextSide)]) nextSide++;
+        mpRef.unlocked = nextSide;
       } else {
         SaveMgr.data.completedLevels[key] = {
           stars: prevEntry ? Math.max(prevEntry.stars, stars) : stars,
@@ -350,20 +443,20 @@
         isFirstClear: isFirstClear,
         isChainMore: isChainMore,
         chainLabel: this.modeQueue.length > 1 ? ((this.modeIndex + 1) + '/' + this.modeQueue.length) : null,
-        hasNext: isChainMore || (!isDaily && mode.id === 'classic' && lv.id < Levels.getCount())
+        hasNext: isChainMore || (!isDaily && lv.id < (isSideMode ? (mode.stageCount || 30) : Levels.getCount()))
       };
       this._emit();
       return this.lastResult;
     },
 
     advanceChainOrNext: function () {
-      if (this.modeQueue.length > 0 && this.modeIndex + 1 < this.modeQueue.length) {
-        this.modeIndex++;
-        var keepTimer = this.activeMode && this.activeMode.timeSec > 0 && this.activeMode.chain > 1;
-        return this.loadLevelById(this.modeQueue[this.modeIndex], this.activeMode, keepTimer);
-      }
-      if (this.currentLevel && !this.currentLevel.isDaily && this.currentLevel.id < Levels.getCount()) {
-        return this.loadLevelById(this.currentLevel.id + 1, this.activeMode);
+      if (this.currentLevel && !this.currentLevel.isDaily && this.activeMode) {
+        var maxCount = (this.activeMode.id && this.activeMode.id !== 'classic')
+          ? (this.activeMode.stageCount || 30)
+          : Levels.getCount();
+        if (this.currentLevel.id < maxCount) {
+          return this.loadModeStage(this.activeMode.id, this.currentLevel.id + 1);
+        }
       }
       return { ok: false };
     },

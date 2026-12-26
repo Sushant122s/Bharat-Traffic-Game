@@ -1,5 +1,19 @@
 # Changelog
 
+## [5.2.0] — 2026-12-26 *(Live Pouring Rain, 100% Isolated Modes & Showroom Clearcoat Cars — Live OTA)*
+### Added & Upgraded
+- **100% Isolated Game Mode Sections (ZERO Cross-Mode Progress Bleed):**
+  - Every mode now has its **own dedicated stage section (`#screen-mode-levels`) & separate persistent save slot (`modeProgress`)** — winning in *Extreme Jam*, *Time Attack*, *Emergency Rescue*, or *Monsoon & Night* **NEVER** unlocks or modifies *Classic Escape* or any other mode!
+  - Dedicated standalone **30-stage campaigns** inside each side mode (*Extreme #1–30*, *Timer #1–30*, *Rescue #1–30*, *Monsoon/Night #1–30*) plus Classic's **150-stage campaign** (`Classic #1–150`).
+  - Added automated isolation unit test in `tests/test_core.js` proving zero cross-mode bleed.
+- **Truly LIVE Pouring Monsoon Rain:**
+  - Replaced invisible 1px WebGL `LineSegments` with **`InstancedMesh` slanted 3D raindrop streak ribbons** (fast single draw call, crisp on every Android GPU!).
+  - Added lightweight pure-CSS diagonal falling rain overlay (`#rain-overlay`, `pointer-events: none`) synced to rain levels.
+  - Increased wet asphalt puddle ripples (`14` live rings) + subtle atmospheric **lightning sheet-flash** every 5–8 seconds in `heavy_rain` (respects `reduceMotion`).
+- **Showroom-Grade Realistic Cars:**
+  - Upgraded glossy automotive paint to **`MeshPhysicalMaterial` with `clearcoat: 0.92`** reflections!
+  - Added **4 flared wheel-arch fenders**, **5-spoke diamond-cut metallic alloy rims + red brake calipers**, **front splitter lip & honeycomb grille + chrome bar**, **projector LED DRLs**, **full-width connected rear LED taillight strip + rear diffuser**, **windshield wiper blades**, **chrome door handles**, **roof shark-fin antenna**, and **tinted panoramic glass sunroof**!
+
 ## [5.1.1] — 2026-12-26 *(Night/Rain Clarity & Texture Fallback Hotfix — Live OTA)*
 ### Fixed
 - **Eliminated black skyscrapers & black asphalt flash on Night Drive / Monsoon:** Always mount instant high-contrast procedural building & asphalt textures (with glowing windows on frame 1!) and seamlessly swap in studio 1024px PNG textures inside `onLoad` once fully decoded.

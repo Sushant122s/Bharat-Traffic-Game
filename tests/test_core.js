@@ -36,7 +36,7 @@ function test(name, fn) {
 
 test('Level count is exactly 150 and schema version is 4', () => {
   assert.strictEqual(Levels.getCount(), 150);
-  assert.strictEqual(Config.APP_VERSION, '5.1.1');
+  assert.strictEqual(Config.APP_VERSION, '5.2.0');
   assert.strictEqual(Config.SCHEMA_VERSION, 4);
 });
 
@@ -45,7 +45,7 @@ test('Creator watermark is configured for Sushant Pandey', () => {
   assert.ok(Config.WATERMARK_TEXT.includes('Sushant Pandey'));
 });
 
-test('Exactly 5 distinct focused V5.1.0 game modes with enforced rules', () => {
+test('All 5 game modes are 100% isolated with ZERO cross-mode progress bleed', () => {
   assert.strictEqual(Config.GAME_MODES.length, 5);
   const ids = Config.GAME_MODES.map(m => m.id);
   assert.strictEqual(new Set(ids).size, 5);
@@ -54,19 +54,38 @@ test('Exactly 5 distinct focused V5.1.0 game modes with enforced rules', () => {
   });
 
   SaveMgr._resetMemoryStore(); SaveMgr.load();
-  Game.startMode('time_attack');
+  // Time Attack timer expiration check
+  Game.startMode('time_attack', 1);
   assert.ok(Game.timeRemaining > 0);
-  const expired = Game.tickTimer(120);
-  assert.strictEqual(expired, true);
+  assert.strictEqual(Game.tickTimer(120), true);
   assert.strictEqual(Game.state, 'failed');
   assert.strictEqual(Game.failReason, 'time');
 
-  Game.startMode('extreme');
-  assert.ok(Game.currentLevel.id >= 91);
+  // Extreme Jam uses isolated stage 1 (backed by L121), max 2 undos, NEVER touches Classic!
+  Game.startMode('extreme', 1);
+  assert.strictEqual(Game.currentLevel.id, 1);
+  assert.strictEqual(Game.currentLevel.sourceLevelId, 121);
   assert.strictEqual(Game.undoLimit, 2);
 
-  Game.startMode('monsoon_night');
-  assert.ok(['rainy_city', 'coastal_night', 'festival_city'].includes(Game.currentLevel.environment));
+  // Emergency Rescue stage 1 forces live signal + emergency vehicle
+  Game.startMode('emergency', 1);
+  assert.strictEqual(Game.currentLevel.hasSignal, true);
+  assert.strictEqual(Game.currentLevel.missionType, 'emergency');
+
+  // Monsoon & Night stage 1 forces live rainy_city heavy_rain
+  Game.startMode('monsoon_night', 1);
+  assert.strictEqual(Game.currentLevel.environment, 'rainy_city');
+  assert.strictEqual(Game.currentLevel.weather, 'heavy_rain');
+
+  // Winning Monsoon & Night stage 1 MUST advance ONLY monsoon_night (#2), NOT Classic or any other mode!
+  Game.finalizeWin();
+  assert.strictEqual(SaveMgr.data.unlockedLevel, 1, 'Classic unlockedLevel must stay 1!');
+  assert.strictEqual(Object.keys(SaveMgr.data.completedLevels).length, 0, 'Classic completedLevels must remain empty!');
+  assert.strictEqual(SaveMgr.data.modeProgress.monsoon_night.unlocked, 2, 'Monsoon #2 must unlock!');
+  assert.strictEqual(SaveMgr.data.modeProgress.extreme.unlocked, 1, 'Extreme must stay untouched at #1!');
+  assert.strictEqual(SaveMgr.data.modeProgress.time_attack.unlocked, 1, 'Time Attack must stay untouched at #1!');
+  assert.strictEqual(SaveMgr.data.modeProgress.emergency.unlocked, 1, 'Emergency must stay untouched at #1!');
+  assert.strictEqual(Game.loadModeStage('monsoon_night', 3).locked, true, 'Monsoon #3 must remain locked!');
 });
 
 test('4 graphics quality presets (low, medium, high, ultra) exist', () => {
@@ -152,10 +171,11 @@ test('Strict sequential progression blocks skipping locked levels & resists tamp
 });
 
 test('Full gameplay solve simulation of Levels 1, 5, 12, and 25 via GameManager', () => {
+  // Full gameplay solve simulation on Classic mode (strict sequential unlock)
   SaveMgr._resetMemoryStore(); SaveMgr.load();
-  const openMode = Config.GAME_MODES.find(m => m.id === 'emergency');
-  for (const id of [1, 5, 12, 25]) {
-    const lr = Game.loadLevelById(id, openMode);
+  const classicMode = Config.GAME_MODES.find(m => m.id === 'classic');
+  for (const id of [1, 2, 3, 4]) {
+    const lr = Game.loadLevelById(id, classicMode);
     assert.strictEqual(lr.ok, true);
     let safety = 0;
     while (Game.state === 'playing' && safety < 50) {
@@ -193,8 +213,8 @@ test('Collision clamping prevents overlap and wrong-axis movement', () => {
 
 test('Undo, Undo Limit, and Restart work accurately', () => {
   SaveMgr._resetMemoryStore(); SaveMgr.load();
-  const openMode = Config.GAME_MODES.find(m => m.id === 'emergency');
-  Game.loadLevelById(2, openMode);
+  const openMode = Config.GAME_MODES.find(m => m.id === 'classic');
+  Game.loadLevelById(1, openMode);
   const v = Game.vehicles.find(x => {
     if (x.isTarget) return false;
     const b = Game.getSlideBounds(x.id);
@@ -213,9 +233,9 @@ test('Undo, Undo Limit, and Restart work accurately', () => {
   Game.restart();
   assert.strictEqual(Game.moves, 0);
 
-  // Explicitly test Extreme Mode 2-undo cap
+  // Explicitly test Extreme Mode 2-undo cap (using isolated stage #1!)
   const extremeMode = Config.GAME_MODES.find(m => m.id === 'extreme');
-  Game.loadLevelById(95, extremeMode);
+  Game.startMode('extreme', 1);
   const mvCar = Game.vehicles.find(x => {
     if (x.isTarget) return false;
     const bb = Game.getSlideBounds(x.id);

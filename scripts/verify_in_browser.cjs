@@ -173,9 +173,9 @@ async function main() {
     await sleep(300);
     await cdp.screenshot('v42_02_modes_hub_8.png');
 
-    // Capture Level Select (100 levels!)
-    await cdp.eval(`UIManager.showScreen('levels');`);
-    await sleep(300);
+    // Capture Isolated Mode Section grid!
+    await cdp.eval(`UIManager.openModeSection('monsoon_night');`);
+    await sleep(350);
     await cdp.screenshot('v42_03_level_select_100.png');
 
     // Capture Level 1 (Indian City PBR vehicles + clear glass + grilles + colored van!)
@@ -183,21 +183,12 @@ async function main() {
     await sleep(850);
     await cdp.screenshot('v42_04_gameplay_indian_city.png');
 
-    // Capture Monsoon Rainy City (wet puddle roughnessMap + ripples + rain + headlights!)
-    await cdp.eval(`
-      (function() {
-        var rLv = LevelData.getAll().find(function(l) { return l.environment === 'rainy_city' && l.id >= 25; }) || LevelData.getById(6);
-        var mode = GameConfig.GAME_MODES.find(function(m) { return m.id === 'monsoon_night'; });
-        GameManager.loadLevel(rLv, mode);
-        Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, GameConfig.SKINS[0]);
-        UIManager.showScreen('gameplay');
-        UIManager.renderHUD();
-      })();
-    `);
+    // Capture LIVE pouring Monsoon Rain (InstancedMesh 3D slanted ribbons + CSS overlay + ripples!)
+    await cdp.eval(`UIManager.startMode('monsoon_night', 1);`);
     await sleep(1500);
     await cdp.screenshot('v42_05_gameplay_rainy_city.png');
 
-    // Capture Locked Vehicle with Floating 3D Golden Padlock Badge via Extreme mode!
+    // Capture Locked Vehicle with Floating 3D Golden Padlock Badge via Extreme Jam!
     await cdp.eval(`
       (function() {
         var lkLv = LevelData.getAll().find(function(l) { return !!l.lockedVehicleId; });
@@ -211,22 +202,13 @@ async function main() {
     await sleep(1400);
     await cdp.screenshot('v42_06_gameplay_3d_padlock.png');
 
-    // Capture Night Drive (brighter asphalt + glowing windows + cat-eye studs + headlight cones!)
-    await cdp.eval(`
-      (function() {
-        var nLv = LevelData.getAll().find(function(l) { return l.environment === 'coastal_night' && l.id >= 25; }) || LevelData.getById(7);
-        var mode = GameConfig.GAME_MODES.find(function(m) { return m.id === 'monsoon_night'; });
-        GameManager.loadLevel(nLv, mode);
-        Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, GameConfig.SKINS[0]);
-        UIManager.showScreen('gameplay');
-        UIManager.renderHUD();
-      })();
-    `);
+    // Capture Night Drive via Monsoon & Night stage #2 (glowing windows + clearcoat cars + headlight cones!)
+    await cdp.eval(`UIManager.startMode('monsoon_night', 2);`);
     await sleep(1600);
     await cdp.screenshot('v42_07_gameplay_night_drive.png');
 
-    // Capture Time Attack Mode with live ticking countdown timer!
-    await cdp.eval(`UIManager.startMode('time_attack');`);
+    // Capture Time Attack isolated stage #1!
+    await cdp.eval(`UIManager.startMode('time_attack', 1);`);
     await sleep(750);
     await cdp.screenshot('v42_08_time_attack.png');
 

@@ -166,8 +166,26 @@
       </div>
     </section>
 
+    <!-- 4B. Dedicated Isolated Mode Section (ZERO shared progress between modes!) -->
+    <section id="screen-mode-levels" class="screen panel-backdrop">
+      <div class="panel">
+        <div class="panel-header" id="mode-levels-hdr">
+          <button class="back-btn" data-nav="play"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
+          <h2 id="mode-levels-title">Mode Stages</h2>
+          <span class="hdr-badge"><span id="mode-levels-prog">0/30</span></span>
+        </div>
+        <div class="panel-body">
+          <div id="mode-levels-sub" style="font-size:12px;color:#cbd5e1;margin-bottom:10px;text-align:center;">
+            100% independent progression — separate from Classic &amp; all other modes.
+          </div>
+          <div id="mode-level-grid" class="level-grid"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- 5. Gameplay HUD Screen -->
     <section id="screen-gameplay" class="screen hud-screen">
+      <div id="rain-overlay" class="rain-overlay" aria-hidden="true"></div>
       <div>
         <div class="hud-top">
           <button id="btn-hud-pause" class="circle-btn" aria-label="Pause"><svg class="ico-svg"><use href="#ic-pause"/></svg></button>
@@ -266,7 +284,7 @@
         <div class="panel-header">
           <button id="btn-settings-back" class="back-btn"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>Settings</h2>
-          <span class="hdr-badge">v5.1.1</span>
+          <span class="hdr-badge">v5.2.0</span>
         </div>
         <div class="panel-body">
           <div class="setting-row">
@@ -374,7 +392,7 @@
         </div>
         <div class="panel-body">
           <div id="shop-status-box" class="notice-box amber">
-            Offline Release: AdMob and Play Billing are cleanly prepared (sandbox) and disabled in v5.1.1. Play 100% free and earn coins from levels, Daily Rewards, and Goals!
+            Offline Release: AdMob and Play Billing are cleanly prepared (sandbox) and disabled in v5.2.0. Play 100% free and earn coins from levels, Daily Rewards, and Goals!
           </div>
           <div class="list-card">
             <div class="lc-ico"><svg class="ico-svg lg" style="color:#facc15"><use href="#ic-gift"/></svg></div>
@@ -423,7 +441,7 @@
         <div class="panel-header">
           <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>About</h2>
-          <span class="hdr-badge">v5.1.1</span>
+          <span class="hdr-badge">v5.2.0</span>
         </div>
         <div class="panel-body">
           <div class="notice-box amber">
@@ -485,8 +503,8 @@
         </div>
         <p id="upd-title" style="color:#fff;font-weight:800;font-size:14px">Bharat Traffic Escape</p>
         <div class="stat-pair">
-          <div class="stat-box" style="padding:8px"><div id="upd-cur-ver" class="val" style="font-size:16px">v5.1.1</div><div class="lbl">Installed</div></div>
-          <div class="stat-box" style="padding:8px"><div id="upd-new-ver" class="val" style="font-size:16px;color:#4ade80">v5.1.1</div><div class="lbl">Latest</div></div>
+          <div class="stat-box" style="padding:8px"><div id="upd-cur-ver" class="val" style="font-size:16px">v5.2.0</div><div class="lbl">Installed</div></div>
+          <div class="stat-box" style="padding:8px"><div id="upd-new-ver" class="val" style="font-size:16px;color:#4ade80">v5.2.0</div><div class="lbl">Latest</div></div>
         </div>
         <div id="upd-size-row" style="font-size:11px;font-weight:700;color:#cbd5e1;text-align:center">APK Size: --</div>
         <div id="upd-notes-box" class="notice-box" style="max-height:130px;overflow-y:auto;text-align:left"></div>

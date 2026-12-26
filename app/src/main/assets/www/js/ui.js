@@ -3,7 +3,7 @@
   'use strict';
 
   var ALL_SCREENS = [
-    'splash', 'menu', 'play', 'levels', 'gameplay', 'pause', 'win', 'fail',
+    'splash', 'menu', 'play', 'levels', 'mode-levels', 'gameplay', 'pause', 'win', 'fail',
     'settings', 'daily', 'achievements', 'skins', 'shop', 'stats', 'about'
   ];
 
@@ -95,6 +95,9 @@
       if (name !== 'gameplay' && window.AudioManager && AudioManager.setRainAmbience) {
         AudioManager.setRainAmbience(false);
       }
+      if (name !== 'gameplay' && $('rain-overlay')) {
+        $('rain-overlay').classList.remove('active', 'lightning');
+      }
 
       this.refreshAllCounters();
       this._updateQuickSoundIcon();
@@ -152,16 +155,69 @@
       }
     },
 
-    startMode: function (modeId) {
+    startMode: function (modeId, stageNum) {
       if (window.LocalTelemetry) LocalTelemetry.recordModeStart(modeId);
-      var res = GameManager.startMode(modeId);
+      var res = GameManager.startMode(modeId, stageNum);
       if (!res.ok) { showToast('Could not start mode: ' + res.error); return; }
       Scene3D.loadBoard(res.level, GameManager.vehicles, getSelectedSkinObj());
       this.showScreen('gameplay');
       this.renderHUD();
       AudioManager.play('click');
       if (res.mode && res.mode.id !== 'classic') {
-        showToast(res.mode.name + ' started!', 1800);
+        showToast(res.mode.name + ' #' + res.level.id + ' started!', 1800);
+      }
+    },
+
+    openModeSection: function (modeId) {
+      if (modeId === 'classic') {
+        this.showScreen('levels');
+        return;
+      }
+      this.activeModeSection = modeId;
+      this.renderModeLevels(modeId);
+      this.showScreen('mode-levels');
+    },
+
+    renderModeLevels: function (modeId) {
+      var mode = (GameConfig.GAME_MODES || []).find(function (m) { return m.id === modeId; });
+      if (!mode) return;
+      var mp = GameManager.getModeProgress(modeId);
+      var clearedCount = Object.keys(mp.completed || {}).length;
+      if ($('mode-levels-title')) $('mode-levels-title').textContent = mode.name;
+      if ($('mode-levels-prog')) $('mode-levels-prog').textContent = clearedCount + '/' + mp.total;
+      if ($('mode-levels-hdr')) {
+        $('mode-levels-hdr').style.background = 'linear-gradient(135deg, ' + mode.color + ', #1e1b4b)';
+      }
+      if ($('mode-levels-sub')) {
+        $('mode-levels-sub').textContent = mode.desc + ' • Completely separate progress!';
+      }
+      var grid = $('mode-level-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      var self = this;
+      for (var i = 1; i <= mp.total; i++) {
+        (function (stageNum) {
+          var entry = mp.completed[String(stageNum)];
+          var unlocked = stageNum <= mp.unlocked || !!entry;
+          var cell = document.createElement('button');
+          cell.className = 'lvl-cell ' + (entry ? 'completed' : (unlocked ? 'unlocked' : 'locked'));
+          var innerSub = entry
+            ? ('<span class="st">' + '★'.repeat(entry.stars) + '☆'.repeat(3 - entry.stars) + '</span>')
+            : (unlocked
+              ? '<span class="st" style="color:#fef08a">GO</span>'
+              : '<svg class="ico-svg sm" style="width:12px;height:12px;opacity:.7"><use href="#ic-lock"/></svg>');
+          cell.innerHTML = '<span class="num">' + stageNum + '</span>' + innerSub;
+          cell.addEventListener('click', function () {
+            AudioManager.unlock();
+            if (!unlocked) {
+              AudioManager.play('bump');
+              showToast('Clear ' + mode.name + ' #' + (stageNum - 1) + ' first!');
+              return;
+            }
+            self.startMode(modeId, stageNum);
+          });
+          grid.appendChild(cell);
+        })(i);
       }
     },
 
@@ -238,14 +294,15 @@
       });
 
       filtered.forEach(function (m) {
-        var wins = modesWon[m.id] || 0;
+        var mp = GameManager.getModeProgress(m.id);
+        var cleared = Object.keys(mp.completed || {}).length;
         var btn = document.createElement('button');
         btn.className = 'mode-tile';
         btn.style.background = 'linear-gradient(145deg, ' + m.color + ', #1e1b4b)';
         btn.innerHTML =
           '<div class="mode-tile-top">' +
             '<span class="mode-tile-badge">' + m.badge + '</span>' +
-            (wins > 0 ? '<span class="mode-tile-won">' + wins + ' WIN</span>' : '') +
+            '<span class="mode-tile-won">' + cleared + '/' + mp.total + '</span>' +
           '</div>' +
           '<div>' +
             '<div class="mode-tile-title">' + m.name + '</div>' +
@@ -253,7 +310,7 @@
           '</div>';
         btn.addEventListener('click', function () {
           AudioManager.unlock();
-          self.startMode(m.id);
+          self.openModeSection(m.id);
         });
         grid.appendChild(btn);
       });
@@ -299,7 +356,7 @@
       var lv = snap.level;
       if (!lv) return;
       var env = GameConfig.ENVIRONMENTS[lv.environment] || GameConfig.ENVIRONMENTS.indian_city;
-      var modeTag = (snap.mode && snap.mode.id !== 'classic' && !lv.isDaily) ? (snap.mode.name + ' ') : '';
+      var modeTag = (snap.mode && snap.mode.id !== 'classic' && !lv.isDaily) ? (snap.mode.name + ' #' + lv.id) : '';
       var chainTag = snap.chainProgress ? ('[' + snap.chainProgress + '] ') : '';
       $('hud-level-name').textContent = chainTag + (lv.isDaily ? 'Daily' : (modeTag || ('Level ' + lv.id)));
       var mLimit = lv.effectiveMoveLimit || lv.moveLimit;
@@ -308,8 +365,13 @@
       $('hud-par').textContent = 'Par ' + displayPar;
       $('hud-env').textContent = (lv.difficulty || env.name);
       this.updateTimerDisplay(snap.timeRemaining);
+      var isRainingNow = (lv.environment === 'rainy_city' || lv.weather === 'heavy_rain' || lv.weather === 'light_rain');
+      var rainEl = $('rain-overlay');
+      if (rainEl) {
+        rainEl.classList.toggle('active', isRainingNow && !(SaveManager.data.settings && SaveManager.data.settings.reduceMotion));
+      }
       if (window.AudioManager && AudioManager.setRainAmbience) {
-        AudioManager.setRainAmbience(lv.environment === 'rainy_city');
+        AudioManager.setRainAmbience(isRainingNow);
       }
       if (window.AudioManager && AudioManager.setEnvironmentTrack) {
         AudioManager.setEnvironmentTrack(lv.environment);

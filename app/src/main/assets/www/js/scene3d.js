@@ -257,10 +257,22 @@
   }
 
   function paintMat(color, rough, metal) {
+    var r = rough !== undefined ? rough : 0.22;
+    var m = metal !== undefined ? metal : 0.30;
+    // Use real automotive clearcoat paint on glossy vehicles (MeshPhysicalMaterial) when supported!
+    if (typeof THREE !== 'undefined' && THREE.MeshPhysicalMaterial && r <= 0.30) {
+      return new THREE.MeshPhysicalMaterial({
+        color: color,
+        roughness: r,
+        metalness: m,
+        clearcoat: 0.92,
+        clearcoatRoughness: 0.14
+      });
+    }
     return new THREE.MeshStandardMaterial({
       color: color,
-      roughness: rough !== undefined ? rough : 0.24,
-      metalness: metal !== undefined ? metal : 0.28
+      roughness: r,
+      metalness: m
     });
   }
 
@@ -1086,15 +1098,15 @@
         }
       }
 
-      // 3. LIVE Rain Splash Ripples on wet Monsoon asphalt!
+      // 3. LIVE Rain Splash Ripples (14 expanding rings across wet Monsoon asphalt!)
       if (isRain) {
-        for (var ri = 0; ri < 8; ri++) {
+        for (var ri = 0; ri < 14; ri++) {
           var rip = new THREE.Mesh(
-            new THREE.RingGeometry(0.10, 0.14, 16),
-            new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+            new THREE.RingGeometry(0.10, 0.15, 18),
+            new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false })
           );
           rip.rotation.x = -Math.PI / 2;
-          rip.position.set((Math.random() - 0.5) * 6.5, 0.04, (Math.random() - 0.5) * 6.5);
+          rip.position.set((Math.random() - 0.5) * 7.2, 0.045, (Math.random() - 0.5) * 7.2);
           rip.userData = { t: Math.random() };
           this.ambientGroup.add(rip);
           this.rainRipples.push(rip);
@@ -1156,21 +1168,35 @@
         this._addBuilding(3.2, -6.6, 2.5, 5.0, 2.2, c[3], true, false, true);
         this._addTree(-5.2, -4.6, 'palm', 1.08);
         this._addTree(5.6, 4.2, 'palm', 1.1);
-        // Falling 3D monsoon rain streaks!
-        var rCount = (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.medium).rainCount || 110;
-        var rPos = new Float32Array(rCount * 6);
+        // LIVE 3D Slanted Monsoon Rain Streaks (InstancedMesh — single fast draw call, ALWAYS crisp on Android WebGL!)
+        var rCount = Math.max(140, (GameConfig.GRAPHICS_PRESETS[this.quality] || GameConfig.GRAPHICS_PRESETS.medium).rainCount || 180);
+        var dropGeo = new THREE.BoxGeometry(0.032, 0.92, 0.032);
+        var dropMat = new THREE.MeshBasicMaterial({
+          color: 0xe0f2fe,
+          transparent: true,
+          opacity: 0.58,
+          depthWrite: false
+        });
+        var rainMesh = new THREE.InstancedMesh(dropGeo, dropMat, rCount);
+        var rainData = [];
+        var dummy = new THREE.Object3D();
         for (var ri = 0; ri < rCount; ri++) {
-          var rx = (Math.random() - 0.5) * 18;
-          var ry = Math.random() * 12;
-          var rz = (Math.random() - 0.5) * 18;
-          rPos[ri * 6] = rx; rPos[ri * 6 + 1] = ry; rPos[ri * 6 + 2] = rz;
-          rPos[ri * 6 + 3] = rx - 0.08; rPos[ri * 6 + 4] = ry - 0.85; rPos[ri * 6 + 5] = rz;
+          var d = {
+            x: (Math.random() - 0.5) * 18,
+            y: Math.random() * 13,
+            z: (Math.random() - 0.5) * 16,
+            speed: 15 + Math.random() * 8
+          };
+          rainData.push(d);
+          dummy.position.set(d.x, d.y, d.z);
+          dummy.rotation.set(0, 0, -0.22);
+          dummy.updateMatrix();
+          rainMesh.setMatrixAt(ri, dummy.matrix);
         }
-        var rGeo = new THREE.BufferGeometry();
-        rGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
-        var rain = new THREE.LineSegments(rGeo, new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.58 }));
-        this.envGroup.add(rain);
-        this.rainDrops = rain;
+        rainMesh.instanceMatrix.needsUpdate = true;
+        rainMesh.userData = { drops: rainData, dummy: dummy, lightningTimer: 3.5 + Math.random() * 3.0 };
+        this.envGroup.add(rainMesh);
+        this.rainDrops = rainMesh;
       } else if (env.id === 'festival_city') {
         this._addBuilding(-3.5, -6.5, 2.4, 3.8, 2.1, c[0], false, true, true);
         this._addBuilding(-0.5, -6.8, 2.6, 4.6, 2.2, c[1], false, true, true);
@@ -1289,22 +1315,43 @@
     },
 
     _addAlloyWheels: function (group, lenWorld, widthWorld, radius, axleInset) {
-      var tireGeo = new THREE.CylinderGeometry(radius, radius, 0.17, 16);
-      var tireMat = paintMat(0x18181b, 0.9, 0.04);
-      var rimGeo = new THREE.CylinderGeometry(radius * 0.6, radius * 0.6, 0.185, 8);
-      var rimMat = paintMat(0xe2e8f0, 0.18, 0.85);
+      var tireGeo = new THREE.CylinderGeometry(radius, radius, 0.18, 18);
+      var tireMat = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.92, metalness: 0.04 });
+      var rimGeo = new THREE.CylinderGeometry(radius * 0.64, radius * 0.64, 0.195, 10);
+      var rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.15, metalness: 0.92 });
+      var discMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.82 });
+      var caliperMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+      var archMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.72, metalness: 0.15 });
       var xs = [-lenWorld / 2 + axleInset, lenWorld / 2 - axleInset];
       var zs = [-widthWorld / 2 + 0.02, widthWorld / 2 - 0.02];
       if (!group.userData.wheels) group.userData.wheels = [];
       for (var i = 0; i < xs.length; i++) {
         for (var j = 0; j < zs.length; j++) {
+          // Subtle flared wheel arch fender housing!
+          var arch = new THREE.Mesh(
+            new THREE.CylinderGeometry(radius + 0.055, radius + 0.055, 0.19, 12, 1, false, 0, Math.PI),
+            archMat
+          );
+          arch.rotation.z = Math.PI / 2;
+          arch.rotation.y = Math.PI / 2;
+          arch.position.set(xs[i], radius + 0.015, zs[j] * 0.96);
+          group.add(arch);
+
           var pivot = new THREE.Group();
           pivot.position.set(xs[i], radius, zs[j]);
           var t = new THREE.Mesh(tireGeo, tireMat); t.rotation.x = Math.PI / 2; t.castShadow = true;
           var r = new THREE.Mesh(rimGeo, rimMat); r.rotation.x = Math.PI / 2;
-          // Subtle spoke stripe so wheel rotation is visibly crisp!
-          var spoke = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.1, 0.04, 0.2), paintMat(0x475569, 0.3, 0.8));
-          pivot.add(t, r, spoke);
+          var disc = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.42, radius * 0.42, 0.20, 10), discMat);
+          disc.rotation.x = Math.PI / 2;
+          // 5-spoke diamond-cut metallic alloy pattern + sporty red brake caliper hint!
+          for (var sp = 0; sp < 5; sp++) {
+            var spoke = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.12, 0.036, 0.21), archMat);
+            spoke.rotation.z = (sp * Math.PI) / 2.5;
+            pivot.add(spoke);
+          }
+          var cal = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.205), caliperMat);
+          cal.position.set(radius * 0.22, radius * 0.15, 0);
+          pivot.add(t, r, disc, cal);
           group.add(pivot);
           group.userData.wheels.push(pivot);
         }
@@ -1349,26 +1396,55 @@
     },
 
     _addBodyDetailing: function (model, L, W, halfL) {
-      var darkMat = paintMat(0x0f172a, 0.52, 0.38);
-      var chromeMat = paintMat(0xf1f5f9, 0.12, 0.95);
-      // Crisp front grille + chrome badge emblem + dual lower fog lamps
-      var grille = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, W * 0.48), darkMat);
-      grille.position.set(halfL + 0.035, 0.34, 0);
-      var badge = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.12), chromeMat);
-      badge.position.set(halfL + 0.04, 0.34, 0);
-      var fogMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 0.85 });
-      var fogL = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 8), fogMat);
-      fogL.rotation.z = Math.PI / 2; fogL.position.set(halfL + 0.038, 0.24, W * 0.34);
-      var fogR = fogL.clone(); fogR.position.z = -W * 0.34;
-      // Dual chrome exhaust tips at rear bumper
-      var exL = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.09, 8), chromeMat);
-      exL.rotation.z = Math.PI / 2; exL.position.set(-halfL - 0.04, 0.22, W * 0.26);
+      var darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.50, metalness: 0.38 });
+      var chromeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.10, metalness: 0.96 });
+      // Sculpted honeycomb upper/lower grille + front splitter lip + chrome emblem bar
+      var grille = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, W * 0.52), darkMat);
+      grille.position.set(halfL + 0.036, 0.33, 0);
+      var chromeBar = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.032, W * 0.50), chromeMat);
+      chromeBar.position.set(halfL + 0.04, 0.37, 0);
+      var badge = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.065, 0.11), chromeMat);
+      badge.position.set(halfL + 0.042, 0.35, 0);
+      var splitter = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.045, W * 0.94), darkMat);
+      splitter.position.set(halfL + 0.03, 0.18, 0);
+      // Projector LED DRL strips + fog lamps
+      var drlMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 1.35 });
+      var drlL = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.028, 0.18), drlMat);
+      drlL.position.set(halfL + 0.042, 0.42, W * 0.32);
+      var drlR = drlL.clone(); drlR.position.z = -W * 0.32;
+      var fogMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 0.95 });
+      var fogL = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.04, 8), fogMat);
+      fogL.rotation.z = Math.PI / 2; fogL.position.set(halfL + 0.04, 0.24, W * 0.35);
+      var fogR = fogL.clone(); fogR.position.z = -W * 0.35;
+      // Full-width connected rear LED taillight strip + rear diffuser + twin chrome exhausts
+      var tailBar = new THREE.Mesh(
+        new THREE.BoxGeometry(0.05, 0.045, W * 0.78),
+        new THREE.MeshStandardMaterial({ color: 0xf87171, emissive: 0xef4444, emissiveIntensity: 1.1 })
+      );
+      tailBar.position.set(-halfL - 0.038, 0.40, 0);
+      var diffuser = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.055, W * 0.88), darkMat);
+      diffuser.position.set(-halfL - 0.03, 0.18, 0);
+      var exL = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.10, 8), chromeMat);
+      exL.rotation.z = Math.PI / 2; exL.position.set(-halfL - 0.045, 0.22, W * 0.26);
       var exR = exL.clone(); exR.position.z = -W * 0.26;
-      // Dual lower side rocker skirts for grounded stance
-      var skL = new THREE.Mesh(new THREE.BoxGeometry(L * 0.66, 0.055, 0.045), darkMat);
-      skL.position.set(0, 0.19, W * 0.48);
-      var skR = skL.clone(); skR.position.z = -W * 0.48;
-      model.add(grille, badge, fogL, fogR, exL, exR, skL, skR);
+      // Chrome door handles, lower rocker skirts, shark-fin roof antenna & sunroof glass!
+      var skL = new THREE.Mesh(new THREE.BoxGeometry(L * 0.68, 0.058, 0.05), darkMat);
+      skL.position.set(0, 0.19, W * 0.49);
+      var skR = skL.clone(); skR.position.z = -W * 0.49;
+      var dhL1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, 0.04), chromeMat); dhL1.position.set(0.16, 0.54, W * 0.48);
+      var dhR1 = dhL1.clone(); dhR1.position.z = -W * 0.48;
+      var dhL2 = dhL1.clone(); dhL2.position.x = -0.26;
+      var dhR2 = dhL2.clone(); dhR2.position.z = -W * 0.48;
+      var wiper1 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 0.28), darkMat);
+      wiper1.position.set(halfL * 0.36, 0.62, -0.10); wiper1.rotation.y = 0.22;
+      var sharkFin = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.13, 4), darkMat);
+      sharkFin.position.set(-halfL * 0.32, 0.94, 0); sharkFin.rotation.z = 0.28;
+      var sunroof = new THREE.Mesh(
+        new THREE.BoxGeometry(L * 0.28, 0.025, W * 0.54),
+        new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.06, metalness: 0.9 })
+      );
+      sunroof.position.set(-0.04, 0.89, 0);
+      model.add(grille, chromeBar, badge, splitter, drlL, drlR, fogL, fogR, tailBar, diffuser, exL, exR, skL, skR, dhL1, dhR1, dhL2, dhR2, wiper1, sharkFin, sunroof);
     },
 
     _createPadlockBadge: function (L, W) {
@@ -1992,18 +2068,40 @@
         self.clock += dt;
 
         // Animate monsoon rain streaks when in Rainy City
-        if (self.rainDrops && !self.reduceMotion) {
-          var arr = self.rainDrops.geometry.attributes.position.array;
-          for (var ri = 0; ri < arr.length; ri += 6) {
-            arr[ri + 1] -= dt * 16;
-            arr[ri + 4] -= dt * 16;
-            if (arr[ri + 4] < -0.5) {
-              var topY = 11 + Math.random() * 2;
-              arr[ri + 1] = topY;
-              arr[ri + 4] = topY - 0.85;
+        // LIVE 3D Slanted Monsoon Rain Streaks (InstancedMesh) + subtle lightning sheet-flash!
+        if (self.rainDrops && self.rainDrops.userData && self.rainDrops.userData.drops && !self.reduceMotion) {
+          var rd = self.rainDrops.userData;
+          var drops = rd.drops;
+          var dummy = rd.dummy;
+          for (var ri = 0; ri < drops.length; ri++) {
+            var d = drops[ri];
+            d.y -= d.speed * dt;
+            d.x -= d.speed * 0.22 * dt;
+            if (d.y < -0.6) {
+              d.y = 11.5 + Math.random() * 2.5;
+              d.x = (Math.random() - 0.5) * 18 + 2.0;
+              d.z = (Math.random() - 0.5) * 16;
             }
+            dummy.position.set(d.x, d.y, d.z);
+            dummy.rotation.set(0, 0, -0.22);
+            dummy.updateMatrix();
+            self.rainDrops.setMatrixAt(ri, dummy.matrix);
           }
-          self.rainDrops.geometry.attributes.position.needsUpdate = true;
+          self.rainDrops.instanceMatrix.needsUpdate = true;
+
+          // Subtle monsoon lightning sheet-flash every 5-8s
+          rd.lightningTimer -= dt;
+          if (rd.lightningTimer <= 0) {
+            rd.lightningTimer = 5.0 + Math.random() * 3.5;
+            if (self.hemiLight) self.hemiLight.intensity = 2.1;
+            var rOv = document.getElementById('rain-overlay');
+            if (rOv) {
+              rOv.classList.add('lightning');
+              setTimeout(function () { if (rOv) rOv.classList.remove('lightning'); }, 130);
+            }
+          } else if (self.hemiLight && self.hemiLight.intensity > 1.0 && self.currentEnvId === 'rainy_city') {
+            self.hemiLight.intensity = Math.max(0.96, self.hemiLight.intensity - dt * 5.2);
+          }
         }
 
         // Forward timer tick to GameManager if running a timed mode!

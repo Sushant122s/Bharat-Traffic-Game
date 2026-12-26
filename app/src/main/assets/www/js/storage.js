@@ -25,8 +25,14 @@
       unlockedSkins: ['saffron_classic'],
       selectedHeroVehicle: 'sedan',
       ownedVehicles: ['hatch', 'sedan', 'suv', 'auto', 'bus', 'truck', 'ambulance'],
-      completedLevels: {}, // { "1": { stars: 3, bestMoves: 2, clears: 1 } }
-      modesWon: {}, // { "time_rush": 2, ... }
+      completedLevels: {}, // Classic Escape ONLY: { "1": { stars: 3, bestMoves: 2, clears: 1 } }
+      modeProgress: { // 100% isolated progress per side mode (zero cross-mode bleed!)
+        extreme: { unlocked: 1, completed: {} },
+        time_attack: { unlocked: 1, completed: {} },
+        emergency: { unlocked: 1, completed: {} },
+        monsoon_night: { unlocked: 1, completed: {} }
+      },
+      modesWon: {}, // { "extreme": 2, ... }
       localScores: [], // honest device-local leaderboard [{ label, score, date }]
       claimedWeekly: {}, // { "w_clear_5": true }
       claimedAchievements: {}, // { "first_escape": true }
@@ -109,6 +115,30 @@
       strictUnlocked++;
     }
     out.unlockedLevel = strictUnlocked;
+
+    // Validate completely isolated per-mode progress (strict sequential lock inside EACH mode!)
+    var sideModes = ['extreme', 'time_attack', 'emergency', 'monsoon_night'];
+    sideModes.forEach(function (mid) {
+      var rawMp = raw.modeProgress && raw.modeProgress[mid];
+      var cleanCompleted = {};
+      if (rawMp && rawMp.completed && typeof rawMp.completed === 'object' && !Array.isArray(rawMp.completed)) {
+        Object.keys(rawMp.completed).forEach(function (sk) {
+          var e = rawMp.completed[sk];
+          var sid = parseInt(sk, 10);
+          if (sid >= 1 && sid <= 60 && e && typeof e === 'object') {
+            cleanCompleted[String(sid)] = {
+              stars: Math.max(1, Math.min(3, parseInt(e.stars, 10) || 1)),
+              bestMoves: Math.max(1, parseInt(e.bestMoves, 10) || 1),
+              bestTimeSec: Number.isFinite(e.bestTimeSec) ? Math.max(0, e.bestTimeSec) : 0,
+              clears: Math.max(1, parseInt(e.clears, 10) || 1)
+            };
+          }
+        });
+      }
+      var mUnl = 1;
+      while (mUnl < 30 && cleanCompleted[String(mUnl)]) mUnl++;
+      out.modeProgress[mid] = { unlocked: mUnl, completed: cleanCompleted };
+    });
 
     // Backwards-compatible v3 migration for Garage vehicles, weekly missions & local scores
     if (Array.isArray(raw.ownedVehicles)) {

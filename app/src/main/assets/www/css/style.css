@@ -116,6 +116,46 @@ svg.ico-svg.sm { width: 16px; height: 16px; }
 
 .screen.hud-screen > * { pointer-events: auto; }
 
+/* Live Monsoon Rain Overlay (pure CSS, zero touch interference!) */
+.rain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none !important;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  overflow: hidden;
+  background-image:
+    repeating-linear-gradient(
+      106deg,
+      rgba(224, 242, 254, 0) 0px,
+      rgba(224, 242, 254, 0) 26px,
+      rgba(224, 242, 254, 0.24) 27px,
+      rgba(224, 242, 254, 0.24) 28.5px,
+      rgba(224, 242, 254, 0) 29.5px
+    ),
+    repeating-linear-gradient(
+      104deg,
+      rgba(186, 230, 253, 0) 0px,
+      rgba(186, 230, 253, 0) 44px,
+      rgba(186, 230, 253, 0.36) 45px,
+      rgba(186, 230, 253, 0.36) 46.5px,
+      rgba(186, 230, 253, 0) 47.5px
+    );
+  background-size: 160px 260px, 240px 380px;
+}
+.rain-overlay.active {
+  opacity: 1;
+  animation: bteRainFall 0.42s linear infinite;
+}
+@keyframes bteRainFall {
+  0% { background-position: 0px 0px, 0px 0px; }
+  100% { background-position: -74px 260px, -110px 380px; }
+}
+.rain-overlay.lightning {
+  background-color: rgba(240, 249, 255, 0.26);
+}
+
 /* 1. Splash Screen */
 #screen-splash {
   background: radial-gradient(circle at 50% 35%, #2e3874 0%, #141a3a 52%, #0b1026 100%);
