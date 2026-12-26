@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 19,
-  "versionName": "5.6.1",
-  "title": "Bharat Traffic Escape v4.2.0",
-  "releaseNotes": "PBR PMREM reflections, wet asphalt roughness maps, ultra-clear vehicle detailing, 3D floating padlock, genuine Google Play Billing 7.1.1 (playStore flavor) with server verification hook, and gameplay/signal/UI bug fixes.",
+  "versionCode": 20,
+  "versionName": "5.7.0",
+  "title": "Bharat Traffic Escape v5.7.0 \u2014 AAA UI/UX Redesign",
+  "releaseNotes": "Complete AAA Dark Navy, Graphite & Metallic-Gold UI/UX redesign across all 15 screens and dialogs, bespoke SVG icon sprite sheet, luxury obsidian & gold 3D Garage turntable, architectural mode cards, refined 150-level map, jewel-toned Lucky Spin wheel, and board-first gameplay HUD.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.6.1/bharat-traffic-escape-v5.6.1.apk",
-  "apkSize": 20321749,
-  "sha256": "f81570a12c52685474391e174539bd09d2c17d57b7d4a3a6958afa800030cb9e",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.7.0/bharat-traffic-escape-v5.7.0.apk",
+  "apkSize": 20325265,
+  "sha256": "84b7a15c49bea7756269901aee152863fbf6841ff8e4d657afaef3152590ece4",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-26T05:33:24Z"
+  "publishedAt": "2026-12-26T06:01:19Z"
 }
