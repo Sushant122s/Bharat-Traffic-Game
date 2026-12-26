@@ -129,7 +129,7 @@
           typeof window.AndroidBridge.getAppVersion === 'function') {
         return window.AndroidBridge.getAppVersion();
       }
-      return (typeof GameConfig !== 'undefined' && GameConfig.APP_VERSION) || '5.6.1';
+      return (typeof GameConfig !== 'undefined' && GameConfig.APP_VERSION) || '5.7.0';
     }
   };
 

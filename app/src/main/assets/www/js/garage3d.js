@@ -42,32 +42,39 @@
 
       // Studio showroom 3-point lighting!
       this.scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.05));
-      var key = new THREE.DirectionalLight(0xfffbeb, 1.6);
+      var key = new THREE.DirectionalLight(0xfff7e6, 1.85);
       key.position.set(5, 7, 6);
-      var rim = new THREE.DirectionalLight(0x38bdf8, 0.95);
-      rim.position.set(-5, 4, -5);
-      this.scene.add(key, rim);
+      var rim = new THREE.DirectionalLight(0xd9a547, 0.85);
+      rim.position.set(-5, 3.5, -5);
+      var fill = new THREE.DirectionalLight(0x60a5fa, 0.55);
+      fill.position.set(-4, 5, 4);
+      this.scene.add(key, rim, fill);
 
-      // Glowing showroom podium disc
+      // Luxury obsidian & brushed-gold showroom podium disc
       this.turntable = new THREE.Group();
       var base = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.95, 2.08, 0.16, 40),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.22, metalness: 0.72 })
+        new THREE.CylinderGeometry(1.98, 2.14, 0.16, 48),
+        new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.18, metalness: 0.82 })
       );
       base.position.y = -0.08;
       var ring = new THREE.Mesh(
-        new THREE.TorusGeometry(1.92, 0.045, 12, 48),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+        new THREE.TorusGeometry(1.95, 0.032, 12, 64),
+        new THREE.MeshBasicMaterial({ color: 0xd9a547 })
       );
       ring.rotation.x = Math.PI / 2;
       ring.position.y = 0.01;
       var innerRing = new THREE.Mesh(
-        new THREE.TorusGeometry(1.52, 0.02, 8, 48),
-        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.65 })
+        new THREE.TorusGeometry(1.56, 0.016, 8, 64),
+        new THREE.MeshBasicMaterial({ color: 0xf3d284, transparent: true, opacity: 0.45 })
       );
       innerRing.rotation.x = Math.PI / 2;
       innerRing.position.y = 0.012;
-      this.turntable.add(base, ring, innerRing);
+      var floorHalo = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.6, 2.6, 0.01, 48),
+        new THREE.MeshStandardMaterial({ color: 0x090f1d, roughness: 0.35, metalness: 0.55 })
+      );
+      floorHalo.position.y = -0.17;
+      this.turntable.add(floorHalo, base, ring, innerRing);
       this.scene.add(this.turntable);
 
       this._bindSpin();

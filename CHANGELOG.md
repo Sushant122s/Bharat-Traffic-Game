@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.7.0] — 2026-12-26 *(AAA Dark Navy, Graphite & Metallic-Gold UI/UX Redesign — Live OTA)*
+### Redesigned
+- **Complete AAA Design System (`css/style.css`):** Deep dark-navy, graphite, and midnight-blue foundation with controlled saffron, emerald, and brushed metallic-gold accents, hairline glass borders, realistic layered elevation shadows, tabular numerals, and consistent spacing/radii across all 15 screens and dialogs.
+- **Bespoke SVG Icon Sprite Sheet:** Replaced noisy UI emojis across navigation, HUD, modes, power-ups, challenges, shop, rank, and dialogs with crisp custom inline SVG vector icons.
+- **Main Home Screen:** Refined editorial typography, compact top wallet/profile pills, unobstructed center 3D Indian city diorama, single hook chip tucked cleanly beside the subtle creator watermark, satin saffron Play button, and modern frosted 5-tab bottom navigation bar.
+- **Board-First Gameplay HUD:** Slim floating midnight-glass top bar, compact power-up tray with SVG icons, and clean bottom action deck (Undo, Reset, Horn, Signal, Hint).
+- **Architectural Mode Cards & Level Map:** Upgraded the 5 isolated modes to structured dark-navy cards with SVG emblems, left color indicators, and progress bars; refined the 150-level map with clear completed, active, and locked states.
+- **Luxury 3D Garage Showroom (`garage3d.js`):** Upgraded turntable to obsidian with brushed metallic-gold rings and studio 3-point key/rim/fill lighting.
+- **Jewel-Toned Lucky Spin Wheel:** Added metallic-gold outer bezel and refined jewel-toned slices with crisp centered labels.
+- **Release Metadata Cleanup:** Updated About version display (`v5.7.0`) and `.github/workflows/release.yml` default title/notes to match `v5.7.0`.
+
 ## [5.6.1] — 2026-12-26 *(Mystery Chest Modal Overlay Fix — Live OTA)*
 ### Fixed
 - **Fixed Mystery Chai Break Chest modal overlay bug:** Added missing `.mini-modal`, `.mini-modal.active`, and `.mini-modal-card` styles in `style.css` so `#modal-chest` stays hidden (`display: none`) until a player unlocks their 5-win Mystery Chest, then opens as a crisp centered glassmorphic card!

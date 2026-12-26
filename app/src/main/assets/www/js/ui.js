@@ -192,7 +192,7 @@
       if ($('mode-levels-title')) $('mode-levels-title').textContent = mode.name;
       if ($('mode-levels-prog')) $('mode-levels-prog').textContent = clearedCount + '/' + mp.total;
       if ($('mode-levels-hdr')) {
-        $('mode-levels-hdr').style.background = 'linear-gradient(135deg, ' + mode.color + ', #1e1b4b)';
+        $('mode-levels-hdr').style.borderBottomColor = mode.color || 'rgba(217, 165, 71, 0.36)';
       }
       if ($('mode-levels-sub')) {
         $('mode-levels-sub').textContent = mode.desc + ' • Completely separate progress!';
@@ -250,7 +250,7 @@
       if (fov) fov.classList.toggle('active', combo >= 4);
       if (!b) return;
       if (combo >= 2) {
-        b.textContent = (combo >= 4 ? '⚡ 2X x' : '🔥 x') + combo;
+        b.textContent = (combo >= 4 ? '2X x' : 'x') + combo;
         b.classList.remove('hidden');
         b.classList.toggle('hot', combo >= 3);
         b.style.animation = 'none';
@@ -309,7 +309,7 @@
       SaveManager.save();
       if (AudioManager.playChestOpen) AudioManager.playChestOpen();
       if ($('modal-chest')) $('modal-chest').classList.remove('active');
-      showToast('🎉 Jackpot: +' + coinRoll + ' ₹ + 1 ' + puName + '!', 3600);
+      showToast('Chest Unlocked: +' + coinRoll + ' ₹ + 1 ' + puName, 3600);
       this.refreshAllCounters();
     },
 
@@ -391,9 +391,9 @@
       if ($('menu-hook-chip')) {
         var canSpinNow = SaveManager.data.dailySpinDate !== SaveManager.getTodayStr();
         var chestLeft = Math.max(1, 5 - (SaveManager.data.chestWins || 0));
-        $('menu-hook-chip').textContent = canSpinNow
-          ? '🎡 Daily Free Spin READY — win up to 500 ₹!'
-          : ('🎁 Chai Break Chest in ' + chestLeft + ' win' + (chestLeft === 1 ? '' : 's') + '!');
+        $('menu-hook-chip').innerHTML = canSpinNow
+          ? '<svg class="ico-svg xs" style="color:var(--gold-bright)"><use href="#ic-wheel"/></svg><span>Daily Free Spin Ready</span>'
+          : '<svg class="ico-svg xs" style="color:var(--gold-bright)"><use href="#ic-chest"/></svg><span>Chest in ' + chestLeft + ' win' + (chestLeft === 1 ? '' : 's') + '</span>';
       }
     },
 
@@ -410,21 +410,34 @@
         tab.classList.toggle('active', tab.dataset.cat === self.modeFilter);
       });
 
+      var modeIcons = {
+        classic: 'ic-car',
+        extreme: 'ic-flame',
+        time_attack: 'ic-clock',
+        emergency: 'ic-rescue',
+        monsoon_night: 'ic-cloud-rain'
+      };
       filtered.forEach(function (m) {
         var mp = GameManager.getModeProgress(m.id);
         var cleared = Object.keys(mp.completed || {}).length;
+        var pct = mp.total > 0 ? Math.min(100, Math.round((cleared / mp.total) * 100)) : 0;
+        var icoId = modeIcons[m.id] || 'ic-car';
         var btn = document.createElement('button');
         btn.className = 'mode-tile';
-        btn.style.background = 'linear-gradient(145deg, ' + m.color + ', #1e1b4b)';
+        btn.style.setProperty('--mode-accent', m.color || '#ea6f1f');
         btn.innerHTML =
-          '<div class="mode-tile-top">' +
-            '<span class="mode-tile-badge">' + m.badge + '</span>' +
-            '<span class="mode-tile-won">' + cleared + '/' + mp.total + '</span>' +
+          '<div class="mode-tile-row">' +
+            '<div class="mode-tile-ico" style="color:' + (m.color || '#f3d284') + '"><svg class="ico-svg lg"><use href="#' + icoId + '"/></svg></div>' +
+            '<div class="mode-tile-meta">' +
+              '<div class="mode-tile-top">' +
+                '<span class="mode-tile-badge">' + m.badge + '</span>' +
+                '<span class="mode-tile-won">' + cleared + '/' + mp.total + '</span>' +
+              '</div>' +
+              '<div class="mode-tile-title">' + m.name + '</div>' +
+              '<div class="mode-tile-desc">' + m.desc + '</div>' +
+            '</div>' +
           '</div>' +
-          '<div>' +
-            '<div class="mode-tile-title">' + m.name + '</div>' +
-            '<div class="mode-tile-desc">' + m.desc + '</div>' +
-          '</div>';
+          '<div class="mode-tile-prog"><span style="width:' + pct + '%"></span></div>';
         btn.addEventListener('click', function () {
           AudioManager.unlock();
           self.openModeSection(m.id);
@@ -550,7 +563,8 @@
       if ($('hud-phatak-badge')) {
         $('hud-phatak-badge').classList.toggle('hidden', !snap.hasPhatak);
         if (snap.hasPhatak) {
-          $('hud-phatak-badge').textContent = snap.phatakOpen ? '🚂 PHATAK OPEN' : '🚂 PHATAK CLOSED';
+          var pTxt = $('hud-phatak-txt');
+          if (pTxt) pTxt.textContent = snap.phatakOpen ? 'Gate Open' : 'Gate Closed';
           $('hud-phatak-badge').classList.toggle('open', !!snap.phatakOpen);
         }
       }
@@ -560,16 +574,16 @@
 
       if ($('hud-tip')) {
         if (lv.hasSignal && !snap.signalOpen) {
-          $('hud-tip').textContent = '🚦 Signal is RED! Tap SIGNAL to turn GREEN!';
+          $('hud-tip').textContent = 'Signal RED — tap SIGNAL button to clear the exit.';
           $('hud-tip').style.display = 'inline-block';
         } else if (snap.lockMovesLeft > 0 && lv.lockedVehicleId) {
-          $('hud-tip').textContent = '🔒 Locked vehicle — slide ' + snap.lockMovesLeft + ' other car(s) to unlock!';
+          $('hud-tip').textContent = 'Vehicle locked — slide ' + snap.lockMovesLeft + ' other vehicle(s) to unlock.';
           $('hud-tip').style.display = 'inline-block';
         } else if (lv.id === 1 && snap.moves === 0) {
-          $('hud-tip').textContent = 'Slide blocking vehicles clear, then drive your orange car → EXIT!';
+          $('hud-tip').textContent = 'Slide blocking vehicles clear, then drive your car to EXIT.';
           $('hud-tip').style.display = 'inline-block';
         } else if (lv.id === 2 && snap.moves === 0) {
-          $('hud-tip').textContent = 'Clear vertical blockers to free your hero car!';
+          $('hud-tip').textContent = 'Clear vertical blockers to open the exit lane.';
           $('hud-tip').style.display = 'inline-block';
         } else {
           $('hud-tip').style.display = 'none';
@@ -606,9 +620,9 @@
           $('win-reward-txt').textContent = '+' + (res.coins + bonusTot) + ' Coins (incl. +' + bonusTot + ' Bonus!)';
         }
         chalBox.innerHTML =
-          '<div class="win-chal-badge ' + (cAll ? 'done' : '') + '"><span>🪙 ' + Math.min(3, rs.coins) + '/3 Coins</span><span>' + (cAll ? '+45 ₹' : 'Goal') + '</span></div>' +
-          '<div class="win-chal-badge ' + (cClean ? 'done' : '') + '"><span>🛡️ Clean Drive</span><span>' + (cClean ? '+35 ₹' : rs.bumps + ' bump') + '</span></div>' +
-          '<div class="win-chal-badge ' + (cCombo ? 'done' : '') + '"><span>🔥 Combo x3+</span><span>' + (cCombo ? '+40 ₹' : 'x' + rs.maxCombo) + '</span></div>';
+          '<div class="win-chal-badge ' + (cAll ? 'done' : '') + '"><svg class="ico-svg xs"><use href="#ic-coin"/></svg><span>' + Math.min(3, rs.coins) + '/3 Coins</span><span>' + (cAll ? '+45 ₹' : 'Goal') + '</span></div>' +
+          '<div class="win-chal-badge ' + (cClean ? 'done' : '') + '"><svg class="ico-svg xs"><use href="#ic-shield"/></svg><span>Clean Drive</span><span>' + (cClean ? '+35 ₹' : rs.bumps + ' bump') + '</span></div>' +
+          '<div class="win-chal-badge ' + (cCombo ? 'done' : '') + '"><svg class="ico-svg xs"><use href="#ic-flame"/></svg><span>Combo x3+</span><span>' + (cCombo ? '+40 ₹' : 'x' + rs.maxCombo) + '</span></div>';
       }
       if (this._starTimers && this._starTimers.length) {
         this._starTimers.forEach(function (t) { clearTimeout(t); });
@@ -631,16 +645,16 @@
         var prog = this.awardXpAndCheckChest(xpGain);
         if (prog.rankedUp) {
           if (AudioManager.playRankUp) AudioManager.playRankUp();
-          $('win-hype-bar').textContent = '👑 RANK UP: ' + prog.rankedUp.title + '! (+' + prog.rankedUp.bonus + ' ₹ Bonus!)';
-          showToast('👑 RANK UP → ' + prog.rankedUp.title + '!', 3200);
+          $('win-hype-bar').textContent = 'RANK UP: ' + prog.rankedUp.title + ' (+' + prog.rankedUp.bonus + ' ₹ Bonus)';
+          showToast('Rank Up: ' + prog.rankedUp.title, 3200);
         } else if (prog.chestReady) {
-          $('win-hype-bar').textContent = '🎁 MYSTERY CHEST UNLOCKED! Open now!';
+          $('win-hype-bar').textContent = 'Mystery Chest Unlocked — Open Now';
           setTimeout(function () {
             if ($('modal-chest')) $('modal-chest').classList.add('active');
           }, 850);
         } else {
-          var nextTxt = prog.info.next ? (' • ' + prog.info.needed + ' XP to ' + prog.info.next.title) : ' • MAX RANK!';
-          $('win-hype-bar').textContent = '⚡ +' + xpGain + ' XP • Chest in ' + prog.chestLeft + ' win' + (prog.chestLeft === 1 ? '' : 's') + nextTxt;
+          var nextTxt = prog.info.next ? (' • ' + prog.info.needed + ' XP to ' + prog.info.next.title) : ' • Max Rank';
+          $('win-hype-bar').textContent = '+' + xpGain + ' XP • Chest in ' + prog.chestLeft + ' win' + (prog.chestLeft === 1 ? '' : 's') + nextTxt;
         }
       }
       $('btn-win-next').style.display = res.hasNext ? 'inline-flex' : 'none';
@@ -713,13 +727,26 @@
       var canvas = $('spin-wheel-canvas');
       if (!canvas) return;
       var ctx = canvas.getContext('2d');
-      var W = canvas.width, H = canvas.height, R = W / 2 - 6;
+      var W = canvas.width, H = canvas.height, R = W / 2 - 10;
       var prizes = GameConfig.SPIN_PRIZES || [];
       if (!prizes.length) return;
       var step = (Math.PI * 2) / prizes.length;
       ctx.clearRect(0, 0, W, H);
       ctx.save();
       ctx.translate(W / 2, H / 2);
+      // Outer metallic-gold bezel ring
+      ctx.beginPath();
+      ctx.arc(0, 0, R + 7, 0, Math.PI * 2);
+      var bezel = ctx.createLinearGradient(-R, -R, R, R);
+      bezel.addColorStop(0, '#fae8b8');
+      bezel.addColorStop(0.5, '#b8842a');
+      bezel.addColorStop(1, '#f3d284');
+      ctx.fillStyle = bezel;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, R + 2, 0, Math.PI * 2);
+      ctx.fillStyle = '#070b14';
+      ctx.fill();
       ctx.rotate(angle || 0);
       for (var i = 0; i < prizes.length; i++) {
         ctx.beginPath();
@@ -728,26 +755,30 @@
         ctx.closePath();
         ctx.fillStyle = prizes[i].color;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.strokeStyle = 'rgba(243,210,132,0.55)';
         ctx.lineWidth = 2;
         ctx.stroke();
 
         ctx.save();
         ctx.rotate(i * step + step / 2);
-        ctx.fillStyle = '#fff';
-        ctx.font = '900 15px system-ui, sans-serif';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 16px system-ui, sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText(prizes[i].label, R - 10, 0);
+        ctx.fillText(prizes[i].label, R - 12, 0);
         ctx.restore();
       }
       ctx.beginPath();
-      ctx.arc(0, 0, 18, 0, Math.PI * 2);
-      ctx.fillStyle = '#0f172a';
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b1120';
       ctx.fill();
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#f3d284';
+      ctx.lineWidth = 3.5;
       ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#d9a547';
+      ctx.fill();
       ctx.restore();
     },
 
@@ -786,7 +817,7 @@
         }
         SaveManager.save();
         AudioManager.play('win');
-        showToast('🎉 Won ' + prize.label + '!', 3200);
+        showToast('Won ' + prize.label + '!', 3200);
         self.refreshAllCounters();
         self.renderDaily();
       }
@@ -850,10 +881,10 @@
       var now = new Date();
       var m = now.getMonth() + 1, d = now.getDate();
       var fest = '';
-      if (m === 1 && d >= 25 && d <= 27) fest = '🇮🇳 Happy Republic Day Special!';
-      else if (m === 8 && d >= 14 && d <= 16) fest = '🇮🇳 Happy Independence Day Special!';
-      else if (m === 3 && d >= 3 && d <= 16) fest = '🎨 Happy Holi Festival Special!';
-      else if ((m === 10 && d >= 18 && d <= 24) || (m === 11 && d >= 5 && d <= 12)) fest = '🪔 Happy Diwali Lights Special!';
+      if (m === 1 && d >= 25 && d <= 27) fest = 'Republic Day Special';
+      else if (m === 8 && d >= 14 && d <= 16) fest = 'Independence Day Special';
+      else if (m === 3 && d >= 3 && d <= 16) fest = 'Holi Festival Special';
+      else if ((m === 10 && d >= 18 && d <= 24) || (m === 11 && d >= 5 && d <= 12)) fest = 'Diwali Lights Special';
       el.classList.toggle('hidden', !fest);
       if (fest) el.textContent = fest;
     },
@@ -997,12 +1028,13 @@
         var inv = SaveManager.data.powerups || {};
         (GameConfig.POWERUPS || []).forEach(function (pu) {
           var qty = inv[pu.id] || 0;
-          var icon = pu.id === 'crane' ? '🏗️' : (pu.id === 'freeze' ? '❄️' : '🟢');
+          var iconId = pu.id === 'crane' ? 'ic-crane' : (pu.id === 'freeze' ? 'ic-snow' : 'ic-signal');
+          var icoCls = pu.id === 'crane' ? 'gold' : (pu.id === 'freeze' ? 'sky' : 'emerald');
           var card = document.createElement('div');
           card.className = 'list-card';
           card.innerHTML =
-            '<div class="lc-ico" style="font-size:24px">' + icon + '</div>' +
-            '<div class="lc-info"><div class="lc-title">' + pu.name + ' <span style="font-size:11px;color:#4ade80">(Owned: ' + qty + ')</span></div>' +
+            '<div class="lc-ico ' + icoCls + '"><svg class="ico-svg lg"><use href="#' + iconId + '"/></svg></div>' +
+            '<div class="lc-info"><div class="lc-title">' + pu.name + ' <span style="font-size:10.5px;color:var(--emerald-bright)">• Owned: ' + qty + '</span></div>' +
             '<div class="lc-desc">' + pu.desc + '</div></div>' +
             '<button class="mini-btn primary">' + pu.price + ' ₹</button>';
           card.querySelector('button').addEventListener('click', function () {
@@ -1267,7 +1299,7 @@
           GameManager.craneArmed = !GameManager.craneArmed;
           if (Scene3D.setCraneArmed) Scene3D.setCraneArmed(GameManager.craneArmed);
           AudioManager.play('click');
-          showToast(GameManager.craneArmed ? '🏗️ Tap any blocking car to LIFT it off the road!' : 'Crane cancelled.', 2200);
+          showToast(GameManager.craneArmed ? 'Tap any blocking vehicle to lift it off the road.' : 'Crane cancelled.', 2200);
           self.renderHUD();
         });
       }
@@ -1277,7 +1309,7 @@
           var fr = GameManager.useTimeFreeze();
           if (fr.ok) {
             if (AudioManager.playFreezeChime) AudioManager.playFreezeChime();
-            self.spawnPopup('❄️ TIME FROZEN +10s!', { x: window.innerWidth / 2, y: 180 }, 'turbo');
+            self.spawnPopup('TIME FROZEN +10s', { x: window.innerWidth / 2, y: 180 }, 'turbo');
             self.renderHUD();
           } else { AudioManager.play('bump'); showToast(fr.reason); }
         });
@@ -1289,7 +1321,7 @@
           if (gr.ok) {
             AudioManager.play('unlock');
             if (Scene3D.setSignalState) Scene3D.setSignalState(true);
-            self.spawnPopup('🟢 FREE GREEN!', { x: window.innerWidth / 2, y: 200 }, 'turbo');
+            self.spawnPopup('FREE GREEN', { x: window.innerWidth / 2, y: 200 }, 'turbo');
             self.renderHUD();
           } else { AudioManager.play('bump'); showToast(gr.reason); }
         });
@@ -1561,7 +1593,9 @@
           if (evt.event === 'update_available') {
             $('upd-heading').textContent = evt.mandatory ? 'Mandatory Update' : 'Update Available';
             $('upd-badge').textContent = evt.mandatory ? 'REQUIRED' : 'OPTIONAL';
-            $('upd-badge').style.background = evt.mandatory ? '#dc2626' : '#059669';
+            $('upd-badge').style.background = evt.mandatory ? 'rgba(239,68,68,0.2)' : 'rgba(16,185,129,0.2)';
+            $('upd-badge').style.color = evt.mandatory ? '#fca5a5' : '#34d399';
+            $('upd-badge').style.borderColor = evt.mandatory ? 'rgba(248,113,113,0.45)' : 'rgba(52,211,153,0.45)';
             $('upd-title').textContent = evt.title || 'New Version Ready';
             $('upd-cur-ver').textContent = 'v' + (evt.installedVersionName || UpdateClient.getInstalledVersion());
             $('upd-new-ver').textContent = 'v' + evt.versionName;

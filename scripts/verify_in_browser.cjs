@@ -173,6 +173,27 @@ async function main() {
     await sleep(450);
     await cdp.screenshot('v42_02_modes_hub_8.png');
 
+    // Capture Game Modes (5 Architectural Cards) & Level Map & Shop & Settings & Chest Modal
+    await cdp.eval(`UIManager.showScreen('play');`);
+    await sleep(400);
+    await cdp.screenshot('v57_play_modes.png');
+    await cdp.eval(`UIManager.showScreen('levels');`);
+    await sleep(400);
+    await cdp.screenshot('v57_levels_map.png');
+    await cdp.eval(`UIManager.showScreen('shop');`);
+    await sleep(400);
+    await cdp.screenshot('v57_shop.png');
+    await cdp.eval(`UIManager.showScreen('settings');`);
+    await sleep(400);
+    await cdp.screenshot('v57_settings.png');
+    await cdp.eval(`UIManager.showScreen('stats');`);
+    await sleep(400);
+    await cdp.screenshot('v57_stats.png');
+    await cdp.eval(`UIManager.showScreen('menu'); document.getElementById('modal-chest').classList.add('active');`);
+    await sleep(400);
+    await cdp.screenshot('v57_chest_modal.png');
+    await cdp.eval(`document.getElementById('modal-chest').classList.remove('active');`);
+
     // Capture Live 3D Rotating Garage Showroom Turntable!
     await cdp.eval(`UIManager.showScreen('skins');`);
     await sleep(650);

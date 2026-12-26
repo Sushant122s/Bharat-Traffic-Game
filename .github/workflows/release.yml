@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       release_title:
-        description: 'Release Title (e.g. Bharat Traffic Escape v4.2.0)'
+        description: 'Release Title (e.g. Bharat Traffic Escape v5.7.0)'
         required: true
-        default: 'Bharat Traffic Escape v4.2.0'
+        default: 'Bharat Traffic Escape v5.7.0'
       release_notes:
         description: 'Short What''s New summary'
         required: false
-        default: 'PBR PMREM reflections, wet asphalt roughness maps, ultra-clear vehicle detailing, 3D floating padlock, genuine Google Play Billing 7.1.1 (playStore flavor) with server verification hook, and gameplay/signal/UI bug fixes.'
+        default: 'Complete AAA Dark Navy, Graphite & Metallic-Gold UI/UX redesign across all 15 screens and dialogs, bespoke SVG icon system, luxury 3D Garage turntable, architectural mode cards, jewel-toned Lucky Spin wheel, and refined board-first gameplay HUD.'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean
