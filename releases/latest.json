@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 10,
-  "versionName": "4.2.2",
-  "title": "Bharat Traffic Escape v4.2.2 \u2014 Crystal-Clear Fog & Visual Polish",
-  "releaseNotes": "Fixed washed-out milky fog on Indian Village levels (fog pushed to 30-88) keeping the board, vehicles, and 3D golden padlock crystal clear. Includes PBR reflections, real Google Play Billing 7.1.1 (playStore flavor), and all screenshot-verified v4.2.1 fixes.",
+  "versionCode": 11,
+  "versionName": "5.0.0",
+  "title": "Bharat Traffic Escape v5.0.0 \u2014 Studio Asset Edition",
+  "releaseNotes": "20MB real studio assets (zero padding): 2K equirectangular skyboxes, 1024px PBR asphalt/pavers/grass maps, Indian Bazaar shopfronts (CHAI WALA, BHARAT BAKERY, MASALA MART, UTSAV BAZAAR, KISAN STORE), splash hero backdrop, 3 stereo OGG music tracks + stereo rain/city ambience + 10 sampled SFX, 150 BFS-verified levels (50 new Grandmaster/Extreme L101-L150), offline local telemetry, and all v4.2.2 fixes.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v4.2.2/bharat-traffic-escape-v4.2.2.apk",
-  "apkSize": 1050559,
-  "sha256": "bc8fb8a25a2a065bdca6f44583ba532e43eefb7ce415cc2f34ab290b154ee8aa",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.0.0/bharat-traffic-escape-v5.0.0.apk",
+  "apkSize": 20161090,
+  "sha256": "648e8c80acf2cbdc638f4583de487e3b3c41148049f199501a0f6fe561fb929a",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-25T19:05:45Z"
+  "publishedAt": "2026-12-26T02:42:13Z"
 }
