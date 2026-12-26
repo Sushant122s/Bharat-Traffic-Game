@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 15,
-  "versionName": "5.3.0",
-  "title": "Bharat Traffic Escape v5.3.0 \u2014 Arcade Juice & Fun Edition",
-  "releaseNotes": "Makes every move exciting & fun! Spinning 3D collectible golden \u20b9 coins right inside puzzle lanes (+15 \u20b9 each), Rush Combo streak multiplier (x2-x8 with bonus coins), hilarious 3D-projected Desi reaction bubbles (Horn OK Please!, Side do bhai!, KHUL GAYA!, SHABASH!), turbo exhaust flame stream + radial speed lines + 4-wave tricolor confetti fireworks on exit, squash-and-stretch bounce physics, Time Attack red urgency glow under 10s, softer crisp rain streaks, and interactive Main Menu hero car honk!",
+  "versionCode": 16,
+  "versionName": "5.4.0",
+  "title": "Bharat Traffic Escape v5.4.0 \u2014 Power-Ups, Phatak & 3D Garage",
+  "releaseNotes": "Packed all 4 upgrades together! 3 real coin-buyable Power-Ups (Crane Lift removes 1 blocking car, Time Freeze pauses Time Attack for 10s with cyan frost glow, Free Green switches RED signal to GREEN \u2014 2 free each!), Indian Railway Crossing Gate (PHATAK) alternating every 3 moves with double-clang bell audio, live 360-degree swipeable 3D Garage Turntable Showroom (js/garage3d.js), rising pentatonic combo chimes, and sleek single-line combo pill!",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.3.0/bharat-traffic-escape-v5.3.0.apk",
-  "apkSize": 20308398,
-  "sha256": "122bb91958ef90f0136e2f9086f0872b6da659d5b10a3f70903a7f895e601db6",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.4.0/bharat-traffic-escape-v5.4.0.apk",
+  "apkSize": 20315049,
+  "sha256": "bd4ba01df2493eecbe0564f41efe577b349ab65659c9e957e941b192bc18ae6a",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-26T03:46:41Z"
+  "publishedAt": "2026-12-26T04:53:30Z"
 }
