@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.3.0] — 2026-12-26 *(Arcade Juice, Road Coins, Combos & Desi Humor Edition — Live OTA)*
+### Added
+- **Spinning 3D Collectible Road Coins:** 3 gleaming golden ₹ coins spawn on open road cells in every puzzle — slide ANY car across them for instant `+15 ₹`, sparkling burst, ring shockwave, and floating popup!
+- **Rush Combo Streak (`x2`–`x8`):** Fast consecutive moves build a glowing pulsing HUD Combo Multiplier (`🔥 SUPER FLOW x3!`, `⚡ UNSTOPPABLE x5!`) and award bonus coins on win!
+- **Funny Desi Traffic Reaction Bubbles:** Crisp 3D-projected speech bubbles right above vehicles (*"Horn OK Please!"*, *"Side do bhai!"*, *"Arre brake maar!"*, *"Oye ruko!"*, *"🔓 KHUL GAYA!"*, *"🚦 RUKO! RED!"*, *"🚀 SHABASH! NIKAL GAYE!"*).
+- **Turbo Escape Celebration:** Radial speed-lines overlay (`#turbo-overlay`), orange/cyan exhaust flame streams behind the hero car, and 4-wave tricolor confetti fireworks on exit!
+- **Squash-and-Stretch Physics + Main Menu Honk:** Tactile bounce settle on car release/bump, pulsing red urgency vignette under 10s in Time Attack, and tapping the hero car on the Main Menu makes it honk, jump, and pop a reaction bubble!
+
 ## [5.2.0] — 2026-12-26 *(Live Pouring Rain, 100% Isolated Modes & Showroom Clearcoat Cars — Live OTA)*
 ### Added & Upgraded
 - **100% Isolated Game Mode Sections (ZERO Cross-Mode Progress Bleed):**

@@ -20,10 +20,19 @@
     if (fill) fill.style.width = '40%';
 
     var container = document.getElementById('scene-container');
+    var BUMP_QUIPS = ['Horn OK Please!', 'Side do bhai!', 'Arre brake maar!', 'Oye ruko!', 'Jaldi chal yaar!', 'Beep Beep!'];
+    var comboCount = 0;
+    var lastMoveAt = 0;
+
     try {
       Scene3D.init(container, {
         canInteract: function () { return GameManager.state === 'playing'; },
         getSlideBounds: function (vid) { return GameManager.getSlideBounds(vid); },
+        onMenuHonk: function () {
+          AudioManager.unlock();
+          AudioManager.play('horn');
+          UIManager.spawnPopup(BUMP_QUIPS[Math.floor(Math.random() * BUMP_QUIPS.length)], Scene3D.projectVehicleTop('HERO'), 'bubble');
+        },
         onTick: function (dt) {
           if (GameManager.state === 'playing' && GameManager.activeMode && GameManager.activeMode.timeSec > 0) {
             var expired = GameManager.tickTimer(dt);
@@ -41,6 +50,8 @@
         onBump: function (vid) {
           AudioManager.play('bump');
           Scene3D.triggerBump(vid);
+          var quip = BUMP_QUIPS[Math.floor(Math.random() * BUMP_QUIPS.length)];
+          UIManager.spawnPopup(quip, Scene3D.projectVehicleTop(vid), 'bubble');
         },
         onMoveCommit: function (vid, toX, toY) {
           var res = GameManager.moveVehicle(vid, toX, toY);
@@ -49,31 +60,78 @@
           if (res.locked) {
             AudioManager.play('bump');
             Scene3D.triggerBump(vid);
+            UIManager.spawnPopup('🔒 LOCKED!', Scene3D.projectVehicleTop(vid), 'bubble');
             UIManager.toast(res.reason, 2200);
             return;
           }
           if (res.moved) {
             Scene3D.clearHint();
+            Scene3D.triggerSnapBounce(vid);
             AudioManager.play('engine');
             AudioManager.play('snap');
-            if (res.unlocked) { AudioManager.play('unlock'); UIManager.toast('Vehicle UNLOCKED!', 1800); }
+
+            // Live 3D Collectible Road Coins pickup!
+            if (Scene3D.checkCoinPickup) {
+              Scene3D.checkCoinPickup(GameManager.vehicles, function (pt, amt) {
+                SaveManager.data.coins += amt;
+                SaveManager.data.stats.totalCoinsEarned += amt;
+                SaveManager.save();
+                AudioManager.play('coin');
+                UIManager.spawnPopup('+' + amt + ' ₹', pt, 'coin');
+              });
+            }
+
+            // Live Rush Combo Streak!
+            var nowMs = Date.now();
+            if (nowMs - lastMoveAt < 4800) comboCount = Math.min(8, comboCount + 1);
+            else comboCount = 1;
+            lastMoveAt = nowMs;
+            UIManager.updateComboBadge(comboCount);
+            if (comboCount === 3) {
+              AudioManager.play('coin');
+              UIManager.spawnPopup('🔥 SUPER FLOW x3!', Scene3D.projectVehicleTop(vid), '');
+            } else if (comboCount >= 5) {
+              AudioManager.play('star');
+              UIManager.spawnPopup('⚡ UNSTOPPABLE x' + comboCount + '!', Scene3D.projectVehicleTop(vid), 'turbo');
+            }
+
+            if (res.unlocked) {
+              AudioManager.play('unlock');
+              UIManager.spawnPopup('🔓 KHUL GAYA!', Scene3D.projectVehicleTop(vid), 'turbo');
+              UIManager.toast('Vehicle UNLOCKED!', 1800);
+            }
           } else if (res.hitBoundary) {
+            comboCount = 0;
+            UIManager.updateComboBadge(0);
             AudioManager.play('brake');
             AudioManager.play('bump');
             Scene3D.triggerBump(vid);
           }
           if (res.blockedBySignal) {
             AudioManager.play('bump');
+            UIManager.spawnPopup('🚦 RUKO! RED!', Scene3D.projectVehicleTop('HERO'), 'bubble');
             UIManager.toast('Signal is RED! Tap Signal button to switch GREEN.', 2600);
           } else if (res.won) {
             AudioManager.play('horn');
             AudioManager.play('exit');
+            UIManager.flashTurboOverlay();
+            UIManager.spawnPopup('🚀 SHABASH! NIKAL GAYE!', Scene3D.projectVehicleTop('HERO'), 'turbo');
+            var comboBonus = comboCount >= 3 ? (comboCount * 10) : 0;
+            if (comboBonus > 0) {
+              SaveManager.data.coins += comboBonus;
+              SaveManager.data.stats.totalCoinsEarned += comboBonus;
+              SaveManager.save();
+            }
+            comboCount = 0;
+            UIManager.updateComboBadge(0);
             Scene3D.triggerExitSequence(function () {
               var winData = GameManager.finalizeWin();
               AudioManager.play('win');
               UIManager.renderWin(winData);
             });
           } else if (res.failed) {
+            comboCount = 0;
+            UIManager.updateComboBadge(0);
             AudioManager.play('fail');
             UIManager.renderFail();
           }

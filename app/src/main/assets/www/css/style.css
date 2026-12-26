@@ -129,18 +129,18 @@ svg.ico-svg.sm { width: 16px; height: 16px; }
     repeating-linear-gradient(
       106deg,
       rgba(224, 242, 254, 0) 0px,
-      rgba(224, 242, 254, 0) 26px,
-      rgba(224, 242, 254, 0.24) 27px,
-      rgba(224, 242, 254, 0.24) 28.5px,
-      rgba(224, 242, 254, 0) 29.5px
+      rgba(224, 242, 254, 0) 28px,
+      rgba(224, 242, 254, 0.16) 29px,
+      rgba(224, 242, 254, 0.16) 30.2px,
+      rgba(224, 242, 254, 0) 31px
     ),
     repeating-linear-gradient(
       104deg,
       rgba(186, 230, 253, 0) 0px,
-      rgba(186, 230, 253, 0) 44px,
-      rgba(186, 230, 253, 0.36) 45px,
-      rgba(186, 230, 253, 0.36) 46.5px,
-      rgba(186, 230, 253, 0) 47.5px
+      rgba(186, 230, 253, 0) 48px,
+      rgba(186, 230, 253, 0.24) 49px,
+      rgba(186, 230, 253, 0.24) 50.2px,
+      rgba(186, 230, 253, 0) 51px
     );
   background-size: 160px 260px, 240px 380px;
 }
@@ -154,6 +154,122 @@ svg.ico-svg.sm { width: 16px; height: 16px; }
 }
 .rain-overlay.lightning {
   background-color: rgba(240, 249, 255, 0.26);
+}
+
+/* v5.3.0 Arcade Juice: Combo Pill, Floating Desi Reaction Bubbles, Turbo Speed Lines & Urgency Glow */
+.hud-combo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #0f172a;
+  background: linear-gradient(135deg, #fde047, #f97316);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.75);
+  animation: comboPulse 0.45s cubic-bezier(.22,1,.36,1);
+}
+.hud-combo-pill.hot {
+  background: linear-gradient(135deg, #f43f5e, #facc15);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.85);
+}
+@keyframes comboPulse {
+  0% { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+.fx-popups-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none !important;
+  z-index: 25;
+  overflow: hidden;
+}
+.fx-pop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #0f172a;
+  background: linear-gradient(135deg, #fef08a, #f97316);
+  border: 2px solid #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  animation: fxPopUp 1.05s cubic-bezier(.22,1,.36,1) forwards;
+}
+.fx-pop.coin {
+  background: linear-gradient(135deg, #fde047, #eab308);
+  color: #422006;
+  font-size: 15px;
+}
+.fx-pop.bubble {
+  background: #fffbeb;
+  color: #0f172a;
+  border-color: #f97316;
+  font-size: 12px;
+  border-radius: 14px;
+}
+.fx-pop.turbo {
+  background: linear-gradient(135deg, #22c55e, #38bdf8);
+  color: #fff;
+  font-size: 17px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.35);
+}
+@keyframes fxPopUp {
+  0% { opacity: 0; transform: translate(-50%, -10%) scale(0.6); }
+  18% { opacity: 1; transform: translate(-50%, -55%) scale(1.12); }
+  75% { opacity: 1; transform: translate(-50%, -115%) scale(1.0); }
+  100% { opacity: 0; transform: translate(-50%, -155%) scale(0.92); }
+}
+
+.turbo-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none !important;
+  z-index: 4;
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0) 8deg,
+    rgba(253, 224, 71, 0.28) 9.5deg,
+    rgba(255, 255, 255, 0) 11deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 36%, black 85%);
+  mask-image: radial-gradient(circle, transparent 36%, black 85%);
+}
+.turbo-overlay.active {
+  opacity: 1;
+  animation: turboFlash 0.85s ease-out forwards;
+}
+@keyframes turboFlash {
+  0% { opacity: 0; transform: scale(0.92); }
+  25% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+
+.urgency-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none !important;
+  z-index: 3;
+  opacity: 0;
+  box-shadow: inset 0 0 85px rgba(239, 68, 68, 0.72);
+  transition: opacity 0.25s ease;
+}
+.urgency-vignette.active {
+  opacity: 1;
+  animation: urgePulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes urgePulse {
+  from { box-shadow: inset 0 0 55px rgba(239, 68, 68, 0.45); }
+  to { box-shadow: inset 0 0 110px rgba(239, 68, 68, 0.85); }
 }
 
 /* 1. Splash Screen */

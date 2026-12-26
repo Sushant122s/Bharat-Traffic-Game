@@ -343,7 +343,7 @@
     boardGroup: null, envGroup: null, cloudsGroup: null,
     vehicleGroup: null, guideGroup: null, fxGroup: null, hintGroup: null,
     ambientGroup: null, ambientCars: [], birds: [], swayTrees: [], festLights: [],
-    strobeHalos: [], rainRipples: [], heroBeacon: null,
+    strobeHalos: [], rainRipples: [], heroBeacon: null, roadCoins: [],
     boomArm: null, exitArrowMesh: null, lightbars: [], vehicleMeshes: {},
     particles: [], rings: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'medium',
     lockedId: null, lockMovesLeft: 0, heroHalo: null,
@@ -1867,6 +1867,108 @@
         };
       }
       this.setLockState(level.lockedVehicleId || null, level.lockedVehicleId ? (level.unlockAfterMoves || 2) : 0);
+      this._spawnRoadCoins(level, vehicles);
+    },
+
+    _spawnRoadCoins: function (level, vehicles) {
+      // Clear any previous road coins cleanly
+      for (var ci = 0; ci < this.roadCoins.length; ci++) {
+        this.fxGroup.remove(this.roadCoins[ci]);
+        if (this.roadCoins[ci].geometry) this.roadCoins[ci].geometry.dispose();
+        if (this.roadCoins[ci].material) this.roadCoins[ci].material.dispose();
+      }
+      this.roadCoins = [];
+      if (this.orbitMode) return;
+
+      // Mark occupied cells so coins sit cleanly on empty road cells
+      var occ = {};
+      for (var i = 0; i < vehicles.length; i++) {
+        var v = vehicles[i];
+        for (var k = 0; k < v.len; k++) {
+          var cx = v.x + (v.dir === 'H' ? k : 0);
+          var cy = v.y + (v.dir === 'V' ? k : 0);
+          occ[cx + ',' + cy] = true;
+        }
+      }
+      var empties = [];
+      for (var ry = 0; ry < GRID; ry++) {
+        for (var rx = 0; rx < GRID; rx++) {
+          if (!occ[rx + ',' + ry]) empties.push({ x: rx, y: ry });
+        }
+      }
+      // Prioritize exit-row empty cells first so coins feel super rewarding!
+      empties.sort(function (a, b) {
+        var sa = (a.y === (level.exitRow || 2) ? 0 : 10) + ((a.x * 7 + a.y * 13 + level.id) % 9);
+        var sb = (b.y === (level.exitRow || 2) ? 0 : 10) + ((b.x * 7 + b.y * 13 + level.id) % 9);
+        return sa - sb;
+      });
+      var coinCount = Math.min(3, empties.length);
+      var cGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.08, 16);
+      var cMat = new THREE.MeshStandardMaterial({
+        color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.62, metalness: 0.85, roughness: 0.18
+      });
+      for (var j = 0; j < coinCount; j++) {
+        var cell = empties[j];
+        var wp = gridToWorld(cell.x, cell.y, 1, 'H');
+        var coin = new THREE.Mesh(cGeo, cMat);
+        coin.rotation.z = Math.PI / 2;
+        coin.position.set(wp.x, 0.52, wp.z);
+        coin.userData = { gx: cell.x, gy: cell.y, collected: false, phase: j * 1.4 };
+        this.fxGroup.add(coin);
+        this.roadCoins.push(coin);
+      }
+    },
+
+    checkCoinPickup: function (vehicles, onCollect) {
+      if (!this.roadCoins.length) return 0;
+      var picked = 0;
+      for (var i = 0; i < this.roadCoins.length; i++) {
+        var coin = this.roadCoins[i];
+        if (coin.userData.collected) continue;
+        var hit = false;
+        for (var vi = 0; vi < vehicles.length; vi++) {
+          var v = vehicles[vi];
+          for (var k = 0; k < v.len; k++) {
+            var cx = v.x + (v.dir === 'H' ? k : 0);
+            var cy = v.y + (v.dir === 'V' ? k : 0);
+            if (cx === coin.userData.gx && cy === coin.userData.gy) { hit = true; break; }
+          }
+          if (hit) break;
+        }
+        if (hit) {
+          coin.userData.collected = true;
+          this.spawnBurst(coin.position.x, 0.65, coin.position.z, 0xfde047, 12);
+          this.spawnRing(coin.position.x, 0.25, coin.position.z, 0xfacc15, 1.8);
+          var screenPt = this._projectWorld(coin.position.x, 1.1, coin.position.z);
+          this.fxGroup.remove(coin);
+          picked++;
+          if (onCollect) onCollect(screenPt, 15);
+        }
+      }
+      return picked;
+    },
+
+    _projectWorld: function (wx, wy, wz) {
+      if (!this.camera || !this.renderer) return null;
+      var v = new THREE.Vector3(wx, wy, wz);
+      v.project(this.camera);
+      var rect = this.renderer.domElement.getBoundingClientRect();
+      return {
+        x: Math.round((v.x * 0.5 + 0.5) * rect.width),
+        y: Math.round((-v.y * 0.5 + 0.5) * rect.height)
+      };
+    },
+
+    projectVehicleTop: function (vid) {
+      var entry = this.vehicleMeshes[vid];
+      if (!entry) return null;
+      return this._projectWorld(entry.group.position.x, 1.45, entry.group.position.z);
+    },
+
+    triggerSnapBounce: function (vid) {
+      var entry = this.vehicleMeshes[vid];
+      if (!entry || this.reduceMotion) return;
+      entry.squash = 1.0;
     },
 
     refreshHeroSkin: function (skinObj) {
@@ -1934,21 +2036,27 @@
     },
 
     triggerBump: function (vehicleId) {
-      this.shakeTime = 0.15;
+      this.shakeTime = 0.20;
       var entry = this.vehicleMeshes[vehicleId];
       if (!entry) return;
-      entry.brakeFlash = 0.4;
-      this.spawnBurst(entry.group.position.x, 0.5, entry.group.position.z, 0xfbbf24, 6);
+      entry.brakeFlash = 0.55;
+      entry.squash = 0.9;
+      this.spawnBurst(entry.group.position.x, 0.6, entry.group.position.z, 0xfbbf24, 9);
+      this.spawnRing(entry.group.position.x, 0.22, entry.group.position.z, 0xf97316, 1.6);
     },
 
     triggerExitSequence: function (onComplete) {
       var hero = this.vehicleMeshes['HERO'];
       if (!hero) { if (onComplete) onComplete(); return; }
       this.clearHint(); this._clearSlideGuide();
-      this.exitAnim = { elapsed: 0, startX: hero.group.position.x, endX: HALF + 7.5, onComplete: onComplete };
-      this.spawnBurst(HALF + 0.4, 1.3, hero.group.position.z, 0xf97316, 14);
-      this.spawnBurst(HALF + 0.4, 1.5, hero.group.position.z, 0x22c55e, 14);
-      this.spawnBurst(HALF + 0.4, 1.6, hero.group.position.z, 0xffffff, 10);
+      this.shakeTime = 0.28;
+      this.exitAnim = { elapsed: 0, startX: hero.group.position.x, endX: HALF + 8.5, onComplete: onComplete };
+      // Multi-wave TRICOLOR confetti fireworks + turbo burst!
+      this.spawnBurst(HALF + 0.4, 1.4, hero.group.position.z, 0xf97316, 18);
+      this.spawnBurst(HALF + 0.4, 1.7, hero.group.position.z, 0x22c55e, 18);
+      this.spawnBurst(HALF + 0.4, 1.9, hero.group.position.z, 0xffffff, 14);
+      this.spawnBurst(HALF + 0.6, 2.2, hero.group.position.z, 0xfde047, 16);
+      this.spawnRing(hero.group.position.x, 0.25, hero.group.position.z, 0x4ade80, 3.2);
     },
 
     spawnBurst: function (x, y, z, color, count) {
@@ -1981,7 +2089,13 @@
       var self = this;
 
       el.addEventListener('pointerdown', function (e) {
-        if (self.orbitMode || self.exitAnim || self.paused) return;
+        if (self.exitAnim || self.paused) return;
+        // Interactive Main Menu Easter Egg: tap the hero car to honk, jump & puff smoke!
+        if (self.orbitMode) {
+          self.honkHeroBounce();
+          if (self.callbacks.onMenuHonk) self.callbacks.onMenuHonk();
+          return;
+        }
         if (!self.callbacks.canInteract || !self.callbacks.canInteract()) return;
         self.raycaster.setFromCamera(self._pointerToNDC(e), self.camera);
         var hits = self.raycaster.intersectObjects(self.vehicleGroup.children, true);
@@ -2211,6 +2325,14 @@
             }
           }
 
+          // Animate squash-and-stretch settle bounce!
+          if (entry.squash > 0) {
+            entry.squash = Math.max(0, entry.squash - dt * 4.5);
+            var sq = Math.sin(entry.squash * Math.PI * 2) * entry.squash * 0.14;
+            entry.group.scale.set(1 + sq, 1 - sq * 0.85, 1 + sq * 0.6);
+            if (entry.squash === 0) entry.group.scale.set(1, 1, 1);
+          }
+
           // Dynamic brake-light glow
           if (entry.brakeFlash > 0) {
             entry.brakeFlash = Math.max(0, entry.brakeFlash - dt);
@@ -2230,6 +2352,14 @@
             }
           }
         });
+
+        // Spin gleaming 3D collectible road coins!
+        for (var rci = 0; rci < self.roadCoins.length; rci++) {
+          var rc = self.roadCoins[rci];
+          if (rc.userData.collected) continue;
+          rc.rotation.x += dt * 3.2;
+          rc.position.y = 0.52 + Math.sin(self.clock * 4.5 + rc.userData.phase) * 0.12;
+        }
 
         // Pulse hero car golden floor halo & bobbing chevron beacon for instant target clarity!
         if (self.heroHalo && !self.reduceMotion) {
@@ -2287,8 +2417,10 @@
           if (hero) {
             var prevHX = hero.group.position.x;
             hero.group.position.x = self.exitAnim.startX + (self.exitAnim.endX - self.exitAnim.startX) * (p * p);
-            if (!self.reduceMotion && Math.random() < 0.35) {
-              self.spawnBurst(prevHX - 1.0, 0.22, hero.group.position.z, 0xe2e8f0, 1);
+            if (!self.reduceMotion && Math.random() < 0.72) {
+              // Turbo orange/cyan exhaust flame stream blasting behind escaping car!
+              self.spawnBurst(prevHX - 1.05, 0.34, hero.group.position.z, Math.random() > 0.4 ? 0xf97316 : 0xfde047, 2);
+              self.spawnBurst(prevHX - 1.25, 0.28, hero.group.position.z, 0x38bdf8, 1);
             }
           }
           if (p >= 1) { var cb = self.exitAnim.onComplete; self.exitAnim = null; if (cb) cb(); }

@@ -221,17 +221,62 @@
       }
     },
 
+    spawnPopup: function (text, pt, cls) {
+      var layer = $('fx-popups-layer');
+      if (!layer || !text) return;
+      var el = document.createElement('div');
+      el.className = 'fx-pop ' + (cls || '');
+      el.textContent = text;
+      if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+        el.style.left = Math.max(60, Math.min(window.innerWidth - 60, pt.x)) + 'px';
+        el.style.top = Math.max(95, Math.min(window.innerHeight - 120, pt.y)) + 'px';
+      } else {
+        el.style.left = '50%';
+        el.style.top = '44%';
+      }
+      layer.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1100);
+    },
+
+    updateComboBadge: function (combo) {
+      var b = $('hud-combo-badge');
+      if (!b) return;
+      if (combo >= 2) {
+        b.textContent = '🔥 x' + combo;
+        b.classList.remove('hidden');
+        b.classList.toggle('hot', combo >= 3);
+        b.style.animation = 'none';
+        void b.offsetWidth;
+        b.style.animation = '';
+      } else {
+        b.classList.add('hidden');
+      }
+    },
+
+    flashTurboOverlay: function () {
+      var ov = $('turbo-overlay');
+      if (!ov) return;
+      ov.classList.remove('active');
+      void ov.offsetWidth;
+      ov.classList.add('active');
+      setTimeout(function () { ov.classList.remove('active'); }, 900);
+    },
+
     updateTimerDisplay: function (sec) {
       var el = $('hud-timer');
+      var urg = $('urgency-vignette');
       if (!el) return;
       if (!GameManager.activeMode || !GameManager.activeMode.timeSec) {
         el.classList.add('hidden');
+        if (urg) urg.classList.remove('active');
         return;
       }
       el.classList.remove('hidden');
       var s = Math.max(0, Math.ceil(sec));
       el.textContent = s + 's';
-      el.classList.toggle('urgent', s <= 10);
+      var urgent = s <= 10 && GameManager.state === 'playing';
+      el.classList.toggle('urgent', urgent);
+      if (urg) urg.classList.toggle('active', urgent);
     },
 
     startLevel: function (levelId) {

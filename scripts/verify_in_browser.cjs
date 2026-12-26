@@ -202,8 +202,19 @@ async function main() {
     await sleep(1400);
     await cdp.screenshot('v42_06_gameplay_3d_padlock.png');
 
-    // Capture Night Drive via Monsoon & Night stage #2 (glowing windows + clearcoat cars + headlight cones!)
-    await cdp.eval(`UIManager.startMode('monsoon_night', 2);`);
+    // Capture Night Drive via Monsoon & Night stage #2 (explicitly loaded for visual check!)
+    await cdp.eval(`
+      (function() {
+        var nLv = GameManager.getModeStageLevel('monsoon_night', 2);
+        var mode = GameConfig.GAME_MODES.find(function(m) { return m.id === 'monsoon_night'; });
+        GameManager.loadLevel(nLv, mode);
+        Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, GameConfig.SKINS[0]);
+        UIManager.showScreen('gameplay');
+        UIManager.renderHUD();
+        UIManager.updateComboBadge(3);
+        UIManager.spawnPopup('Horn OK Please!', { x: 206, y: 390 }, 'bubble');
+      })();
+    `);
     await sleep(1600);
     await cdp.screenshot('v42_07_gameplay_night_drive.png');
 
