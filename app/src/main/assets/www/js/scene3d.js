@@ -668,20 +668,39 @@
       apron.receiveShadow = true;
       this.boardGroup.add(apron);
 
-      // Studio 1024px PBR Asphalt with real albedo + normalMap + roughnessMap!
-      var asphPack = (typeof window !== 'undefined' && window.TextureLib) ? window.TextureLib.getAsphaltPack(env.id) : null;
+      // Studio 1024px PBR Asphalt with instant procedural fallback (NEVER renders black while loading!)
       var asph = makeAsphaltTextures(env.id);
       var isWetRoad = env.id === 'rainy_city' || isNight;
       var roadMat = new THREE.MeshStandardMaterial({
-        map: asphPack && asphPack.map ? asphPack.map : asph.map,
-        normalMap: asphPack && asphPack.normal ? asphPack.normal : null,
-        normalScale: new THREE.Vector2(0.45, 0.45),
-        bumpMap: asphPack ? null : asph.bump,
-        bumpScale: 0.038,
-        roughnessMap: asphPack && asphPack.rough ? asphPack.rough : asph.rough,
-        roughness: isWetRoad ? 0.46 : 0.86,
-        metalness: isWetRoad ? 0.16 : 0.05
+        map: asph.map,
+        bumpMap: asph.bump,
+        bumpScale: 0.032,
+        roughnessMap: asph.rough,
+        roughness: isWetRoad ? 0.50 : 0.86,
+        metalness: isWetRoad ? 0.14 : 0.05
       });
+      if (typeof window !== 'undefined' && window.TextureLib) {
+        var asphPack = window.TextureLib.getAsphaltPack(env.id);
+        if (asphPack && asphPack.map) {
+          if (asphPack.map.image && asphPack.map.image.complete && asphPack.map.image.naturalWidth > 0) {
+            roadMat.map = asphPack.map;
+            if (asphPack.normal && asphPack.normal.image && asphPack.normal.image.naturalWidth > 0) {
+              roadMat.normalMap = asphPack.normal; roadMat.normalScale = new THREE.Vector2(0.45, 0.45); roadMat.bumpMap = null;
+            }
+            if (asphPack.rough && asphPack.rough.image && asphPack.rough.image.naturalWidth > 0) roadMat.roughnessMap = asphPack.rough;
+          } else {
+            var _apKey = env.id;
+            var selfRoad = this;
+            window.TextureLib.load('textures/asphalt_' + (_apKey === 'highway' ? 'highway' : (_apKey === 'rainy_city' ? 'rain' : ((_apKey === 'coastal_night' || _apKey === 'festival_city') ? 'night' : (_apKey === 'indian_village' ? 'village' : 'city')))) + '_albedo.png', {
+              srgb: true, anisotropy: 8,
+              onLoad: function (loaded) {
+                if (selfRoad.currentEnvId !== _apKey) return;
+                roadMat.map = loaded; roadMat.needsUpdate = true;
+              }
+            });
+          }
+        }
+      }
       var road = new THREE.Mesh(new THREE.BoxGeometry(boardW, 0.08, boardW), roadMat);
       road.position.y = -0.02;
       road.receiveShadow = true;
@@ -853,17 +872,34 @@
     _addBuilding: function (x, z, w, h, d, color, isGlass, addAwning, isNight) {
       var g = new THREE.Group();
       var bIdx = Math.abs(Math.round(x * 3 + z * 5));
-      var facadeTex = (typeof window !== 'undefined' && window.TextureLib)
-        ? window.TextureLib.load(window.TextureLib.getFacadeUrl(this.currentEnvId || 'indian_city', bIdx), { srgb: true })
-        : makeBuildingTexture(color, isGlass, isNight);
+      // Instant crisp procedural facade (guaranteed glowing windows at Night on frame 1!), upgraded cleanly once studio PNG finishes loading!
+      var procFacade = makeBuildingTexture(color, isGlass, isNight);
       var wallMat = new THREE.MeshStandardMaterial({
-        map: facadeTex,
-        emissiveMap: isNight ? facadeTex : null,
+        map: procFacade,
+        emissiveMap: isNight ? procFacade : null,
         emissive: isNight ? 0xffffff : 0x000000,
-        emissiveIntensity: isNight ? 0.68 : 0,
+        emissiveIntensity: isNight ? 0.78 : 0,
         roughness: isGlass ? 0.16 : 0.62,
         metalness: isGlass ? 0.52 : 0.08
       });
+      if (typeof window !== 'undefined' && window.TextureLib) {
+        var fUrl = window.TextureLib.getFacadeUrl(this.currentEnvId || 'indian_city', bIdx);
+        var fEnvId = this.currentEnvId;
+        var selfB = this;
+        var fTex = window.TextureLib.load(fUrl, {
+          srgb: true,
+          onLoad: function (loaded) {
+            if (selfB.currentEnvId !== fEnvId) return;
+            wallMat.map = loaded;
+            if (isNight) wallMat.emissiveMap = loaded;
+            wallMat.needsUpdate = true;
+          }
+        });
+        if (fTex && fTex.image && fTex.image.complete && fTex.image.naturalWidth > 0) {
+          wallMat.map = fTex;
+          if (isNight) wallMat.emissiveMap = fTex;
+        }
+      }
       var roofMat = paintMat(color, 0.48, 0.12);
       var body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [wallMat, wallMat, roofMat, roofMat, wallMat, wallMat]);
       body.position.y = h / 2; body.castShadow = true; body.receiveShadow = true;
@@ -1033,17 +1069,17 @@
         this.ambientCars.push(car);
       }
 
-      // 2. LIVE Gliding Birds across daylight / sunset / village skies!
+      // 2. LIVE Gliding Birds across distant skies (subtle, never crosses logo text!)
       if (!isNight && !isRain) {
-        var bMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide });
-        for (var bi = 0; bi < 5; bi++) {
+        var bMat = new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.58, side: THREE.DoubleSide });
+        for (var bi = 0; bi < 4; bi++) {
           var bird = new THREE.Group();
-          var wL = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.12), bMat);
-          wL.position.x = -0.22; wL.rotation.x = -Math.PI / 2;
-          var wR = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.12), bMat);
-          wR.position.x = 0.22; wR.rotation.x = -Math.PI / 2;
+          var wL = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.09), bMat);
+          wL.position.x = -0.16; wL.rotation.x = -Math.PI / 2;
+          var wR = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.09), bMat);
+          wR.position.x = 0.16; wR.rotation.x = -Math.PI / 2;
           bird.add(wL, wR);
-          bird.position.set(-12 + bi * 5.8, 5.2 + (bi % 3) * 0.9, -7.5 - (bi % 2) * 3.0);
+          bird.position.set(-10 + bi * 6.5, 4.4 + (bi % 2) * 0.55, -13.5 - (bi % 2) * 2.5);
           bird.userData = { speed: 1.8 + (bi % 3) * 0.45, phase: bi * 1.4, wL: wL, wR: wR };
           this.ambientGroup.add(bird);
           this.birds.push(bird);
@@ -1710,16 +1746,16 @@
       if (!this.scene || !this.scene.fog) return;
       var w = weather || 'clear';
       if (w === 'heavy_rain') {
-        this.scene.fog.near = 18; this.scene.fog.far = 52;
-        if (this.rainDrops) this.rainDrops.material.opacity = 0.76;
+        this.scene.fog.near = 32; this.scene.fog.far = 88;
+        if (this.rainDrops) this.rainDrops.material.opacity = 0.72;
       } else if (w === 'light_rain') {
-        this.scene.fog.near = 28; this.scene.fog.far = 74;
+        this.scene.fog.near = 36; this.scene.fog.far = 96;
         if (this.rainDrops) this.rainDrops.material.opacity = 0.42;
       } else if (w === 'fog') {
-        this.scene.fog.near = 30; this.scene.fog.far = 88;
+        this.scene.fog.near = 36; this.scene.fog.far = 98;
       } else if (w === 'sunset') {
         this.scene.fog.color.setHex(0xfdba74);
-        this.scene.fog.near = 30; this.scene.fog.far = 82;
+        this.scene.fog.near = 34; this.scene.fog.far = 92;
       }
     },
 

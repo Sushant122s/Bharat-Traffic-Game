@@ -194,7 +194,7 @@ async function main() {
         UIManager.renderHUD();
       })();
     `);
-    await sleep(950);
+    await sleep(1500);
     await cdp.screenshot('v42_05_gameplay_rainy_city.png');
 
     // Capture Locked Vehicle with Floating 3D Golden Padlock Badge via Extreme mode!
@@ -208,7 +208,7 @@ async function main() {
         UIManager.renderHUD();
       })();
     `);
-    await sleep(950);
+    await sleep(1400);
     await cdp.screenshot('v42_06_gameplay_3d_padlock.png');
 
     // Capture Night Drive (brighter asphalt + glowing windows + cat-eye studs + headlight cones!)
@@ -222,7 +222,7 @@ async function main() {
         UIManager.renderHUD();
       })();
     `);
-    await sleep(950);
+    await sleep(1600);
     await cdp.screenshot('v42_07_gameplay_night_drive.png');
 
     // Capture Time Attack Mode with live ticking countdown timer!

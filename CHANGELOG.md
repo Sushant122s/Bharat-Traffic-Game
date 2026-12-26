@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.1.1] — 2026-12-26 *(Night/Rain Clarity & Texture Fallback Hotfix — Live OTA)*
+### Fixed
+- **Eliminated black skyscrapers & black asphalt flash on Night Drive / Monsoon:** Always mount instant high-contrast procedural building & asphalt textures (with glowing windows on frame 1!) and seamlessly swap in studio 1024px PNG textures inside `onLoad` once fully decoded.
+- **Eliminated heavy-rain fog washout on Extreme Jam / Monsoon:** Pushed `heavy_rain` fog range from `18–52` → `32–88` so the board, locked vehicle, and golden 3D padlock remain razor-sharp.
+- **Refined gliding bird altitude & opacity** so birds frame the distant sky without crossing behind the Main Menu title text.
+
 ## [5.1.0] — 2026-12-26 *(Grandmaster Realism & Live World Edition — Live OTA)*
 ### Changed & Added
 - **ALL 150 Levels Redefined & Strictly Ascending (ZERO Inversions):** Eliminated all 33 previous difficulty dips so **every single level from L1 to L150 is strictly non-decreasing in optimal BFS moves** (`opt[i] <= opt[i+1]`), with much tougher Master/Extreme jams, tighter move limits, and signals/locks concentrated across harder tiers.
