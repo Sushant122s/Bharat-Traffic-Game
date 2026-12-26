@@ -1,5 +1,15 @@
 # Changelog
 
+## [5.4.0] — 2026-12-26 *(Power-Ups, Railway Phatak & 3D Garage Showroom — Live OTA)*
+### Added & Polished
+- **3 Real Playable Power-Ups (Buyable with ₹ Coins in Shop + 2 Free Each):**
+  - **Crane Lift (`🏗️`, `120 ₹`):** Arm Crane → tap any blocking vehicle to fly it cleanly off the road with a golden spark ring!
+  - **Time Freeze (`❄️`, `80 ₹`):** Freezes `Time Attack` countdown for 10 seconds with a cyan frost glow border!
+  - **Free Green (`🟢`, `60 ₹`):** Instantly switches any RED traffic signal to GREEN!
+- **Indian Railway Crossing Gate (`🚂 PHATAK`):** Appears on every 10th Classic level (`L10, L20...`) and every 5th stage of *Extreme Jam* & *Emergency Rescue*. Animated striped boom gate alternates CLOSED ↔ OPEN every 3 moves with authentic double-clang railway bell audio!
+- **Live 3D Rotating Garage Showroom (`js/garage3d.js`):** Interactive 360° swipe-to-spin clearcoat car turntable on a glowing neon podium right inside the *Garage* screen (auto-pauses when leaving the screen!).
+- **Rising Combo Pitch Audio + Single-Line Pill Polish:** Fixed `.hud-combo-pill` wrapping (`🔥 x3` stays sleek single-line!) and added ascending pentatonic combo chimes (`playComboChime`).
+
 ## [5.3.0] — 2026-12-26 *(Arcade Juice, Road Coins, Combos & Desi Humor Edition — Live OTA)*
 ### Added
 - **Spinning 3D Collectible Road Coins:** 3 gleaming golden ₹ coins spawn on open road cells in every puzzle — slide ANY car across them for instant `+15 ₹`, sparkling burst, ring shockwave, and floating popup!

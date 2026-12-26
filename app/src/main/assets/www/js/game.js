@@ -194,6 +194,10 @@
       this.state = 'playing';
       this.failReason = 'moves';
       this.signalOpen = !cloned.hasSignal; // starts RED on signal levels!
+      this.hasPhatak = (cloned.id % 10 === 0) || ((mode.id === 'extreme' || mode.id === 'emergency') && cloned.id % 5 === 0);
+      this.phatakOpen = !this.hasPhatak; // alternating Indian railway crossing gate (toggles every 3 moves!)
+      this.freezeTimeLeft = 0;
+      this.craneArmed = false;
       this.lockMovesLeft = cloned.lockedVehicleId ? (cloned.unlockAfterMoves || 2) : 0;
       this.undosUsed = 0;
       this.undoLimit = this.getUndoLimitFor(cloned, mode);
@@ -229,6 +233,10 @@
 
     tickTimer: function (dtSec) {
       if (this.state !== 'playing' || !this.activeMode || !this.activeMode.timeSec) return false;
+      if (this.freezeTimeLeft > 0) {
+        this.freezeTimeLeft = Math.max(0, this.freezeTimeLeft - dtSec);
+        return false; // Clock frozen by Time Freeze power-up!
+      }
       this.timeRemaining = Math.max(0, this.timeRemaining - dtSec);
       if (this.timeRemaining <= 0) {
         this.state = 'failed';
@@ -251,6 +259,66 @@
     getSlideBounds: function (id) {
       if (!this.currentLevel) return null;
       return Solver.getSlideBounds(this.vehicles, id, this.currentLevel.gridSize);
+    },
+
+    useCraneLift: function (vehicleId) {
+      if (this.state !== 'playing' || !this.currentLevel) return { ok: false, reason: 'Game not active' };
+      var inv = SaveMgr.data.powerups || {};
+      if ((inv.crane || 0) <= 0) return { ok: false, reason: 'No Crane Lift left! Buy in Shop.' };
+      var idx = -1;
+      for (var i = 0; i < this.vehicles.length; i++) {
+        if (this.vehicles[i].id === vehicleId) { idx = i; break; }
+      }
+      if (idx === -1) return { ok: false, reason: 'Tap a blocking vehicle!' };
+      var v = this.vehicles[idx];
+      if (v.isTarget) return { ok: false, reason: 'Cannot lift your own car!' };
+      this.vehicles.splice(idx, 1);
+      SaveMgr.data.powerups.crane = Math.max(0, (SaveMgr.data.powerups.crane || 0) - 1);
+      SaveMgr.save();
+      this.craneArmed = false;
+      this.activeHint = null;
+      this._emit();
+      return { ok: true, liftedId: vehicleId };
+    },
+
+    useTimeFreeze: function () {
+      if (this.state !== 'playing' || !this.activeMode || !this.activeMode.timeSec) {
+        return { ok: false, reason: 'Time Freeze works in Time Attack!' };
+      }
+      var inv = SaveMgr.data.powerups || {};
+      if ((inv.freeze || 0) <= 0) return { ok: false, reason: 'No Time Freeze left! Buy in Shop.' };
+      SaveMgr.data.powerups.freeze = Math.max(0, (SaveMgr.data.powerups.freeze || 0) - 1);
+      this.freezeTimeLeft = 10.0;
+      SaveMgr.save();
+      this._emit();
+      return { ok: true, seconds: 10 };
+    },
+
+    useSignalSkip: function () {
+      if (this.state !== 'playing' || !this.currentLevel || !this.currentLevel.hasSignal) {
+        return { ok: false, reason: 'No RED signal on this stage!' };
+      }
+      if (this.signalOpen) return { ok: false, reason: 'Signal is already GREEN!' };
+      var inv = SaveMgr.data.powerups || {};
+      if ((inv.green || 0) <= 0) return { ok: false, reason: 'No Free Green left! Buy in Shop.' };
+      SaveMgr.data.powerups.green = Math.max(0, (SaveMgr.data.powerups.green || 0) - 1);
+      this.signalOpen = true;
+      SaveMgr.save();
+      this._emit();
+      return { ok: true };
+    },
+
+    buyPowerup: function (id) {
+      var list = Config.POWERUPS || [];
+      var item = list.find(function (p) { return p.id === id; });
+      if (!item) return { ok: false, reason: 'Unknown power-up' };
+      if (SaveMgr.data.coins < item.price) return { ok: false, reason: 'Need ' + (item.price - SaveMgr.data.coins) + ' more ₹!' };
+      SaveMgr.data.coins -= item.price;
+      if (!SaveMgr.data.powerups) SaveMgr.data.powerups = { crane: 2, freeze: 2, green: 2 };
+      SaveMgr.data.powerups[id] = Math.min(99, (SaveMgr.data.powerups[id] || 0) + 1);
+      SaveMgr.save();
+      this._emit();
+      return { ok: true, item: item, qty: SaveMgr.data.powerups[id] };
     },
 
     toggleSignal: function () {
@@ -297,6 +365,11 @@
       this.moves++;
       this.activeHint = null;
       SaveMgr.data.stats.totalMoves++;
+      var phatakToggled = false;
+      if (this.hasPhatak && (this.moves % 3 === 0)) {
+        this.phatakOpen = !this.phatakOpen;
+        phatakToggled = true;
+      }
       var justUnlocked = false;
       if (this.lockMovesLeft > 0) {
         this.lockMovesLeft--;
@@ -306,6 +379,10 @@
       var hero = this.vehicles.find(function (item) { return item.isTarget; });
       var goalX = G - hero.len;
       var exitClear = (hero.x === goalX || Solver.canTargetExit(this.vehicles, G, this.currentLevel.exitRow));
+      if (exitClear && this.hasPhatak && !this.phatakOpen) {
+        this._emit();
+        return { ok: true, moved: true, won: false, failed: false, blockedByPhatak: true, phatakToggled: phatakToggled, unlocked: justUnlocked, hitBoundary: false, vehicle: Object.assign({}, v) };
+      }
       if (exitClear && !this.signalOpen) {
         // RED signal blocks exit crossing until switched GREEN!
         var redLimit = this.currentLevel.effectiveMoveLimit || this.currentLevel.moveLimit;
@@ -554,6 +631,11 @@
         undosLeft: this.undoLimit > 0 ? Math.max(0, this.undoLimit - this.undosUsed) : -1,
         signalOpen: this.signalOpen,
         hasSignal: !!(this.currentLevel && this.currentLevel.hasSignal),
+        hasPhatak: !!this.hasPhatak,
+        phatakOpen: !!this.phatakOpen,
+        freezeTimeLeft: this.freezeTimeLeft || 0,
+        craneArmed: !!this.craneArmed,
+        powerups: (SaveMgr.data && SaveMgr.data.powerups) || { crane: 2, freeze: 2, green: 2 },
         lockMovesLeft: this.lockMovesLeft,
         activeHint: this.activeHint,
         lastResult: this.lastResult

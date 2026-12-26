@@ -4,7 +4,7 @@
 
   var GameConfig = {
     APP_NAME: 'Bharat Traffic Escape',
-    APP_VERSION: '5.3.0',
+    APP_VERSION: '5.4.0',
     CREATOR_NAME: 'Sushant Pandey',
     WATERMARK_TEXT: 'Created by Sushant Pandey',
     PACKAGE_ID: 'com.bharattrafficescape.game',
@@ -109,6 +109,12 @@
       { id: 'skin_style', title: 'Showroom Shine', desc: 'Unlock any new vehicle skin', goal: 2, metric: 'unlockedSkinsCount', reward: 120 },
       { id: 'clean_mover', title: 'Smooth Operator', desc: 'Make 250 valid vehicle slides', goal: 250, metric: 'totalMoves', reward: 200 },
       { id: 'collector_rich', title: 'Coin Tycoon', desc: 'Earn 2000 lifetime coins', goal: 2000, metric: 'totalCoinsEarned', reward: 300 }
+    ],
+
+    POWERUPS: [
+      { id: 'crane', name: 'Crane Lift', price: 120, startQty: 2, desc: 'Lift 1 blocking vehicle clear off the road for this stage!' },
+      { id: 'freeze', name: 'Time Freeze', price: 80, startQty: 2, desc: 'Freeze the Time Attack countdown clock for 10 seconds!' },
+      { id: 'green', name: 'Free Green', price: 60, startQty: 2, desc: 'Switch any RED traffic signal straight to GREEN!' }
     ],
 
     SHOP_PACKS: [

@@ -220,6 +220,39 @@
       this.haptic('light');
     },
 
+    playComboChime: function (combo) {
+      if (!this.sfxEnabled || this.pausedBySystem) return;
+      // Ascending pentatonic scale so fast chains sound wildly rewarding!
+      var notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+      var idx = Math.max(0, Math.min(notes.length - 1, (combo || 1) - 1));
+      var f = notes[idx];
+      this._tone(f, f * 1.04, 0.14, 'triangle', 0.14, 0);
+      if (combo >= 3) this._tone(f * 1.5, f * 1.52, 0.16, 'sine', 0.08, 0.05);
+    },
+
+    playPhatakBell: function () {
+      if (!this.sfxEnabled || this.pausedBySystem) return;
+      // Classic Indian railway crossing double clang-clang bell
+      this._tone(1280, 1240, 0.22, 'triangle', 0.14, 0);
+      this._tone(1920, 1880, 0.16, 'sine', 0.07, 0);
+      this._tone(1280, 1240, 0.22, 'triangle', 0.14, 0.26);
+      this.haptic('medium');
+    },
+
+    playCraneLift: function () {
+      if (!this.sfxEnabled || this.pausedBySystem) return;
+      this._tone(220, 620, 0.28, 'sawtooth', 0.06, 0);
+      this._tone(587, 988, 0.22, 'triangle', 0.13, 0.14);
+      this.haptic('heavy');
+    },
+
+    playFreezeChime: function () {
+      if (!this.sfxEnabled || this.pausedBySystem) return;
+      this._tone(1480, 2093, 0.18, 'sine', 0.12, 0);
+      this._tone(1760, 2349, 0.22, 'sine', 0.10, 0.09);
+      this.haptic('light');
+    },
+
     play: function (name) {
       if (!this.sfxEnabled || this.pausedBySystem) return;
       switch (name) {

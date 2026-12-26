@@ -98,6 +98,12 @@
       if (name !== 'gameplay' && $('rain-overlay')) {
         $('rain-overlay').classList.remove('active', 'lightning');
       }
+      if (name !== 'gameplay' && $('freeze-overlay')) {
+        $('freeze-overlay').classList.remove('active');
+      }
+      if (name !== 'skins' && window.Garage3D && Garage3D.hide) {
+        Garage3D.hide();
+      }
 
       this.refreshAllCounters();
       this._updateQuickSoundIcon();
@@ -457,6 +463,34 @@
       if (window.Scene3D && Scene3D.setLockState) {
         Scene3D.setLockState(lv.lockedVehicleId || null, snap.lockMovesLeft || 0);
       }
+      if (window.Scene3D && Scene3D.setPhatakState) {
+        Scene3D.setPhatakState(!!snap.hasPhatak, snap.phatakOpen !== false);
+      }
+      if (window.Scene3D && Scene3D.setCraneArmed) {
+        Scene3D.setCraneArmed(!!snap.craneArmed);
+      }
+      // Power-Up Tray & Phatak Railway Gate HUD sync
+      var pus = snap.powerups || {};
+      if ($('pu-crane-qty')) $('pu-crane-qty').textContent = pus.crane || 0;
+      if ($('btn-pu-crane')) $('btn-pu-crane').classList.toggle('armed', !!snap.craneArmed);
+      if ($('btn-pu-freeze')) {
+        $('btn-pu-freeze').classList.toggle('hidden', !(snap.mode && snap.mode.timeSec > 0));
+        if ($('pu-freeze-qty')) $('pu-freeze-qty').textContent = pus.freeze || 0;
+      }
+      if ($('btn-pu-green')) {
+        $('btn-pu-green').classList.toggle('hidden', !snap.hasSignal);
+        if ($('pu-green-qty')) $('pu-green-qty').textContent = pus.green || 0;
+      }
+      if ($('hud-phatak-badge')) {
+        $('hud-phatak-badge').classList.toggle('hidden', !snap.hasPhatak);
+        if (snap.hasPhatak) {
+          $('hud-phatak-badge').textContent = snap.phatakOpen ? '🚂 PHATAK OPEN' : '🚂 PHATAK CLOSED';
+          $('hud-phatak-badge').classList.toggle('open', !!snap.phatakOpen);
+        }
+      }
+      if ($('freeze-overlay')) {
+        $('freeze-overlay').classList.toggle('active', (snap.freezeTimeLeft || 0) > 0);
+      }
 
       if ($('hud-tip')) {
         if (lv.hasSignal && !snap.signalOpen) {
@@ -612,6 +646,16 @@
       if ($('tab-garage-skins')) $('tab-garage-skins').classList.toggle('active', this.garageTab === 'skins');
       if ($('tab-garage-vehicles')) $('tab-garage-vehicles').classList.toggle('active', this.garageTab === 'vehicles');
 
+      // Sync LIVE 3D Rotating Garage Showroom Turntable!
+      var stage = $('garage-3d-stage');
+      if (stage && window.Garage3D && Garage3D.show) {
+        var curSkin = getSelectedSkinObj();
+        var curVeh = (GameConfig.VEHICLE_CATALOG || []).find(function (v) { return v.id === SaveManager.data.selectedHeroVehicle; }) || { id: 'sedan', len: 2, color: curSkin.body };
+        Garage3D.show(stage, this.garageTab === 'vehicles'
+          ? { type: curVeh.id, len: curVeh.len, color: curVeh.color, accent: '#ffffff', trim: '#111827' }
+          : { type: 'sedan', len: 2, color: curSkin.body, accent: curSkin.accent, trim: curSkin.trim });
+      }
+
       if (this.garageTab === 'vehicles') {
         var owned = SaveManager.data.ownedVehicles || [];
         var catalog = GameConfig.VEHICLE_CATALOG || [];
@@ -687,6 +731,37 @@
           : 'Google Play Billing 7.1.1 linked. Awaiting server verification backend (BILLING_VERIFY_URL) before unlocking entitlements.')
         : 'Direct APK Build: Play Billing is isolated to the Google Play Store build. Play 100% free and earn coins from Levels, Daily Rewards, and Goals!';
       if (MonetizationAdapter.refreshCatalog) MonetizationAdapter.refreshCatalog();
+      // Power-Up Coin Shop cards (100% free — buy with earned ₹ coins!)
+      var puList = $('shop-powerups-list');
+      if (puList) {
+        puList.innerHTML = '';
+        var selfShop = this;
+        var inv = SaveManager.data.powerups || {};
+        (GameConfig.POWERUPS || []).forEach(function (pu) {
+          var qty = inv[pu.id] || 0;
+          var icon = pu.id === 'crane' ? '🏗️' : (pu.id === 'freeze' ? '❄️' : '🟢');
+          var card = document.createElement('div');
+          card.className = 'list-card';
+          card.innerHTML =
+            '<div class="lc-ico" style="font-size:24px">' + icon + '</div>' +
+            '<div class="lc-info"><div class="lc-title">' + pu.name + ' <span style="font-size:11px;color:#4ade80">(Owned: ' + qty + ')</span></div>' +
+            '<div class="lc-desc">' + pu.desc + '</div></div>' +
+            '<button class="mini-btn primary">' + pu.price + ' ₹</button>';
+          card.querySelector('button').addEventListener('click', function () {
+            var res = GameManager.buyPowerup(pu.id);
+            if (res.ok) {
+              AudioManager.play('coin');
+              showToast('Bought ' + pu.name + '! (' + res.qty + ' owned)');
+              selfShop.renderShop();
+              selfShop.refreshAllCounters();
+            } else {
+              AudioManager.play('bump');
+              showToast(res.reason);
+            }
+          });
+          puList.appendChild(card);
+        });
+      }
       var list = $('shop-packs-list');
       list.innerHTML = '';
       list.style.display = 'flex';
@@ -926,6 +1001,41 @@
       }
       if ($('tab-garage-skins')) $('tab-garage-skins').addEventListener('click', function () { self.garageTab = 'skins'; self.renderSkins(); });
       if ($('tab-garage-vehicles')) $('tab-garage-vehicles').addEventListener('click', function () { self.garageTab = 'vehicles'; self.renderSkins(); });
+      if ($('btn-pu-crane')) {
+        $('btn-pu-crane').addEventListener('click', function () {
+          AudioManager.unlock();
+          var inv = SaveManager.data.powerups || {};
+          if ((inv.crane || 0) <= 0) { AudioManager.play('bump'); showToast('No Crane Lift left! Buy in Shop (120 ₹)'); return; }
+          GameManager.craneArmed = !GameManager.craneArmed;
+          if (Scene3D.setCraneArmed) Scene3D.setCraneArmed(GameManager.craneArmed);
+          AudioManager.play('click');
+          showToast(GameManager.craneArmed ? '🏗️ Tap any blocking car to LIFT it off the road!' : 'Crane cancelled.', 2200);
+          self.renderHUD();
+        });
+      }
+      if ($('btn-pu-freeze')) {
+        $('btn-pu-freeze').addEventListener('click', function () {
+          AudioManager.unlock();
+          var fr = GameManager.useTimeFreeze();
+          if (fr.ok) {
+            if (AudioManager.playFreezeChime) AudioManager.playFreezeChime();
+            self.spawnPopup('❄️ TIME FROZEN +10s!', { x: window.innerWidth / 2, y: 180 }, 'turbo');
+            self.renderHUD();
+          } else { AudioManager.play('bump'); showToast(fr.reason); }
+        });
+      }
+      if ($('btn-pu-green')) {
+        $('btn-pu-green').addEventListener('click', function () {
+          AudioManager.unlock();
+          var gr = GameManager.useSignalSkip();
+          if (gr.ok) {
+            AudioManager.play('unlock');
+            if (Scene3D.setSignalState) Scene3D.setSignalState(true);
+            self.spawnPopup('🟢 FREE GREEN!', { x: window.innerWidth / 2, y: 200 }, 'turbo');
+            self.renderHUD();
+          } else { AudioManager.play('bump'); showToast(gr.reason); }
+        });
+      }
       if ($('btn-win-share')) {
         $('btn-win-share').addEventListener('click', function () {
           var lr = GameManager.lastResult;

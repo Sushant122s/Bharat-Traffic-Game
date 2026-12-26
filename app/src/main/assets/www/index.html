@@ -188,6 +188,7 @@
       <div id="rain-overlay" class="rain-overlay" aria-hidden="true"></div>
       <div id="turbo-overlay" class="turbo-overlay" aria-hidden="true"></div>
       <div id="urgency-vignette" class="urgency-vignette" aria-hidden="true"></div>
+      <div id="freeze-overlay" class="freeze-overlay" aria-hidden="true"></div>
       <div id="fx-popups-layer" class="fx-popups-layer" aria-hidden="true"></div>
       <div>
         <div class="hud-top">
@@ -212,7 +213,13 @@
         <div id="hud-tip" class="hud-tip-banner">Drag the yellow auto down, then slide your car → EXIT!</div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div class="powerup-tray">
+          <button id="btn-pu-crane" class="pu-pill" type="button">🏗️ Crane <span id="pu-crane-qty">2</span></button>
+          <button id="btn-pu-freeze" class="pu-pill cyan hidden" type="button">❄️ Freeze <span id="pu-freeze-qty">2</span></button>
+          <button id="btn-pu-green" class="pu-pill green hidden" type="button">🟢 Green <span id="pu-green-qty">2</span></button>
+          <span id="hud-phatak-badge" class="pu-pill amber hidden">🚂 CLOSED</span>
+        </div>
         <span class="watermark-tag hud-watermark">© Sushant Pandey</span>
         <div class="hud-bottom">
         <button id="btn-hud-undo" class="hud-action-btn"><svg class="ico-svg"><use href="#ic-undo"/></svg><span>Undo</span></button>
@@ -288,7 +295,7 @@
         <div class="panel-header">
           <button id="btn-settings-back" class="back-btn"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>Settings</h2>
-          <span class="hdr-badge">v5.3.0</span>
+          <span class="hdr-badge">v5.4.0</span>
         </div>
         <div class="panel-body">
           <div class="setting-row">
@@ -377,6 +384,8 @@
           <span class="hdr-badge"><svg class="ico-svg sm"><use href="#ic-coin"/></svg><span id="skins-coins-val">120</span></span>
         </div>
         <div class="panel-body">
+          <div id="garage-3d-stage" class="garage-3d-stage"></div>
+          <div style="text-align:center;font-size:11px;color:#cbd5e1;margin-top:-4px;margin-bottom:4px">Swipe left/right to spin 360° • Live Showroom</div>
           <div class="seg-group" style="grid-template-columns:1fr 1fr;flex-shrink:0">
             <button id="tab-garage-skins" class="seg-btn active">Skins (8)</button>
             <button id="tab-garage-vehicles" class="seg-btn">Vehicles (18)</button>
@@ -396,7 +405,7 @@
         </div>
         <div class="panel-body">
           <div id="shop-status-box" class="notice-box amber">
-            Offline Release: AdMob and Play Billing are cleanly prepared (sandbox) and disabled in v5.3.0. Play 100% free and earn coins from levels, Daily Rewards, and Goals!
+            Offline Release: AdMob and Play Billing are cleanly prepared (sandbox) and disabled in v5.4.0. Play 100% free and earn coins from levels, Daily Rewards, and Goals!
           </div>
           <div class="list-card">
             <div class="lc-ico"><svg class="ico-svg lg" style="color:#facc15"><use href="#ic-gift"/></svg></div>
@@ -414,6 +423,7 @@
             </div>
             <button id="btn-shop-ad" class="mini-btn gray">Status</button>
           </div>
+          <div id="shop-powerups-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px"></div>
           <div id="shop-packs-list"></div>
           <button id="btn-shop-restore" class="btn btn-slate" style="margin-top:4px">Restore Purchases</button>
         </div>
@@ -445,7 +455,7 @@
         <div class="panel-header">
           <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>About</h2>
-          <span class="hdr-badge">v5.3.0</span>
+          <span class="hdr-badge">v5.4.0</span>
         </div>
         <div class="panel-body">
           <div class="notice-box amber">
@@ -507,8 +517,8 @@
         </div>
         <p id="upd-title" style="color:#fff;font-weight:800;font-size:14px">Bharat Traffic Escape</p>
         <div class="stat-pair">
-          <div class="stat-box" style="padding:8px"><div id="upd-cur-ver" class="val" style="font-size:16px">v5.3.0</div><div class="lbl">Installed</div></div>
-          <div class="stat-box" style="padding:8px"><div id="upd-new-ver" class="val" style="font-size:16px;color:#4ade80">v5.3.0</div><div class="lbl">Latest</div></div>
+          <div class="stat-box" style="padding:8px"><div id="upd-cur-ver" class="val" style="font-size:16px">v5.4.0</div><div class="lbl">Installed</div></div>
+          <div class="stat-box" style="padding:8px"><div id="upd-new-ver" class="val" style="font-size:16px;color:#4ade80">v5.4.0</div><div class="lbl">Latest</div></div>
         </div>
         <div id="upd-size-row" style="font-size:11px;font-weight:700;color:#cbd5e1;text-align:center">APK Size: --</div>
         <div id="upd-notes-box" class="notice-box" style="max-height:130px;overflow-y:auto;text-align:left"></div>
@@ -536,6 +546,7 @@
 
   <script src="vendor/three.min.js"></script>
   <script src="js/textures.js"></script>
+  <script src="js/garage3d.js"></script>
   <script src="js/telemetry.js"></script>
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>

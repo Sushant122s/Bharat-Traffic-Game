@@ -346,7 +346,8 @@
     strobeHalos: [], rainRipples: [], heroBeacon: null, roadCoins: [],
     boomArm: null, exitArrowMesh: null, lightbars: [], vehicleMeshes: {},
     particles: [], rings: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'medium',
-    lockedId: null, lockMovesLeft: 0, heroHalo: null,
+    lockedId: null, lockMovesLeft: 0, heroHalo: null, craneArmed: false,
+    hasPhatak: false, phatakOpen: true, liftingVehicles: [],
     reduceMotion: false, batterySaver: false, contextLost: false, _lastFrameAt: 0,
     rafId: null, clock: 0, paused: false, orbitMode: true, exitAnim: null,
     shakeTime: 0, dragState: null, raycaster: null, groundPlane: null,
@@ -1965,6 +1966,24 @@
       return this._projectWorld(entry.group.position.x, 1.45, entry.group.position.z);
     },
 
+    setPhatakState: function (hasPhatak, isOpen) {
+      this.hasPhatak = !!hasPhatak;
+      this.phatakOpen = (isOpen !== false);
+    },
+
+    setCraneArmed: function (armed) {
+      this.craneArmed = !!armed;
+    },
+
+    liftVehicleWithCrane: function (vid) {
+      var entry = this.vehicleMeshes[vid];
+      if (!entry) return;
+      this.spawnRing(entry.group.position.x, 0.25, entry.group.position.z, 0xfacc15, 2.2);
+      this.spawnBurst(entry.group.position.x, 1.0, entry.group.position.z, 0xfde047, 16);
+      this.liftingVehicles.push({ group: entry.group, elapsed: 0, startY: entry.group.position.y });
+      delete this.vehicleMeshes[vid];
+    },
+
     triggerSnapBounce: function (vid) {
       var entry = this.vehicleMeshes[vid];
       if (!entry || this.reduceMotion) return;
@@ -2102,6 +2121,10 @@
         if (!hits.length) return;
         var vid = hits[0].object.userData.vehicleId;
         if (!vid || !self.vehicleMeshes[vid]) return;
+        if (self.craneArmed) {
+          if (self.callbacks.onCraneTarget) self.callbacks.onCraneTarget(vid);
+          return;
+        }
         var entry = self.vehicleMeshes[vid];
         var bounds = self.callbacks.getSlideBounds ? self.callbacks.getSlideBounds(vid) : null;
         if (!bounds) return;
@@ -2409,6 +2432,26 @@
           self.hintArrow.position.z = ud.fromZ + (ud.toZ - ud.fromZ) * t;
           self.hintArrow.position.y = 1.85 + Math.sin(self.clock * 6) * 0.18;
         }
+        // Smooth animated Phatak (Indian Railway Crossing Boom Barrier!)
+        if (self.boomArm && !self.exitAnim) {
+          var targetBoom = (!self.hasPhatak || self.phatakOpen) ? (-Math.PI / 2.25) : -0.04;
+          self.boomArm.rotation.x += (targetBoom - self.boomArm.rotation.x) * Math.min(1, dt * 8);
+        }
+
+        // Animate Crane Lift flying vehicle straight up off the board!
+        for (var lvi = self.liftingVehicles.length - 1; lvi >= 0; lvi--) {
+          var lv = self.liftingVehicles[lvi];
+          lv.elapsed += dt;
+          lv.group.position.y = lv.startY + lv.elapsed * lv.elapsed * 14.0;
+          lv.group.rotation.y += dt * 4.5;
+          var scLift = Math.max(0.01, 1 - lv.elapsed * 1.15);
+          lv.group.scale.setScalar(scLift);
+          if (lv.elapsed >= 0.85) {
+            self.vehicleGroup.remove(lv.group);
+            self.liftingVehicles.splice(lvi, 1);
+          }
+        }
+
         if (self.exitAnim) {
           self.exitAnim.elapsed += dt;
           if (self.boomArm) self.boomArm.rotation.x += (-Math.PI / 2.2 - self.boomArm.rotation.x) * Math.min(1, dt * 8);

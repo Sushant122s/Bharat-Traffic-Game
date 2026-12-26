@@ -173,9 +173,9 @@ async function main() {
     await sleep(300);
     await cdp.screenshot('v42_02_modes_hub_8.png');
 
-    // Capture Isolated Mode Section grid!
-    await cdp.eval(`UIManager.openModeSection('monsoon_night');`);
-    await sleep(350);
+    // Capture Live 3D Rotating Garage Showroom Turntable!
+    await cdp.eval(`UIManager.showScreen('skins');`);
+    await sleep(650);
     await cdp.screenshot('v42_03_level_select_100.png');
 
     // Capture Level 1 (Indian City PBR vehicles + clear glass + grilles + colored van!)

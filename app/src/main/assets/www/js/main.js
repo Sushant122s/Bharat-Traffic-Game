@@ -33,6 +33,19 @@
           AudioManager.play('horn');
           UIManager.spawnPopup(BUMP_QUIPS[Math.floor(Math.random() * BUMP_QUIPS.length)], Scene3D.projectVehicleTop('HERO'), 'bubble');
         },
+        onCraneTarget: function (vid) {
+          var cr = GameManager.useCraneLift(vid);
+          if (cr.ok) {
+            if (AudioManager.playCraneLift) AudioManager.playCraneLift();
+            Scene3D.setCraneArmed(false);
+            Scene3D.liftVehicleWithCrane(vid);
+            UIManager.spawnPopup('🏗️ LIFTED!', Scene3D.projectVehicleTop(vid), 'turbo');
+            UIManager.renderHUD();
+          } else {
+            AudioManager.play('bump');
+            UIManager.toast(cr.reason, 2000);
+          }
+        },
         onTick: function (dt) {
           if (GameManager.state === 'playing' && GameManager.activeMode && GameManager.activeMode.timeSec > 0) {
             var expired = GameManager.tickTimer(dt);
@@ -81,18 +94,22 @@
               });
             }
 
-            // Live Rush Combo Streak!
+            // Live Rush Combo Streak + Rising Musical Pitch Chime!
             var nowMs = Date.now();
             if (nowMs - lastMoveAt < 4800) comboCount = Math.min(8, comboCount + 1);
             else comboCount = 1;
             lastMoveAt = nowMs;
             UIManager.updateComboBadge(comboCount);
+            if (AudioManager.playComboChime) AudioManager.playComboChime(comboCount);
             if (comboCount === 3) {
-              AudioManager.play('coin');
               UIManager.spawnPopup('🔥 SUPER FLOW x3!', Scene3D.projectVehicleTop(vid), '');
             } else if (comboCount >= 5) {
               AudioManager.play('star');
               UIManager.spawnPopup('⚡ UNSTOPPABLE x' + comboCount + '!', Scene3D.projectVehicleTop(vid), 'turbo');
+            }
+            if (res.phatakToggled) {
+              if (AudioManager.playPhatakBell) AudioManager.playPhatakBell();
+              UIManager.spawnPopup(GameManager.phatakOpen ? '🚂 PHATAK OPEN!' : '🚂 PHATAK CLOSED!', null, 'bubble');
             }
 
             if (res.unlocked) {
@@ -107,7 +124,11 @@
             AudioManager.play('bump');
             Scene3D.triggerBump(vid);
           }
-          if (res.blockedBySignal) {
+          if (res.blockedByPhatak) {
+            if (AudioManager.playPhatakBell) AudioManager.playPhatakBell();
+            UIManager.spawnPopup('🚂 PHATAK BAND! Keep sliding!', Scene3D.projectVehicleTop('HERO'), 'bubble');
+            UIManager.toast('Railway Phatak is CLOSED! Make a move to cycle it OPEN.', 2600);
+          } else if (res.blockedBySignal) {
             AudioManager.play('bump');
             UIManager.spawnPopup('🚦 RUKO! RED!', Scene3D.projectVehicleTop('HERO'), 'bubble');
             UIManager.toast('Signal is RED! Tap Signal button to switch GREEN.', 2600);

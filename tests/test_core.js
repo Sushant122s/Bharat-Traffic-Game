@@ -36,7 +36,7 @@ function test(name, fn) {
 
 test('Level count is exactly 150 and schema version is 4', () => {
   assert.strictEqual(Levels.getCount(), 150);
-  assert.strictEqual(Config.APP_VERSION, '5.3.0');
+  assert.strictEqual(Config.APP_VERSION, '5.4.0');
   assert.strictEqual(Config.SCHEMA_VERSION, 4);
 });
 
@@ -313,6 +313,36 @@ test('SaveManager sanitizes invalid data & migrates legacy balanced -> medium', 
   assert.strictEqual(bad.completedLevels['1'].stars, 3);
   assert.strictEqual(bad.settings.musicVolume, 1);
   assert.strictEqual(bad.settings.quality, 'medium');
+});
+
+test('Power-Ups (Crane Lift, Time Freeze, Free Green) & Phatak gate work accurately', () => {
+  SaveMgr._resetMemoryStore(); SaveMgr.load();
+  SaveMgr.data.coins = 500;
+  assert.strictEqual(Game.buyPowerup('crane').ok, true);
+  assert.strictEqual(SaveMgr.data.powerups.crane, 3);
+
+  Game.startMode('classic', 1);
+  const blocker = Game.vehicles.find(v => !v.isTarget);
+  assert.ok(blocker);
+  const beforeLen = Game.vehicles.length;
+  assert.strictEqual(Game.useCraneLift('HERO').ok, false, 'Must refuse lifting Hero car');
+  assert.strictEqual(Game.useCraneLift(blocker.id).ok, true);
+  assert.strictEqual(Game.vehicles.length, beforeLen - 1);
+
+  Game.startMode('time_attack', 1);
+  const t0 = Game.timeRemaining;
+  assert.strictEqual(Game.useTimeFreeze().ok, true);
+  Game.tickTimer(5);
+  assert.strictEqual(Game.timeRemaining, t0, 'Timer must stay frozen during Time Freeze!');
+
+  Game.startMode('emergency', 1);
+  assert.strictEqual(Game.signalOpen, false);
+  assert.strictEqual(Game.useSignalSkip().ok, true);
+  assert.strictEqual(Game.signalOpen, true);
+
+  Game.loadLevel(Levels.getById(10), Config.GAME_MODES[0]);
+  assert.strictEqual(Game.hasPhatak, true);
+  assert.strictEqual(Game.phatakOpen, false);
 });
 
 test('MonetizationAdapter has 6 products, verified-only entitlements & no fake purchases', async () => {

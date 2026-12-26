@@ -64,6 +64,11 @@
       },
       monetization: {
         adsRemoved: false
+      },
+      powerups: {
+        crane: 2,
+        freeze: 2,
+        green: 2
       }
     };
   }
@@ -214,6 +219,13 @@
 
     if (raw.monetization && typeof raw.monetization === 'object') {
       out.monetization.adsRemoved = !!raw.monetization.adsRemoved;
+    }
+
+    if (raw.powerups && typeof raw.powerups === 'object') {
+      ['crane', 'freeze', 'green'].forEach(function (pk) {
+        var pv = parseInt(raw.powerups[pk], 10);
+        out.powerups[pk] = Number.isFinite(pv) ? Math.max(0, Math.min(99, pv)) : def.powerups[pk];
+      });
     }
 
     return out;
