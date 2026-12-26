@@ -22,6 +22,8 @@ const MIME = {
   '.js': 'application/javascript; charset=utf-8',
   '.ogg': 'audio/ogg',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.txt': 'text/plain; charset=utf-8',
   '.json': 'application/json'
 };
@@ -181,8 +183,17 @@ async function main() {
     await sleep(850);
     await cdp.screenshot('v42_04_gameplay_indian_city.png');
 
-    // Capture Monsoon Rainy City via Monsoon mode (wet puddle roughnessMap + rain + headlights!)
-    await cdp.eval(`UIManager.startMode('monsoon');`);
+    // Capture Monsoon Rainy City (wet puddle roughnessMap + ripples + rain + headlights!)
+    await cdp.eval(`
+      (function() {
+        var rLv = LevelData.getAll().find(function(l) { return l.environment === 'rainy_city' && l.id >= 25; }) || LevelData.getById(6);
+        var mode = GameConfig.GAME_MODES.find(function(m) { return m.id === 'monsoon_night'; });
+        GameManager.loadLevel(rLv, mode);
+        Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, GameConfig.SKINS[0]);
+        UIManager.showScreen('gameplay');
+        UIManager.renderHUD();
+      })();
+    `);
     await sleep(950);
     await cdp.screenshot('v42_05_gameplay_rainy_city.png');
 
@@ -200,8 +211,17 @@ async function main() {
     await sleep(950);
     await cdp.screenshot('v42_06_gameplay_3d_padlock.png');
 
-    // Capture Night Drive via Night Drive mode (headlight beam cones + streetlights + neon reflections!)
-    await cdp.eval(`UIManager.startMode('night_drive');`);
+    // Capture Night Drive (brighter asphalt + glowing windows + cat-eye studs + headlight cones!)
+    await cdp.eval(`
+      (function() {
+        var nLv = LevelData.getAll().find(function(l) { return l.environment === 'coastal_night' && l.id >= 25; }) || LevelData.getById(7);
+        var mode = GameConfig.GAME_MODES.find(function(m) { return m.id === 'monsoon_night'; });
+        GameManager.loadLevel(nLv, mode);
+        Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, GameConfig.SKINS[0]);
+        UIManager.showScreen('gameplay');
+        UIManager.renderHUD();
+      })();
+    `);
     await sleep(950);
     await cdp.screenshot('v42_07_gameplay_night_drive.png');
 
@@ -210,12 +230,15 @@ async function main() {
     await sleep(750);
     await cdp.screenshot('v42_08_time_attack.png');
 
-    // Test solving Level 1 to confirm win persistence & capture lit 3-star Win screen!
+    // Test solving Level 1 completely to confirm win persistence & capture lit 3-star Win screen!
     await cdp.eval(`
       (function() {
         UIManager.startLevel(1);
-        var h = GameManager.requestHint(false);
-        GameManager.moveVehicle(h.hint.vehicleId, h.hint.toX, h.hint.toY);
+        for (var k = 0; k < 20 && GameManager.state === 'playing'; k++) {
+          var h = GameManager.requestHint(false);
+          if (!h || !h.ok) break;
+          GameManager.moveVehicle(h.hint.vehicleId, h.hint.toX, h.hint.toY);
+        }
         var wd = GameManager.finalizeWin();
         UIManager.renderWin(wd);
       })();

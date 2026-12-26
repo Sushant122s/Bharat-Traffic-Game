@@ -330,6 +330,8 @@
     container: null, renderer: null, scene: null, camera: null,
     boardGroup: null, envGroup: null, cloudsGroup: null,
     vehicleGroup: null, guideGroup: null, fxGroup: null, hintGroup: null,
+    ambientGroup: null, ambientCars: [], birds: [], swayTrees: [], festLights: [],
+    strobeHalos: [], rainRipples: [], heroBeacon: null,
     boomArm: null, exitArrowMesh: null, lightbars: [], vehicleMeshes: {},
     particles: [], rings: [], clouds: [], rainDrops: null, signalLights: null, currentEnvId: null, quality: 'medium',
     lockedId: null, lockMovesLeft: 0, heroHalo: null,
@@ -390,12 +392,13 @@
       this.cloudsGroup = new THREE.Group();
       this.boardGroup = new THREE.Group();
       this.guideGroup = new THREE.Group();
+      this.ambientGroup = new THREE.Group();
       this.vehicleGroup = new THREE.Group();
       this.hintGroup = new THREE.Group();
       this.fxGroup = new THREE.Group();
       this.scene.add(
         this.envGroup, this.cloudsGroup, this.boardGroup,
-        this.guideGroup, this.vehicleGroup, this.hintGroup, this.fxGroup
+        this.guideGroup, this.ambientGroup, this.vehicleGroup, this.hintGroup, this.fxGroup
       );
 
       this.hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.0);
@@ -601,19 +604,25 @@
         });
         if (skyTex && skyTex.image) self.scene.background = skyTex;
       }
-      this.scene.fog = new THREE.Fog(pal.fogColor, env.id === 'rainy_city' ? 24 : 38, env.id === 'rainy_city' ? 68 : 96);
+      this.scene.fog = new THREE.Fog(pal.fogColor, env.id === 'rainy_city' ? 28 : 42, env.id === 'rainy_city' ? 76 : 108);
 
       var isDark = env.id === 'coastal_night' || env.id === 'festival_city';
-      this.hemiLight.color.setHex(env.id === 'festival_city' ? 0xfde68a : (isDark ? 0x60a5fa : (env.id === 'rainy_city' ? 0xcbd5e1 : 0xffffff)));
-      this.hemiLight.groundColor.setHex(isDark ? 0x1e1b4b : 0x7c8d6a);
-      this.hemiLight.intensity = isDark ? 0.78 : (env.id === 'rainy_city' ? 0.72 : 1.02);
-      this.sunLight.color.setHex(env.id === 'festival_city' ? 0xfbbf24 : (isDark ? 0xbae6fd : (env.id === 'highway' ? 0xffc680 : 0xfff8dc)));
-      this.sunLight.intensity = isDark ? 0.96 : (env.id === 'rainy_city' ? 0.75 : 1.4);
+      // Much brighter balanced fill at night & monsoon so EVERY vehicle pops crystal-clear!
+      this.hemiLight.color.setHex(env.id === 'festival_city' ? 0xfde68a : (isDark ? 0x93c5fd : (env.id === 'rainy_city' ? 0xe2e8f0 : 0xffffff)));
+      this.hemiLight.groundColor.setHex(isDark ? 0x334155 : 0x7c8d6a);
+      this.hemiLight.intensity = isDark ? 1.12 : (env.id === 'rainy_city' ? 0.96 : 1.05);
+      this.sunLight.color.setHex(env.id === 'festival_city' ? 0xfbbf24 : (isDark ? 0xe0f2fe : (env.id === 'highway' ? 0xffc680 : 0xfff8dc)));
+      this.sunLight.intensity = isDark ? 1.25 : (env.id === 'rainy_city' ? 1.05 : 1.44);
       this.sunLight.position.set(env.sunPos[0], env.sunPos[1], env.sunPos[2]);
+      if (this.rimLight) {
+        this.rimLight.color.setHex(isDark ? 0x7dd3fc : 0xdbeafe);
+        this.rimLight.intensity = isDark ? 0.88 : 0.62;
+      }
       if (this.cloudsGroup) this.cloudsGroup.visible = !isDark;
 
       this._buildBoard(env, pal);
       this._buildEnvironmentProps(env, pal);
+      this._buildLiveAmbientWorld(env, pal);
     },
 
     _buildBoard: function (env, pal) {
@@ -670,13 +679,25 @@
         bumpMap: asphPack ? null : asph.bump,
         bumpScale: 0.038,
         roughnessMap: asphPack && asphPack.rough ? asphPack.rough : asph.rough,
-        roughness: isWetRoad ? 0.50 : 0.86,
-        metalness: isWetRoad ? 0.24 : 0.06
+        roughness: isWetRoad ? 0.46 : 0.86,
+        metalness: isWetRoad ? 0.16 : 0.05
       });
       var road = new THREE.Mesh(new THREE.BoxGeometry(boardW, 0.08, boardW), roadMat);
       road.position.y = -0.02;
       road.receiveShadow = true;
       this.boardGroup.add(road);
+
+      // Luminous Cat-Eye LED road studs along top/bottom board borders in Night/Rain/Festival!
+      if (isNight || env.id === 'rainy_city' || env.id === 'festival_city') {
+        var studGeo = new THREE.BoxGeometry(0.14, 0.04, 0.09);
+        var studMat = new THREE.MeshBasicMaterial({ color: env.id === 'festival_city' ? 0xfde047 : 0x38bdf8 });
+        for (var si = 0; si < GRID; si++) {
+          var sx = -HALF + (si + 0.5) * CELL;
+          var sTop = new THREE.Mesh(studGeo, studMat); sTop.position.set(sx, 0.04, -HALF + 0.06);
+          var sBot = sTop.clone(); sBot.position.z = HALF - 0.06;
+          this.boardGroup.add(sTop, sBot);
+        }
+      }
 
       // Exit lane extension
       var exitRowZ = (2 + 0.5) * CELL - HALF;
@@ -776,15 +797,27 @@
     },
 
     _addStreetLamp: function (x, z, isNight) {
+      // Streetlamp pole + glowing warm halo + ground light pool at night!
       var g = new THREE.Group();
       var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 2.2, 6), paintMat(0x334155, 0.4, 0.6));
       pole.position.y = 1.1;
+      var arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.06), paintMat(0x475569, 0.4, 0.6));
+      arm.position.set(x > 0 ? -0.14 : 0.14, 2.2, 0);
       var bulb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.18, 8, 8),
+        new THREE.SphereGeometry(0.19, 8, 8),
         new THREE.MeshBasicMaterial({ color: isNight ? 0xfef08a : 0xfffbeb })
       );
-      bulb.position.y = 2.25;
-      g.add(pole, bulb);
+      bulb.position.set(x > 0 ? -0.26 : 0.26, 2.18, 0);
+      g.add(pole, arm, bulb);
+      if (isNight) {
+        var pool = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.6, 2.6),
+          new THREE.MeshBasicMaterial({ map: sharedShadowTex, color: 0xfde68a, transparent: true, opacity: 0.28, depthWrite: false })
+        );
+        pool.rotation.x = -Math.PI / 2;
+        pool.position.set(x > 0 ? -0.3 : 0.3, 0.11, 0);
+        g.add(pool);
+      }
       g.position.set(x, -0.08, z);
       this.envGroup.add(g);
     },
@@ -812,7 +845,9 @@
         g.add(cMain, cSide);
       }
       g.position.set(x, -0.1, z); g.scale.setScalar(scale || 1);
+      g.userData = { swayPhase: x * 0.7 + z * 0.5, baseRotZ: 0 };
       this.envGroup.add(g);
+      this.swayTrees.push(g);
     },
 
     _addBuilding: function (x, z, w, h, d, color, isGlass, addAwning, isNight) {
@@ -823,8 +858,9 @@
         : makeBuildingTexture(color, isGlass, isNight);
       var wallMat = new THREE.MeshStandardMaterial({
         map: facadeTex,
-        emissive: isNight ? 0x1e293b : 0x000000,
-        emissiveIntensity: isNight ? 0.38 : 0,
+        emissiveMap: isNight ? facadeTex : null,
+        emissive: isNight ? 0xffffff : 0x000000,
+        emissiveIntensity: isNight ? 0.68 : 0,
         roughness: isGlass ? 0.16 : 0.62,
         metalness: isGlass ? 0.52 : 0.08
       });
@@ -896,11 +932,160 @@
       this.envGroup.add(g);
     },
 
+    _addChaiStall: function (x, z, isNight) {
+      var g = new THREE.Group();
+      var counter = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.75, 0.85), paintMat(0x92400e, 0.7));
+      counter.position.y = 0.38; counter.castShadow = true;
+      var pMat = paintMat(0x334155, 0.4, 0.6);
+      var l1 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.55, 6), pMat); l1.position.set(-0.68, 0.78, 0.34);
+      var l2 = l1.clone(); l2.position.x = 0.68;
+      var l3 = l1.clone(); l3.position.set(-0.68, 0.78, -0.34);
+      var l4 = l1.clone(); l4.position.set(0.68, 0.78, -0.34);
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.14, 1.1), paintMat(0xea580c, 0.45));
+      roof.position.y = 1.58; roof.rotation.x = 0.12; roof.castShadow = true;
+      var sign = new THREE.Mesh(
+        new THREE.BoxGeometry(1.35, 0.28, 0.06),
+        new THREE.MeshStandardMaterial({
+          map: makeSignTexture('CHAI TAPRI', '#dc2626', '#fef08a', '#facc15'),
+          emissive: isNight ? 0xd97706 : 0x000000, emissiveIntensity: isNight ? 0.6 : 0
+        })
+      );
+      sign.position.set(0, 1.66, 0.56);
+      var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      bulb.position.set(0, 1.38, 0.2);
+      g.add(counter, l1, l2, l3, l4, roof, sign, bulb);
+      g.position.set(x, -0.1, z);
+      this.envGroup.add(g);
+    },
+
+    _addPerimeterRoad: function (isNight) {
+      // Real outer Indian avenue behind & in front of the plaza for LIVE moving traffic!
+      var rMat = paintMat(isNight ? 0x334155 : 0x4b5563, 0.78, 0.08);
+      var dMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+      var backRoad = new THREE.Mesh(new THREE.PlaneGeometry(54, 1.9), rMat);
+      backRoad.rotation.x = -Math.PI / 2; backRoad.position.set(0, -0.22, -HALF - 2.05);
+      var frontRoad = new THREE.Mesh(new THREE.PlaneGeometry(54, 1.9), rMat);
+      frontRoad.rotation.x = -Math.PI / 2; frontRoad.position.set(0, -0.22, HALF + 2.05);
+      this.envGroup.add(backRoad, frontRoad);
+      for (var dx = -22; dx <= 22; dx += 2.4) {
+        var dashB = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.08), dMat);
+        dashB.rotation.x = -Math.PI / 2; dashB.position.set(dx, -0.205, -HALF - 2.05);
+        var dashF = dashB.clone(); dashF.position.z = HALF + 2.05;
+        this.envGroup.add(dashB, dashF);
+      }
+      // Subtle yellow/black corner bollards framing the sidewalk
+      var bGeo = new THREE.CylinderGeometry(0.06, 0.075, 0.42, 8);
+      var bMatY = paintMat(0xfacc15, 0.4);
+      var bMatD = paintMat(0x1e293b, 0.5);
+      for (var bi = -1; bi <= 1; bi += 2) {
+        var bol1 = new THREE.Mesh(bGeo, bi < 0 ? bMatY : bMatD);
+        bol1.position.set(bi * (HALF + 0.5), 0.12, HALF + 0.05);
+        var bol2 = new THREE.Mesh(bGeo, bi < 0 ? bMatD : bMatY);
+        bol2.position.set(bi * (HALF + 0.5), 0.12, -HALF - 0.05);
+        this.envGroup.add(bol1, bol2);
+      }
+    },
+
+    _buildLiveAmbientWorld: function (env, pal) {
+      this._clearGroup(this.ambientGroup);
+      this.ambientCars = [];
+      this.birds = [];
+      this.rainRipples = [];
+      var isNight = env.id === 'coastal_night' || env.id === 'festival_city';
+      var isRain = env.id === 'rainy_city';
+
+      // 1. LIVE Moving Outer Traffic cruising smoothly along perimeter avenues!
+      var colors = [0xef4444, 0xfacc15, 0x3b82f6, 0x10b981, 0xf97316, 0xf8fafc];
+      for (var ti = 0; ti < 6; ti++) {
+        var laneBack = (ti % 2 === 0);
+        var dir = laneBack ? 1 : -1;
+        var car = new THREE.Group();
+        var col = colors[ti % colors.length];
+        var isAuto = (ti % 3 === 1);
+        var body = new THREE.Mesh(
+          new THREE.BoxGeometry(isAuto ? 1.05 : 1.38, isAuto ? 0.52 : 0.40, 0.68),
+          paintMat(isAuto ? 0xfacc15 : col, 0.25, 0.3)
+        );
+        body.position.y = isAuto ? 0.34 : 0.28;
+        var top = new THREE.Mesh(
+          new THREE.BoxGeometry(isAuto ? 0.72 : 0.78, 0.30, 0.58),
+          paintMat(isAuto ? 0x16a34a : 0x1e3a5f, 0.15, 0.6)
+        );
+        top.position.set(isAuto ? -0.05 : -0.06, isAuto ? 0.68 : 0.56, 0);
+        car.add(body, top);
+        if (isNight || isRain) {
+          var hl = new THREE.Mesh(
+            new THREE.BoxGeometry(0.08, 0.12, 0.52),
+            new THREE.MeshBasicMaterial({ color: 0xfef08a })
+          );
+          hl.position.set(isAuto ? 0.54 : 0.72, 0.32, 0);
+          var tl = new THREE.Mesh(
+            new THREE.BoxGeometry(0.08, 0.12, 0.52),
+            new THREE.MeshBasicMaterial({ color: 0xef4444 })
+          );
+          tl.position.set(isAuto ? -0.54 : -0.72, 0.32, 0);
+          car.add(hl, tl);
+        }
+        car.rotation.y = dir > 0 ? 0 : Math.PI;
+        car.position.set(-16 + ti * 6.0, -0.18, laneBack ? (-HALF - 2.05) : (HALF + 2.05));
+        car.userData = { dir: dir, speed: 2.8 + (ti % 3) * 0.9 };
+        this.ambientGroup.add(car);
+        this.ambientCars.push(car);
+      }
+
+      // 2. LIVE Gliding Birds across daylight / sunset / village skies!
+      if (!isNight && !isRain) {
+        var bMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide });
+        for (var bi = 0; bi < 5; bi++) {
+          var bird = new THREE.Group();
+          var wL = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.12), bMat);
+          wL.position.x = -0.22; wL.rotation.x = -Math.PI / 2;
+          var wR = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.12), bMat);
+          wR.position.x = 0.22; wR.rotation.x = -Math.PI / 2;
+          bird.add(wL, wR);
+          bird.position.set(-12 + bi * 5.8, 5.2 + (bi % 3) * 0.9, -7.5 - (bi % 2) * 3.0);
+          bird.userData = { speed: 1.8 + (bi % 3) * 0.45, phase: bi * 1.4, wL: wL, wR: wR };
+          this.ambientGroup.add(bird);
+          this.birds.push(bird);
+        }
+      }
+
+      // 3. LIVE Rain Splash Ripples on wet Monsoon asphalt!
+      if (isRain) {
+        for (var ri = 0; ri < 8; ri++) {
+          var rip = new THREE.Mesh(
+            new THREE.RingGeometry(0.10, 0.14, 16),
+            new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+          );
+          rip.rotation.x = -Math.PI / 2;
+          rip.position.set((Math.random() - 0.5) * 6.5, 0.04, (Math.random() - 0.5) * 6.5);
+          rip.userData = { t: Math.random() };
+          this.ambientGroup.add(rip);
+          this.rainRipples.push(rip);
+        }
+      }
+    },
+
     _buildEnvironmentProps: function (env, pal) {
       this._clearGroup(this.envGroup);
       this.rainDrops = null;
+      this.swayTrees = [];
+      this.festLights = [];
       var c = pal.buildingColors;
       var isNight = env.id === 'coastal_night' || env.id === 'festival_city';
+
+      // Outer perimeter ring road + corner bollards + distant skyline horizon
+      this._addPerimeterRoad(isNight);
+      this._addChaiStall(-HALF - 1.7, -1.6, isNight);
+      // Distant soft horizon skyline blocks so zero empty green background corners
+      var skyCol = isNight ? 0x0f172a : (env.id === 'rainy_city' ? 0x334155 : 0x64748b);
+      var distMat = new THREE.MeshBasicMaterial({ color: skyCol, transparent: true, opacity: 0.34 });
+      for (var sx = -18; sx <= 18; sx += 3.2) {
+        var sh = 3.2 + Math.abs(Math.sin(sx * 0.7)) * 5.2;
+        var sb = new THREE.Mesh(new THREE.BoxGeometry(2.4, sh, 1.4), distMat);
+        sb.position.set(sx, sh / 2 - 0.4, -14.5 - (Math.abs(sx) % 3));
+        this.envGroup.add(sb);
+      }
 
       // Corner streetlamps framing the plaza cleanly
       this._addStreetLamp(-HALF - 0.55, -HALF - 0.55, isNight);
@@ -959,11 +1144,12 @@
         var festColors = [0xfde047, 0xf97316, 0xf43f5e, 0xfef08a];
         for (var fi = -4; fi <= 4; fi++) {
           var bulb = new THREE.Mesh(
-            new THREE.SphereGeometry(0.14, 8, 8),
+            new THREE.SphereGeometry(0.16, 8, 8),
             new THREE.MeshBasicMaterial({ color: festColors[Math.abs(fi) % festColors.length] })
           );
           bulb.position.set(fi * 1.15, 2.6 - Math.cos(fi * 0.35) * 0.35, -HALF - 0.55);
           this.envGroup.add(bulb);
+          this.festLights.push(bulb);
         }
         this._addTree(-5.2, -4.8, 'banyan', 1.12);
         this._addTree(5.8, 4.2, 'banyan', 1.12);
@@ -1225,14 +1411,28 @@
       var accentColor = v.isTarget && heroSkin ? heroSkin.accent : '#ffffff';
       var trimColor = v.isTarget && heroSkin ? heroSkin.trim : '#16a34a';
 
-      // Crisp automotive metallic paint separation (never muddy grey!)
-      var bodyMat = paintMat(bodyColor, v.isTarget ? 0.14 : 0.20, v.isTarget ? 0.46 : 0.32);
+      // Crisp automotive metallic paint separation (never muddy grey — pops vividly at Night too!)
+      var isNightNow = (this.currentEnvId === 'coastal_night' || this.currentEnvId === 'festival_city');
+      var bodyMat = paintMat(bodyColor, v.isTarget ? 0.14 : 0.22, v.isTarget ? 0.42 : 0.28);
+      if (isNightNow) {
+        bodyMat.emissive = new THREE.Color(bodyColor);
+        bodyMat.emissiveIntensity = v.isTarget ? 0.22 : 0.14;
+      }
       var glassMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.05, metalness: 0.86 });
       var chromeMat = paintMat(0xf1f5f9, 0.14, 0.92);
-      var hlMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfde047, emissiveIntensity: 1.35 });
-      var tlMat = new THREE.MeshStandardMaterial({ color: 0xfca5a5, emissive: 0xef4444, emissiveIntensity: 1.0 });
+      var hlMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfde047, emissiveIntensity: 1.45 });
+      var tlMat = new THREE.MeshStandardMaterial({ color: 0xfca5a5, emissive: 0xef4444, emissiveIntensity: 1.15 });
       root.userData.tailMat = tlMat;
       root.userData.isEmergency = (v.type === 'ambulance' || v.type === 'police' || v.type === 'fire_engine');
+      if (root.userData.isEmergency) {
+        var sHalo = new THREE.Mesh(
+          new THREE.PlaneGeometry(L + 0.55, W + 0.55),
+          new THREE.MeshBasicMaterial({ map: sharedShadowTex, color: 0xef4444, transparent: true, opacity: 0.26, depthWrite: false })
+        );
+        sHalo.rotation.x = -Math.PI / 2; sHalo.position.y = 0.025;
+        model.add(sHalo);
+        this.strobeHalos.push(sHalo.material);
+      }
 
       this._addContactShadow(model, L, W);
 
@@ -1273,10 +1473,18 @@
           var hoodArrow = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 3), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfde047, emissiveIntensity: 0.9 }));
           hoodArrow.rotation.z = -Math.PI / 2; hoodArrow.rotation.y = Math.PI / 2; hoodArrow.scale.set(0.9, 1, 0.22); hoodArrow.position.set(halfL - 0.26, 0.56, 0);
           var spoiler = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, W * 0.92), paintMat(0x0f172a, 0.3)); spoiler.position.set(-halfL + 0.1, 0.68, 0);
-          var halo = new THREE.Mesh(new THREE.PlaneGeometry(L + 0.42, W + 0.38), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.48, side: THREE.DoubleSide }));
+          var halo = new THREE.Mesh(new THREE.PlaneGeometry(L + 0.46, W + 0.42), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
           halo.rotation.x = -Math.PI / 2; halo.position.y = 0.03;
           this.heroHalo = halo;
-          model.add(halo, st1, st2, hoodArrow, spoiler);
+          // Floating animated golden chevron beacon above the hero vehicle for instant visibility!
+          var beacon = new THREE.Mesh(
+            new THREE.ConeGeometry(0.24, 0.44, 4),
+            new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf97316, emissiveIntensity: 1.1 })
+          );
+          beacon.rotation.x = Math.PI;
+          beacon.position.set(0.1, 1.55, 0);
+          this.heroBeacon = beacon;
+          model.add(halo, st1, st2, hoodArrow, spoiler, beacon);
         }
         this._addAlloyWheels(model, L, W, 0.19, 0.44);
       } else if (v.type === 'sedan' || v.type === 'hatch' || v.type === 'ev_car') {
@@ -1524,8 +1732,10 @@
       this._clearSlideGuide();
       this.vehicleMeshes = {};
       this.lightbars = [];
+      this.strobeHalos = [];
       this.exitAnim = null;
       this.heroHalo = null;
+      this.heroBeacon = null;
       this.lockedId = null;
       this.lockMovesLeft = 0;
       if (this.boomArm) this.boomArm.rotation.x = -0.05;
@@ -1783,6 +1993,41 @@
           if (cl.position.x > 20) cl.position.x = -20;
         }
 
+        // LIVE World Animations: outer traffic, birds, swaying trees, festival lights & rain ripples!
+        if (!self.reduceMotion) {
+          for (var aci = 0; aci < self.ambientCars.length; aci++) {
+            var ac = self.ambientCars[aci];
+            ac.position.x += ac.userData.dir * ac.userData.speed * dt;
+            if (ac.position.x > 22) ac.position.x = -22;
+            else if (ac.position.x < -22) ac.position.x = 22;
+          }
+          for (var bi = 0; bi < self.birds.length; bi++) {
+            var bd = self.birds[bi];
+            bd.position.x += bd.userData.speed * dt;
+            if (bd.position.x > 20) bd.position.x = -20;
+            var flap = Math.sin(self.clock * 7.5 + bd.userData.phase) * 0.42;
+            bd.userData.wL.rotation.z = flap;
+            bd.userData.wR.rotation.z = -flap;
+          }
+          var swayAmp = self.currentEnvId === 'rainy_city' ? 0.085 : 0.032;
+          for (var sti = 0; sti < self.swayTrees.length; sti++) {
+            var tr = self.swayTrees[sti];
+            tr.rotation.z = Math.sin(self.clock * 2.1 + tr.userData.swayPhase) * swayAmp;
+          }
+          for (var fli = 0; fli < self.festLights.length; fli++) {
+            var fl = self.festLights[fli];
+            var fs = 0.85 + Math.sin(self.clock * 4.5 + fli * 0.9) * 0.30;
+            fl.scale.setScalar(fs);
+          }
+          for (var rpi = 0; rpi < self.rainRipples.length; rpi++) {
+            var rpObj = self.rainRipples[rpi];
+            rpObj.userData.t = (rpObj.userData.t + dt * 1.45) % 1;
+            var rt = rpObj.userData.t;
+            rpObj.scale.set(0.5 + rt * 2.8, 0.5 + rt * 2.8, 1);
+            rpObj.material.opacity = (1 - rt) * 0.52;
+          }
+        }
+
         var lf = Math.min(1, dt * 18);
         Object.keys(self.vehicleMeshes).forEach(function (id) {
           var entry = self.vehicleMeshes[id];
@@ -1852,9 +2097,13 @@
           }
         });
 
-        // Pulse hero car golden floor halo for unmistakable target clarity
+        // Pulse hero car golden floor halo & bobbing chevron beacon for instant target clarity!
         if (self.heroHalo && !self.reduceMotion) {
-          self.heroHalo.material.opacity = 0.38 + Math.sin(self.clock * 4.5) * 0.14;
+          self.heroHalo.material.opacity = 0.42 + Math.sin(self.clock * 4.5) * 0.16;
+        }
+        if (self.heroBeacon && !self.reduceMotion) {
+          self.heroBeacon.position.y = 1.56 + Math.sin(self.clock * 5.2) * 0.16;
+          self.heroBeacon.rotation.y += dt * 2.4;
         }
 
         // Expanding soundwave / unlock rings
@@ -1875,8 +2124,12 @@
 
         var flash = Math.sin(self.clock * 11) > 0;
         for (var li = 0; li < self.lightbars.length; li++) {
-          self.lightbars[li].red.emissiveIntensity = flash ? 1.8 : 0.15;
-          self.lightbars[li].blue.emissiveIntensity = flash ? 0.15 : 1.8;
+          self.lightbars[li].red.emissiveIntensity = flash ? 1.9 : 0.15;
+          self.lightbars[li].blue.emissiveIntensity = flash ? 0.15 : 1.9;
+        }
+        for (var shi = 0; shi < self.strobeHalos.length; shi++) {
+          self.strobeHalos[shi].color.setHex(flash ? 0xef4444 : 0x3b82f6);
+          self.strobeHalos[shi].opacity = 0.22 + Math.abs(Math.sin(self.clock * 11)) * 0.14;
         }
 
         if (self.exitArrowMesh) {

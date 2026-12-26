@@ -36,7 +36,7 @@ function test(name, fn) {
 
 test('Level count is exactly 150 and schema version is 4', () => {
   assert.strictEqual(Levels.getCount(), 150);
-  assert.strictEqual(Config.APP_VERSION, '5.0.0');
+  assert.strictEqual(Config.APP_VERSION, '5.1.0');
   assert.strictEqual(Config.SCHEMA_VERSION, 4);
 });
 
@@ -45,25 +45,28 @@ test('Creator watermark is configured for Sushant Pandey', () => {
   assert.ok(Config.WATERMARK_TEXT.includes('Sushant Pandey'));
 });
 
-test('Exactly 8 distinct consolidated V4.0 game modes with enforced rules', () => {
-  assert.strictEqual(Config.GAME_MODES.length, 8);
+test('Exactly 5 distinct focused V5.1.0 game modes with enforced rules', () => {
+  assert.strictEqual(Config.GAME_MODES.length, 5);
   const ids = Config.GAME_MODES.map(m => m.id);
-  assert.strictEqual(new Set(ids).size, 8);
-  ['classic', 'extreme', 'time_attack', 'indian_city', 'emergency', 'monsoon', 'night_drive', 'daily'].forEach(id => {
+  assert.strictEqual(new Set(ids).size, 5);
+  ['classic', 'extreme', 'time_attack', 'emergency', 'monsoon_night'].forEach(id => {
     assert.ok(ids.includes(id), `Missing mode ${id}`);
   });
 
   SaveMgr._resetMemoryStore(); SaveMgr.load();
   Game.startMode('time_attack');
   assert.ok(Game.timeRemaining > 0);
-  const expired = Game.tickTimer(60);
+  const expired = Game.tickTimer(120);
   assert.strictEqual(expired, true);
   assert.strictEqual(Game.state, 'failed');
   assert.strictEqual(Game.failReason, 'time');
 
   Game.startMode('extreme');
-  assert.ok(Game.currentLevel.id >= 66);
-  assert.strictEqual(Game.undoLimit, 3);
+  assert.ok(Game.currentLevel.id >= 91);
+  assert.strictEqual(Game.undoLimit, 2);
+
+  Game.startMode('monsoon_night');
+  assert.ok(['rainy_city', 'coastal_night', 'festival_city'].includes(Game.currentLevel.environment));
 });
 
 test('4 graphics quality presets (low, medium, high, ultra) exist', () => {
@@ -92,7 +95,7 @@ test('All 150 levels pass validation, uniqueness, and live JS BFS solvability', 
     assert.strictEqual(sigs.has(sig), false, `Duplicate layout at Level ${lv.id}`);
     sigs.add(sig);
 
-    const sol = Solver.solve(lv.vehicles, lv.gridSize, lv.exitRow, 45000);
+    const sol = Solver.solve(lv.vehicles, lv.gridSize, lv.exitRow, 65000);
     assert.strictEqual(sol.solvable, true, `Level ${lv.id} unsolvable in JS BFS!`);
     assert.strictEqual(sol.optimalMoves, lv.optimalMoves, `Level ${lv.id} optimalMoves mismatch (solver=${sol.optimalMoves}, saved=${lv.optimalMoves})`);
     assert.ok(sol.firstMove, `Level ${lv.id} missing firstMove`);
@@ -103,21 +106,16 @@ test('All 150 levels pass validation, uniqueness, and live JS BFS solvability', 
   }
 });
 
-test('Difficulty progression strictly ascends from Easy (L1-10) to Extreme (L91-100)', () => {
-  const avg = (a, b) => {
-    const arr = Levels.getAll().filter(l => l.id >= a && l.id <= b).map(l => l.optimalMoves);
-    return arr.reduce((s, x) => s + x, 0) / arr.length;
-  };
-  const a1 = avg(1, 10), a2 = avg(11, 20), a3 = avg(21, 35), a4 = avg(36, 50);
-  const a5 = avg(51, 65), a6 = avg(66, 80), a7 = avg(81, 90), a8 = avg(91, 100);
-  assert.ok(a1 < a2, `L1-10 (${a1}) should be easier than L11-20 (${a2})`);
-  assert.ok(a2 < a3, `L11-20 (${a2}) should be easier than L21-35 (${a3})`);
-  assert.ok(a3 <= a4, `L21-35 (${a3}) should be <= L36-50 (${a4})`);
-  assert.ok(a4 <= a5, `L36-50 (${a4}) should be <= L51-65 (${a5})`);
-  assert.ok(a5 <= a6, `L51-65 (${a5}) should be <= L66-80 (${a6})`);
-  assert.ok(a6 <= a7, `L66-80 (${a6}) should be <= L81-90 (${a7})`);
-  assert.ok(a7 <= a8, `L81-90 (${a7}) should be <= L91-100 (${a8})`);
-  assert.ok(a8 >= 10, `Extreme tier avg (${a8}) must be genuinely challenging!`);
+test('Difficulty progression strictly ascends 1 -> 150 with ZERO inversions!', () => {
+  const all = Levels.getAll();
+  for (let i = 1; i < all.length; i++) {
+    assert.ok(
+      all[i].optimalMoves >= all[i - 1].optimalMoves,
+      `Inversion at Level ${all[i].id}: opt=${all[i].optimalMoves} < Level ${all[i - 1].id} opt=${all[i - 1].optimalMoves}`
+    );
+  }
+  assert.ok(all[0].optimalMoves >= 3, `L1 should be >= 3 moves, got ${all[0].optimalMoves}`);
+  assert.ok(all[all.length - 1].optimalMoves >= 18, `L150 finale should be >= 18 moves, got ${all[all.length - 1].optimalMoves}`);
 });
 
 test('All 8 environments & 6 difficulty ratings exist', () => {
@@ -155,7 +153,7 @@ test('Strict sequential progression blocks skipping locked levels & resists tamp
 
 test('Full gameplay solve simulation of Levels 1, 5, 12, and 25 via GameManager', () => {
   SaveMgr._resetMemoryStore(); SaveMgr.load();
-  const openMode = Config.GAME_MODES.find(m => m.id === 'indian_city');
+  const openMode = Config.GAME_MODES.find(m => m.id === 'emergency');
   for (const id of [1, 5, 12, 25]) {
     const lr = Game.loadLevelById(id, openMode);
     assert.strictEqual(lr.ok, true);
@@ -167,6 +165,11 @@ test('Full gameplay solve simulation of Levels 1, 5, 12, and 25 via GameManager'
       const mv = Game.moveVehicle(h.hint.vehicleId, h.hint.toX, h.hint.toY);
       assert.strictEqual(mv.ok, true);
       assert.strictEqual(mv.moved, true);
+      if (mv.blockedBySignal) {
+        Game.toggleSignal();
+        assert.strictEqual(Game.completeSignalExit(), true);
+        break;
+      }
     }
     assert.strictEqual(Game.state, 'exiting', `Level ${id} did not reach exiting state`);
     const win = Game.finalizeWin();
@@ -190,7 +193,7 @@ test('Collision clamping prevents overlap and wrong-axis movement', () => {
 
 test('Undo, Undo Limit, and Restart work accurately', () => {
   SaveMgr._resetMemoryStore(); SaveMgr.load();
-  const openMode = Config.GAME_MODES.find(m => m.id === 'indian_city');
+  const openMode = Config.GAME_MODES.find(m => m.id === 'emergency');
   Game.loadLevelById(2, openMode);
   const v = Game.vehicles.find(x => {
     if (x.isTarget) return false;
@@ -210,7 +213,7 @@ test('Undo, Undo Limit, and Restart work accurately', () => {
   Game.restart();
   assert.strictEqual(Game.moves, 0);
 
-  // Explicitly test Extreme Mode 3-undo cap
+  // Explicitly test Extreme Mode 2-undo cap
   const extremeMode = Config.GAME_MODES.find(m => m.id === 'extreme');
   Game.loadLevelById(95, extremeMode);
   const mvCar = Game.vehicles.find(x => {
@@ -220,7 +223,7 @@ test('Undo, Undo Limit, and Restart work accurately', () => {
   });
   const bb = Game.getSlideBounds(mvCar.id);
   const pA = bb.min, pB = bb.max;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 2; i++) {
     const cur = mvCar.dir === 'H' ? mvCar.x : mvCar.y;
     const nxt = cur === pA ? pB : pA;
     Game.moveVehicle(mvCar.id, mvCar.dir === 'H' ? nxt : mvCar.x, mvCar.dir === 'V' ? nxt : mvCar.y);
@@ -229,7 +232,7 @@ test('Undo, Undo Limit, and Restart work accurately', () => {
   const curFinal = mvCar.dir === 'H' ? mvCar.x : mvCar.y;
   const nxtFinal = curFinal === pA ? pB : pA;
   Game.moveVehicle(mvCar.id, mvCar.dir === 'H' ? nxtFinal : mvCar.x, mvCar.dir === 'V' ? nxtFinal : mvCar.y);
-  assert.strictEqual(Game.undo().ok, false, '4th undo must be blocked by Extreme 3-undo limit!');
+  assert.strictEqual(Game.undo().ok, false, '3rd undo must be blocked by Extreme 2-undo limit!');
 });
 
 test('Move limit triggers failed state and allows Undo recovery', () => {

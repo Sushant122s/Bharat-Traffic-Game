@@ -1,10 +1,10 @@
-/* Bharat Traffic Escape v4.0 - Config, 18 Indian Vehicles, 8 Environments, 8 Core Modes */
+/* Bharat Traffic Escape v5.1.0 - Config, 18 Indian Vehicles, 8 Environments, 5 Focused Modes */
 (function (root) {
   'use strict';
 
   var GameConfig = {
     APP_NAME: 'Bharat Traffic Escape',
-    APP_VERSION: '5.0.0',
+    APP_VERSION: '5.1.0',
     CREATOR_NAME: 'Sushant Pandey',
     WATERMARK_TEXT: 'Created by Sushant Pandey',
     PACKAGE_ID: 'com.bharattrafficescape.game',
@@ -57,16 +57,13 @@
       { id: 'scooter', name: 'Scooter', cat: '2-Wheeler', len: 2, color: '#38bdf8', price: 180, desc: 'Step-through urban scooter for tight lanes' }
     ],
 
-    /* EXACTLY 8 Distinct Core Game Modes (V4.0 Consolidation) */
+    /* EXACTLY 5 Distinct Focused Game Modes (v5.1.0 Consolidation — Daily lives on Home dock) */
     GAME_MODES: [
-      { id: 'classic', name: 'Classic Traffic Puzzle', cat: 'Core', desc: 'Strict sequential progression across all 150 verified levels', color: '#f97316', badge: '150 LVL', coinMult: 1.0, undo: true, undoLimit: 0, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: true, minLv: 1, maxLv: 150 },
-      { id: 'extreme', name: 'Extreme Challenge', cat: 'Challenge', desc: 'Expert, Master & Extreme jams (L66–150) • Max 3 Undos', color: '#991b1b', badge: 'EXTREME', coinMult: 2.5, undo: true, undoLimit: 3, hints: true, timeSec: 0, moveMode: 'plus1', envOverride: null, chain: 1, strictProgression: false, minLv: 66, maxLv: 150 },
-      { id: 'time_attack', name: 'Time Attack', cat: 'Timed', desc: 'Beat the strict 45-second countdown before jam locks!', color: '#ef4444', badge: '45 SEC', coinMult: 1.8, undo: true, undoLimit: 5, hints: true, timeSec: 45, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: false, minLv: 11, maxLv: 65 },
-      { id: 'indian_city', name: 'Indian City Traffic', cat: 'World', desc: 'Dense city, Mumbai & Delhi roads with mixed traffic', color: '#d97706', badge: 'BHARAT', coinMult: 1.3, undo: true, undoLimit: 0, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: false, minLv: 1, maxLv: 35 },
-      { id: 'emergency', name: 'Emergency Rescue', cat: 'Special', desc: 'Ambulance, Police & Fire Engine routes + live signals', color: '#e11d48', badge: 'SIREN', coinMult: 2.0, undo: true, undoLimit: 5, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: false, fixedList: [22, 28, 34, 44, 52, 58, 66, 74, 78, 82, 88, 92, 94, 96, 100] },
-      { id: 'monsoon', name: 'Monsoon Challenge', cat: 'Weather', desc: 'Heavy & light rain, wet asphalt & mist visibility', color: '#0284c7', badge: 'RAIN', coinMult: 1.7, undo: true, undoLimit: 5, hints: true, timeSec: 0, moveMode: 'normal', envOverride: 'rainy_city', chain: 1, strictProgression: false, minLv: 61, maxLv: 72 },
-      { id: 'night_drive', name: 'Night Drive', cat: 'Weather', desc: 'Night city skyline, streetlights & headlight beams', color: '#1d4ed8', badge: 'NIGHT', coinMult: 1.8, undo: true, undoLimit: 5, hints: true, timeSec: 0, moveMode: 'normal', envOverride: 'coastal_night', chain: 1, strictProgression: false, minLv: 73, maxLv: 85 },
-      { id: 'daily', name: 'Daily Brain Challenge', cat: 'Core', desc: 'Rotating daily puzzle • Bonus coins & streak tracking', color: '#0ea5e9', badge: 'DAILY', coinMult: 1.6, undo: true, undoLimit: 0, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: false, isDaily: true }
+      { id: 'classic', name: 'Classic Escape', cat: 'Core', desc: '150 strictly ascending puzzles (L1 → L150) across all 8 Indian cities', color: '#f97316', badge: '150 LVL', coinMult: 1.0, undo: true, undoLimit: 0, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: true, minLv: 1, maxLv: 150 },
+      { id: 'extreme', name: 'Extreme Jam', cat: 'Challenge', desc: 'Hardest Master & Extreme jams (L91–150) • Tight moves & max 2 Undos', color: '#991b1b', badge: 'EXTREME', coinMult: 3.0, undo: true, undoLimit: 2, hints: true, timeSec: 0, moveMode: 'plus1', envOverride: null, chain: 1, strictProgression: false, minLv: 91, maxLv: 150 },
+      { id: 'time_attack', name: 'Time Attack', cat: 'Timed', desc: 'Beat the strict countdown clock scaled to optimal moves!', color: '#ef4444', badge: 'TIMED', coinMult: 2.0, undo: true, undoLimit: 4, hints: true, timeSec: 45, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: false, minLv: 15, maxLv: 90 },
+      { id: 'emergency', name: 'Emergency Rescue', cat: 'Special', desc: 'Ambulance, Police & Fire Engine clearance with live Traffic Signals', color: '#e11d48', badge: 'SIREN', coinMult: 2.2, undo: true, undoLimit: 4, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: false, onlyEmergencyOrSignal: true, minLv: 10, maxLv: 150 },
+      { id: 'monsoon_night', name: 'Monsoon & Night', cat: 'Weather', desc: 'Rainy wet puddles, bright headlights & glowing night skyline jams', color: '#0284c7', badge: 'WEATHER', coinMult: 2.0, undo: true, undoLimit: 4, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: false, onlyWeatherEnvs: ['rainy_city', 'coastal_night', 'festival_city'], minLv: 20, maxLv: 150 }
     ],
 
     WEEKLY_MISSIONS: [

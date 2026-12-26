@@ -16,7 +16,10 @@
     if (mode.fixedList && mode.fixedList.length) return mode.fixedList.slice();
     var all = Levels.getAll();
     var pool = all.filter(function (l) {
-      return l.id >= (mode.minLv || 1) && l.id <= (mode.maxLv || all.length);
+      if (l.id < (mode.minLv || 1) || l.id > (mode.maxLv || all.length)) return false;
+      if (mode.onlyEmergencyOrSignal) return !!(l.hasSignal || l.missionType === 'emergency');
+      if (mode.onlyWeatherEnvs) return mode.onlyWeatherEnvs.indexOf(l.environment) >= 0;
+      return true;
     }).map(function (l) { return l.id; });
     if (!pool.length) pool = [1];
     // Deterministic-friendly shuffle for chain modes
@@ -125,7 +128,9 @@
       this.activeHint = null;
       this.hintUsedThisLevel = false;
       this.lastResult = null;
-      if (!keepTimer) this.timeRemaining = mode.timeSec || 0;
+      if (!keepTimer) {
+        this.timeRemaining = mode.timeSec ? Math.max(mode.timeSec, Math.min(110, (cloned.optimalMoves || 8) * 4)) : 0;
+      }
       this._emit();
       return { ok: true, level: this.currentLevel, mode: mode };
     },
@@ -143,7 +148,7 @@
     loadDailyLevel: function (dateStr) {
       var d = dateStr || (SaveMgr && typeof SaveMgr.getTodayStr === 'function' ? SaveMgr.getTodayStr() : undefined);
       var lv = Levels.getDailyLevel(d);
-      var dailyMode = Config.GAME_MODES.find(function (m) { return m.id === 'daily'; }) || Config.GAME_MODES[0];
+      var dailyMode = { id: 'daily', name: 'Daily Challenge', coinMult: 1.8, undo: true, undoLimit: 0, hints: true, timeSec: 0, moveMode: 'normal', strictProgression: false, isDaily: true };
       return this.loadLevel(lv, dailyMode, false);
     },
 
@@ -262,7 +267,8 @@
     },
 
     completeSignalExit: function () {
-      if (!this.currentLevel || this.state !== 'playing') return false;
+      if (!this.currentLevel || this.state !== 'playing' || !this.signalOpen) return false;
+      if (!Solver.canTargetExit(this.vehicles, this.currentLevel.gridSize, this.currentLevel.exitRow)) return false;
       SaveMgr.data.stats.totalCarsCleared += this.vehicles.length;
       this.state = 'exiting';
       this._emit();

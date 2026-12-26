@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.1.0] — 2026-12-26 *(Grandmaster Realism & Live World Edition — Live OTA)*
+### Changed & Added
+- **ALL 150 Levels Redefined & Strictly Ascending (ZERO Inversions):** Eliminated all 33 previous difficulty dips so **every single level from L1 to L150 is strictly non-decreasing in optimal BFS moves** (`opt[i] <= opt[i+1]`), with much tougher Master/Extreme jams, tighter move limits, and signals/locks concentrated across harder tiers.
+- **Consolidated Game Modes (8 → 5 Focused Modes):** Clean, distinct mode hub: *Classic Escape (150 LVL)*, *Extreme Jam (L91–150, Max 2 Undos)*, *Time Attack (Dynamic Countdown)*, *Emergency Rescue (Signals & Priority)*, and *Monsoon & Night (Wet Roads & Headlights)*. Daily Challenge lives cleanly on the Home bottom bar.
+- **LIVE World Animations:** Continuous outer-road moving Indian traffic (cars & auto-rickshaws), gliding birds across sunlit skies, swaying trees & palms (stronger during Monsoon!), twinkling festival fairy lights, expanding rain splash ripples on wet asphalt, pulsing red/blue emergency strobe ground washes, and a bobbing golden 3D target beacon above your hero car.
+- **Graphics Realism, Clarity & Night Visibility Overhaul:**
+  - True **seamless toroidal noise** in `terrain_grass.png` — completely eliminated visible ground tile seams!
+  - Brighter high-contrast Night & Monsoon asphalt, luminous LED cat-eye road studs, glowing streetlamp light pools, and real **`emissiveMap` glowing windows** on night skyscrapers and *UTSAV BAZAAR* storefronts!
+  - Added outer perimeter avenue with dashed lanes, corner bollards, distant horizon skyline silhouettes, and roadside *CHAI TAPRI* stall.
+  - Clearer night vehicle paint pop + clearer lock tip wording (`"slide X other car(s) to unlock!"`).
+- **E2E Verification Fix:** Added `.jpg` MIME type in `scripts/verify_in_browser.cjs` so real 2K equirectangular skybox panoramas render inside headless Chromium screenshots.
+
 ## [5.0.0] — 2026-12-26 *(Large-Scale Studio Asset Edition — Live OTA)*
 ### Added
 - **Real High-Resolution Studio PBR Textures (`textures/`):** 1024×1024 seamless asphalt albedo, normal & roughness maps (City, Highway, Rain Puddles, Night, Village), interlocking Indian concrete paver blocks (`albedo` + `normal`), lush grass terrain, and architectural facades with original Indian Bazaar shopfronts (*CHAI WALA*, *BHARAT BAKERY*, *MASALA MART*, *UTSAV BAZAAR*, *KISAN STORE*).

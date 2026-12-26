@@ -207,7 +207,7 @@
       if ($('menu-stars-val')) $('menu-stars-val').textContent = stars + '/' + maxStars;
       if ($('levels-stars-val')) $('levels-stars-val').textContent = stars + '/' + maxStars;
       if ($('menu-next-lvl-tag')) {
-        $('menu-next-lvl-tag').textContent = (GameConfig.GAME_MODES ? GameConfig.GAME_MODES.length : 8) + ' MODES';
+        $('menu-next-lvl-tag').textContent = (GameConfig.GAME_MODES ? GameConfig.GAME_MODES.length : 5) + ' MODES';
       }
       if ($('lbl-menu-play') && window.I18n) {
         $('lbl-menu-play').textContent = I18n.t('play', 'Play Modes');
@@ -353,13 +353,13 @@
 
       if ($('hud-tip')) {
         if (lv.hasSignal && !snap.signalOpen) {
-          $('hud-tip').textContent = 'Signal is RED! Switch Signal GREEN to exit!';
+          $('hud-tip').textContent = '🚦 Signal is RED! Tap SIGNAL to turn GREEN!';
           $('hud-tip').style.display = 'inline-block';
         } else if (snap.lockMovesLeft > 0 && lv.lockedVehicleId) {
-          $('hud-tip').textContent = lv.lockedVehicleId + ' is locked! Make ' + snap.lockMovesLeft + ' move(s) to unlock.';
+          $('hud-tip').textContent = '🔒 Locked vehicle — slide ' + snap.lockMovesLeft + ' other car(s) to unlock!';
           $('hud-tip').style.display = 'inline-block';
         } else if (lv.id === 1 && snap.moves === 0) {
-          $('hud-tip').textContent = 'Slide the blocking vehicle clear, then your car exits →!';
+          $('hud-tip').textContent = 'Slide blocking vehicles clear, then drive your orange car → EXIT!';
           $('hud-tip').style.display = 'inline-block';
         } else if (lv.id === 2 && snap.moves === 0) {
           $('hud-tip').textContent = 'Clear vertical blockers to free your hero car!';

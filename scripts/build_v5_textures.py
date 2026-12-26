@@ -22,6 +22,7 @@ RNG = np.random.default_rng(20261226)
 
 
 def fbm_noise(h, w, octaves=5, seed=0):
+    """TRUE SEAMLESS (toroidally tileable) FBM noise — zero visible seams when tiled!"""
     rng = np.random.default_rng(seed)
     acc = np.zeros((h, w), dtype=np.float32)
     amp = 0.5
@@ -31,7 +32,17 @@ def fbm_noise(h, w, octaves=5, seed=0):
         gh = max(2, min(h, freq))
         gw = max(2, min(w, int(freq * w / h)))
         grid = rng.random((gh, gw), dtype=np.float32)
-        layer = np.array(Image.fromarray((grid * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), dtype=np.float32) / 255.0
+        # Wrap-pad by 1 cell on every border before bicubic upsampling so edges match seamlessly!
+        pad = np.pad(grid, 1, mode="wrap")
+        up_h = int(round(h * (gh + 2) / gh))
+        up_w = int(round(w * (gw + 2) / gw))
+        full = np.array(
+            Image.fromarray((pad * 255).astype(np.uint8)).resize((up_w, up_h), Image.BICUBIC),
+            dtype=np.float32,
+        ) / 255.0
+        off_y = (up_h - h) // 2
+        off_x = (up_w - w) // 2
+        layer = full[off_y:off_y + h, off_x:off_x + w]
         acc += layer * amp
         tot += amp
         amp *= 0.5
@@ -75,45 +86,47 @@ def build_asphalt_set(name, base_rgb, wet=False, exit_tint=(251, 191, 36), arrow
     # Subtle checkerboard road tile tone for crisp puzzle readability
     yy, xx = np.mgrid[0:S, 0:S]
     checker = ((xx // step) + (yy // step)) % 2 == 0
-    rgb[checker] += 7.0
-    rgb[~checker] -= 5.0
+    rgb[checker] += 10.0
+    rgb[~checker] -= 6.0
 
     # Natural dark tire wear tracks along horizontal exit row
     ey_mid = int(2.5 * step)
     for off in (-int(step * 0.22), int(step * 0.22)):
         track = np.exp(-((yy - (ey_mid + off)) ** 2) / (2.0 * (16.0 ** 2)))
-        rgb -= (track[:, :, None] * 14.0)
+        rgb -= (track[:, :, None] * 12.0)
 
-    # Subtle exit puddle darkening
-    rough = np.full((S, S), 0.68 if wet else 0.86, dtype=np.float32)
+    # Subtle exit puddle darkening (balanced so dark cars stay crisp & readable!)
+    rough = np.full((S, S), 0.58 if wet else 0.84, dtype=np.float32)
     if wet:
         puddles = fbm_noise(S, S, octaves=4, seed=seed + 99)
-        pmask = np.clip((puddles - 0.50) * 6.0, 0.0, 1.0)
-        rgb *= (1.0 - pmask[:, :, None] * 0.28)
-        rgb[:, :, 2] += pmask * 16.0
-        rough = rough * (1.0 - pmask) + 0.08 * pmask
+        pmask = np.clip((puddles - 0.52) * 5.0, 0.0, 1.0)
+        rgb *= (1.0 - pmask[:, :, None] * 0.16)
+        rgb[:, :, 2] += pmask * 26.0
+        rgb[:, :, 1] += pmask * 10.0
+        rough = rough * (1.0 - pmask) + 0.12 * pmask
     else:
         rough += (h - 0.5) * 0.14
 
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
     dr = ImageDraw.Draw(img, "RGBA")
 
-    # Subtle exit lane tint
-    dr.rectangle([0, 2 * step, S, 3 * step], fill=(exit_tint[0], exit_tint[1], exit_tint[2], 36))
+    # Clear high-contrast exit lane tint
+    dr.rectangle([0, 2 * step, S, 3 * step], fill=(exit_tint[0], exit_tint[1], exit_tint[2], 54))
 
-    # Crisp painted lane grid lines
+    # Crisp painted lane grid lines (high contrast on both Day & Night!)
+    grid_alpha = 112 if wet else 84
     for k in range(GRID + 1):
         p = k * step
-        dr.line([(p, 0), (p, S)], fill=(255, 255, 255, 58), width=3)
-        dr.line([(0, p), (S, p)], fill=(255, 255, 255, 58), width=3)
+        dr.line([(p, 0), (p, S)], fill=(241, 245, 249, grid_alpha), width=4)
+        dr.line([(0, p), (S, p)], fill=(241, 245, 249, grid_alpha), width=4)
 
-    # Dashed golden exit centerline + chevrons
-    for dx in range(28, 920, 72):
-        dr.line([(dx, ey_mid), (dx + 38, ey_mid)], fill=(exit_tint[0], exit_tint[1], exit_tint[2], 235), width=10)
+    # Dashed golden/cyan exit centerline + crisp chevrons
+    for dx in range(24, 920, 68):
+        dr.line([(dx, ey_mid), (dx + 38, ey_mid)], fill=(exit_tint[0], exit_tint[1], exit_tint[2], 250), width=12)
     for ax in range(110, 880, 175):
-        pts = [(ax, ey_mid - 30), (ax + 30, ey_mid), (ax, ey_mid + 30),
-               (ax + 18, ey_mid + 30), (ax + 48, ey_mid), (ax + 18, ey_mid - 30)]
-        dr.polygon(pts, fill=(arrow_rgb[0], arrow_rgb[1], arrow_rgb[2], 95))
+        pts = [(ax, ey_mid - 32), (ax + 32, ey_mid), (ax, ey_mid + 32),
+               (ax + 20, ey_mid + 32), (ax + 52, ey_mid), (ax + 20, ey_mid - 32)]
+        dr.polygon(pts, fill=(arrow_rgb[0], arrow_rgb[1], arrow_rgb[2], 140))
 
     # Zebra crossing at exit threshold
     for z in range(4):
@@ -154,14 +167,14 @@ def build_pavers_and_grass():
         os.path.join(OUT_DIR, "plaza_pavers_normal.png"), optimize=True
     )
 
-    # Lush Indian park grass texture
+    # Lush Indian park grass texture (seamless, rich natural tonal variation)
     gn = fbm_noise(S, S, octaves=5, seed=77)
-    gm = RNG.normal(0.0, 0.05, (S, S)).astype(np.float32)
+    gm = RNG.normal(0.0, 0.035, (S, S)).astype(np.float32)
     g = np.clip(gn + gm, 0.0, 1.0)
     grass = np.zeros((S, S, 3), dtype=np.float32)
-    grass[:, :, 0] = 56 + 68 * g
-    grass[:, :, 1] = 126 + 76 * g
-    grass[:, :, 2] = 48 + 42 * g
+    grass[:, :, 0] = 66 + 44 * g
+    grass[:, :, 1] = 132 + 48 * g
+    grass[:, :, 2] = 56 + 28 * g
     Image.fromarray(np.clip(grass, 0, 255).astype(np.uint8)).save(
         os.path.join(OUT_DIR, "terrain_grass.png"), optimize=True
     )
@@ -312,11 +325,11 @@ def build_splash_backdrop():
 
 def main():
     print("Building V5.0.0 Studio PBR Asphalt Textures...")
-    build_asphalt_set("city", (74, 83, 96), wet=False, exit_tint=(251, 191, 36), seed=11)
-    build_asphalt_set("highway", (66, 73, 84), wet=False, exit_tint=(250, 204, 21), seed=22)
-    build_asphalt_set("rain", (48, 58, 74), wet=True, exit_tint=(56, 189, 248), arrow_rgb=(125, 211, 252), seed=33)
-    build_asphalt_set("night", (36, 46, 63), wet=True, exit_tint=(56, 189, 248), arrow_rgb=(125, 211, 252), seed=44)
-    build_asphalt_set("village", (118, 102, 82), wet=False, exit_tint=(254, 240, 138), seed=55)
+    build_asphalt_set("city", (82, 92, 108), wet=False, exit_tint=(251, 191, 36), seed=11)
+    build_asphalt_set("highway", (74, 82, 96), wet=False, exit_tint=(250, 204, 21), seed=22)
+    build_asphalt_set("rain", (62, 76, 98), wet=True, exit_tint=(56, 189, 248), arrow_rgb=(186, 230, 253), seed=33)
+    build_asphalt_set("night", (66, 80, 108), wet=True, exit_tint=(56, 189, 248), arrow_rgb=(224, 242, 254), seed=44)
+    build_asphalt_set("village", (128, 112, 90), wet=False, exit_tint=(254, 240, 138), seed=55)
 
     print("Building Interlocking Pavers & Lush Grass...")
     build_pavers_and_grass()
