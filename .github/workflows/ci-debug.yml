@@ -87,6 +87,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: v42-gameplay-screenshots
-          path: store_assets/screenshots/v42_*.png
+          path: |
+            store_assets/screenshots/v42_*.png
+            store_assets/screenshots/v57_*.png
           if-no-files-found: ignore
           retention-days: 14

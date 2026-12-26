@@ -135,12 +135,12 @@
         cabin.position.set(-0.08, 0.84, 0);
         var win = new THREE.Mesh(new THREE.BoxGeometry(L * 0.52, 0.26, W * 0.90), glassMat);
         win.position.set(-0.08, 0.83, 0);
-        var stripe = new THREE.Mesh(new THREE.BoxGeometry(L * 0.94, 0.03, 0.16), new THREE.MeshBasicMaterial({ color: accent }));
-        stripe.position.set(0, 1.03, 0);
-        var tStripe = new THREE.Mesh(new THREE.BoxGeometry(L * 0.50, 0.034, 0.08), new THREE.MeshBasicMaterial({ color: trim }));
-        tStripe.position.set(-0.08, 1.036, 0);
-        var fin = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 4), darkMat);
-        fin.position.set(-0.55, 1.08, 0);
+        var stripe = new THREE.Mesh(new THREE.BoxGeometry(L * 0.54, 0.028, 0.14), new THREE.MeshBasicMaterial({ color: accent }));
+        stripe.position.set(-0.08, 1.03, 0);
+        var tStripe = new THREE.Mesh(new THREE.BoxGeometry(L * 0.52, 0.032, 0.06), new THREE.MeshBasicMaterial({ color: trim }));
+        tStripe.position.set(-0.08, 1.034, 0);
+        var fin = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.12, 4), darkMat);
+        fin.position.set(-0.46, 1.07, 0);
         g.add(cabin, win, stripe, tStripe, fin);
       } else {
         var winB = new THREE.Mesh(new THREE.BoxGeometry(L * 0.90, 0.32, W * 1.03), glassMat);
