@@ -4,7 +4,7 @@
 
   var GameConfig = {
     APP_NAME: 'Bharat Traffic Escape',
-    APP_VERSION: '5.5.0',
+    APP_VERSION: '5.6.0',
     CREATOR_NAME: 'Sushant Pandey',
     WATERMARK_TEXT: 'Created by Sushant Pandey',
     PACKAGE_ID: 'com.bharattrafficescape.game',
@@ -113,13 +113,22 @@
 
     SPIN_PRIZES: [
       { id: 'c50', label: '+50 ₹', color: '#0284c7', kind: 'coins', amount: 50 },
-      { id: 'crane', label: 'Crane Lift', color: '#f97316', kind: 'powerup', pu: 'crane', amount: 1 },
+      { id: 'crane', label: 'Crane', color: '#f97316', kind: 'powerup', pu: 'crane', amount: 1 },
       { id: 'c120', label: '+120 ₹', color: '#16a34a', kind: 'coins', amount: 120 },
       { id: 'freeze', label: 'Freeze', color: '#06b6d4', kind: 'powerup', pu: 'freeze', amount: 1 },
       { id: 'c200', label: '+200 ₹', color: '#7c3aed', kind: 'coins', amount: 200 },
-      { id: 'green', label: 'Free Green', color: '#22c55e', kind: 'powerup', pu: 'green', amount: 1 },
+      { id: 'green', label: 'Green', color: '#22c55e', kind: 'powerup', pu: 'green', amount: 1 },
       { id: 'c80', label: '+80 ₹', color: '#d97706', kind: 'coins', amount: 80 },
       { id: 'jackpot', label: '500 ₹ ★', color: '#e11d48', kind: 'coins', amount: 500 }
+    ],
+
+    PLAYER_RANKS: [
+      { level: 1, title: 'Street Rookie', minXp: 0, bonus: 0 },
+      { level: 2, title: 'Auto Ustad', minXp: 150, bonus: 150 },
+      { level: 3, title: 'Signal Inspector', minXp: 400, bonus: 220 },
+      { level: 4, title: 'Flyover Boss', minXp: 800, bonus: 300 },
+      { level: 5, title: 'Traffic King', minXp: 1400, bonus: 420 },
+      { level: 6, title: 'Bharat Legend', minXp: 2400, bonus: 600 }
     ],
 
     POWERUPS: [

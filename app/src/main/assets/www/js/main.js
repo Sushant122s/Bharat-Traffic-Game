@@ -89,19 +89,21 @@
             AudioManager.play('engine');
             AudioManager.play('snap');
 
-            // Live 3D Collectible Road Coins pickup!
+            // Live 3D Collectible Road Coins pickup (2X in Fever Mode x4+!)
             if (Scene3D.checkCoinPickup) {
               Scene3D.checkCoinPickup(GameManager.vehicles, function (pt, amt) {
+                var isFever = comboCount >= 4;
+                var earn = isFever ? amt * 2 : amt;
                 runCoins++;
-                SaveManager.data.coins += amt;
-                SaveManager.data.stats.totalCoinsEarned += amt;
+                SaveManager.data.coins += earn;
+                SaveManager.data.stats.totalCoinsEarned += earn;
                 SaveManager.save();
                 AudioManager.play('coin');
-                UIManager.spawnPopup('+' + amt + ' ₹', pt, 'coin');
+                UIManager.spawnPopup((isFever ? '⚡ 2X +' : '+') + earn + ' ₹', pt, isFever ? 'turbo' : 'coin');
               });
             }
 
-            // Live Rush Combo Streak + Rising Musical Pitch Chime!
+            // Live Rush Combo Streak + Rising Musical Pitch Chime + Fever 2x Mode!
             var nowMs = Date.now();
             if (nowMs - lastMoveAt < 4800) comboCount = Math.min(8, comboCount + 1);
             else comboCount = 1;
@@ -111,6 +113,9 @@
             if (AudioManager.playComboChime) AudioManager.playComboChime(comboCount);
             if (comboCount === 3) {
               UIManager.spawnPopup(isHi() ? '🔥 सुपर फ्लो x3!' : '🔥 SUPER FLOW x3!', Scene3D.projectVehicleTop(vid), '');
+            } else if (comboCount === 4) {
+              if (AudioManager.playFeverStart) AudioManager.playFeverStart();
+              UIManager.spawnPopup(isHi() ? '⚡ फीवर 2X कॉइंस!' : '⚡ FEVER MODE! 2X COINS!', Scene3D.projectVehicleTop(vid), 'turbo');
             } else if (comboCount >= 5) {
               AudioManager.play('star');
               UIManager.spawnPopup((isHi() ? '⚡ धमाका x' : '⚡ UNSTOPPABLE x') + comboCount + '!', Scene3D.projectVehicleTop(vid), 'turbo');

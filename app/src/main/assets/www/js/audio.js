@@ -253,6 +253,31 @@
       this.haptic('light');
     },
 
+    playFeverStart: function () {
+      if (!this.sfxEnabled || this.pausedBySystem) return;
+      this._tone(523, 784, 0.14, 'triangle', 0.15, 0);
+      this._tone(659, 988, 0.16, 'triangle', 0.16, 0.08);
+      this._tone(784, 1318, 0.24, 'sine', 0.16, 0.16);
+      this.haptic('medium');
+    },
+
+    playRankUp: function () {
+      if (!this.sfxEnabled || this.pausedBySystem) return;
+      this._tone(523, 523, 0.14, 'triangle', 0.16, 0);
+      this._tone(659, 659, 0.14, 'triangle', 0.16, 0.12);
+      this._tone(784, 784, 0.16, 'triangle', 0.17, 0.24);
+      this._tone(1046, 1046, 0.34, 'sine', 0.20, 0.36);
+      this.haptic('heavy');
+    },
+
+    playChestOpen: function () {
+      if (!this.sfxEnabled || this.pausedBySystem) return;
+      this._tone(392, 587, 0.18, 'triangle', 0.15, 0);
+      this._tone(784, 1175, 0.22, 'sine', 0.18, 0.15);
+      this._tone(1046, 1568, 0.28, 'sine', 0.16, 0.28);
+      this.haptic('heavy');
+    },
+
     play: function (name) {
       if (!this.sfxEnabled || this.pausedBySystem) return;
       switch (name) {

@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.6.0] — 2026-12-26 *(Unstoppable Addiction & Prestige Edition — Live OTA)*
+### Added & Polished
+- **🏆 City Rank & Player XP Level-Up System:** Earn real XP on every win and climb **6 Indian Ranks** (*Street Rookie → Auto Ustad → Signal Inspector → Flyover Boss → Traffic King → Bharat Legend*) with live XP progress bar on the Main Menu and bonus ₹ Rank-Up celebrations (`+150` → `+600 ₹`)!
+- **⚡ Golden Fever 2× Coin Mode (`x4+` Combo):** Hitting a `x4` Rush Combo lights up a radiant golden Fever border, plays a fanfare chime, and **doubles ALL road coin pickups (`2× ₹`)**!
+- **🎁 Mystery Chai Break Chest (Every 5 Wins):** Automatically pops a shaking Golden Treasure Chest modal after every 5th victory for a surprise jackpot (`+180–320 ₹` + random free Power-Up)!
+- **Live Menu Hook Chip & Win Hype Bar:** Keeps players excited with live next-chest / free-spin / next-rank hooks!
+- **Polished Spin Wheel Labels:** Shortened `"Crane Lift"` → `"Crane"` and `"Free Green"` → `"Green"` so every wheel slice is crisp and centered!
+
 ## [5.5.0] — 2026-12-26 *(Lucky Spin Wheel, Bonus Challenges, Metro Train, Police & Victory Card — Live OTA)*
 ### Added
 - **🎡 Daily Lucky Spin Wheel (`#screen-daily`):** Interactive 8-slice spinning wheel with free daily spin for coins, Crane Lift, Time Freeze, Free Green, or **500 ₹ Jackpot!**

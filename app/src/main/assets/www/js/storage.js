@@ -41,6 +41,9 @@
         streak: 0
       },
       dailySpinDate: '',
+      xp: 0,
+      rankLevel: 1,
+      chestWins: 0,
       dailyChallenges: {}, // { "2026-12-25": { completed: true, moves: 9, stars: 3 } }
       settings: {
         musicEnabled: true,
@@ -187,6 +190,9 @@
     if (typeof raw.dailySpinDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dailySpinDate)) {
       out.dailySpinDate = raw.dailySpinDate;
     }
+    out.xp = Math.max(0, Math.min(9999999, parseInt(raw.xp, 10) || 0));
+    out.rankLevel = Math.max(1, Math.min(6, parseInt(raw.rankLevel, 10) || 1));
+    out.chestWins = Math.max(0, Math.min(4, parseInt(raw.chestWins, 10) || 0));
 
     if (raw.dailyChallenges && typeof raw.dailyChallenges === 'object' && !Array.isArray(raw.dailyChallenges)) {
       Object.keys(raw.dailyChallenges).forEach(function (d) {

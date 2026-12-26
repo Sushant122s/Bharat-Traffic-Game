@@ -246,9 +246,11 @@
 
     updateComboBadge: function (combo) {
       var b = $('hud-combo-badge');
+      var fov = $('fever-overlay');
+      if (fov) fov.classList.toggle('active', combo >= 4);
       if (!b) return;
       if (combo >= 2) {
-        b.textContent = '🔥 x' + combo;
+        b.textContent = (combo >= 4 ? '⚡ 2X x' : '🔥 x') + combo;
         b.classList.remove('hidden');
         b.classList.toggle('hot', combo >= 3);
         b.style.animation = 'none';
@@ -257,6 +259,58 @@
       } else {
         b.classList.add('hidden');
       }
+    },
+
+    getRankInfo: function () {
+      var ranks = GameConfig.PLAYER_RANKS || [{ level: 1, title: 'Street Rookie', minXp: 0, bonus: 0 }];
+      var xp = SaveManager.data.xp || 0;
+      var cur = ranks[0], next = null;
+      for (var i = 0; i < ranks.length; i++) {
+        if (xp >= ranks[i].minXp) cur = ranks[i];
+        else { next = ranks[i]; break; }
+      }
+      var pct = next ? Math.max(4, Math.min(100, Math.round(((xp - cur.minXp) / (next.minXp - cur.minXp)) * 100))) : 100;
+      return { cur: cur, next: next, xp: xp, pct: pct, needed: next ? Math.max(0, next.minXp - xp) : 0 };
+    },
+
+    awardXpAndCheckChest: function (xpGain) {
+      var ranks = GameConfig.PLAYER_RANKS || [];
+      var prevLevel = SaveManager.data.rankLevel || 1;
+      SaveManager.data.xp = (SaveManager.data.xp || 0) + xpGain;
+      var info = this.getRankInfo();
+      var rankedUp = null;
+      if (info.cur.level > prevLevel) {
+        SaveManager.data.rankLevel = info.cur.level;
+        if (info.cur.bonus > 0) {
+          SaveManager.data.coins += info.cur.bonus;
+          SaveManager.data.stats.totalCoinsEarned += info.cur.bonus;
+        }
+        rankedUp = info.cur;
+      }
+      SaveManager.data.chestWins = (SaveManager.data.chestWins || 0) + 1;
+      var chestReady = false;
+      if (SaveManager.data.chestWins >= 5) {
+        SaveManager.data.chestWins = 0;
+        chestReady = true;
+      }
+      SaveManager.save();
+      return { info: info, rankedUp: rankedUp, chestReady: chestReady, chestLeft: 5 - SaveManager.data.chestWins };
+    },
+
+    openMysteryChest: function () {
+      var coinRoll = [180, 220, 260, 320][Math.floor(Math.random() * 4)];
+      var puList = ['crane', 'freeze', 'green'];
+      var puPick = puList[Math.floor(Math.random() * puList.length)];
+      var puName = puPick === 'crane' ? 'Crane Lift' : (puPick === 'freeze' ? 'Time Freeze' : 'Free Green');
+      SaveManager.data.coins += coinRoll;
+      SaveManager.data.stats.totalCoinsEarned += coinRoll;
+      if (!SaveManager.data.powerups) SaveManager.data.powerups = { crane: 2, freeze: 2, green: 2 };
+      SaveManager.data.powerups[puPick] = Math.min(99, (SaveManager.data.powerups[puPick] || 0) + 1);
+      SaveManager.save();
+      if (AudioManager.playChestOpen) AudioManager.playChestOpen();
+      if ($('modal-chest')) $('modal-chest').classList.remove('active');
+      showToast('🎉 Jackpot: +' + coinRoll + ' ₹ + 1 ' + puName + '!', 3600);
+      this.refreshAllCounters();
     },
 
     flashTurboOverlay: function () {
@@ -328,6 +382,18 @@
       var daily = RewardManager.getDailyRewardState(SaveManager);
       if ($('menu-daily-badge')) {
         $('menu-daily-badge').classList.toggle('hidden', !daily.canClaim);
+      }
+      // v5.6.0 Live Menu Rank XP Pill & Smart Excitement Hook Chip!
+      var ri = this.getRankInfo();
+      if ($('menu-rank-title')) $('menu-rank-title').textContent = ri.cur.title;
+      if ($('menu-rank-fill')) $('menu-rank-fill').style.width = ri.pct + '%';
+      if ($('menu-rank-xp')) $('menu-rank-xp').textContent = ri.xp + ' XP';
+      if ($('menu-hook-chip')) {
+        var canSpinNow = SaveManager.data.dailySpinDate !== SaveManager.getTodayStr();
+        var chestLeft = Math.max(1, 5 - (SaveManager.data.chestWins || 0));
+        $('menu-hook-chip').textContent = canSpinNow
+          ? '🎡 Daily Free Spin READY — win up to 500 ₹!'
+          : ('🎁 Chai Break Chest in ' + chestLeft + ' win' + (chestLeft === 1 ? '' : 's') + '!');
       }
     },
 
@@ -560,6 +626,23 @@
           self._starTimers.push(tid);
         }
       });
+      if ($('win-hype-bar')) {
+        var xpGain = 55 + res.stars * 20;
+        var prog = this.awardXpAndCheckChest(xpGain);
+        if (prog.rankedUp) {
+          if (AudioManager.playRankUp) AudioManager.playRankUp();
+          $('win-hype-bar').textContent = '👑 RANK UP: ' + prog.rankedUp.title + '! (+' + prog.rankedUp.bonus + ' ₹ Bonus!)';
+          showToast('👑 RANK UP → ' + prog.rankedUp.title + '!', 3200);
+        } else if (prog.chestReady) {
+          $('win-hype-bar').textContent = '🎁 MYSTERY CHEST UNLOCKED! Open now!';
+          setTimeout(function () {
+            if ($('modal-chest')) $('modal-chest').classList.add('active');
+          }, 850);
+        } else {
+          var nextTxt = prog.info.next ? (' • ' + prog.info.needed + ' XP to ' + prog.info.next.title) : ' • MAX RANK!';
+          $('win-hype-bar').textContent = '⚡ +' + xpGain + ' XP • Chest in ' + prog.chestLeft + ' win' + (prog.chestLeft === 1 ? '' : 's') + nextTxt;
+        }
+      }
       $('btn-win-next').style.display = res.hasNext ? 'inline-flex' : 'none';
       this.showScreen('win');
       MonetizationAdapter.maybeShowInterstitial(SaveManager.data.monetization.adsRemoved);
@@ -1220,6 +1303,12 @@
         $('btn-spin-wheel').addEventListener('click', function () {
           AudioManager.unlock();
           self.spinLuckyWheel();
+        });
+      }
+      if ($('btn-chest-open')) {
+        $('btn-chest-open').addEventListener('click', function () {
+          AudioManager.unlock();
+          self.openMysteryChest();
         });
       }
       $('btn-hud-hint').addEventListener('click', function () {
