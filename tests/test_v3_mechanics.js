@@ -128,6 +128,13 @@ test('Hardened WebView CSP & scroll rules verified', () => {
   const drBilling = fs.readFileSync(path.join(BASE, 'app', 'src', 'direct', 'java', 'com', 'bharattrafficescape', 'game', 'FlavorBillingAdapter.java'), 'utf8');
   assert.ok(psBilling.includes('BillingClient') && psBilling.includes('BILLING_VERIFY_URL'), 'Play Store flavor must include BillingClient 7 + server verification guard');
   assert.strictEqual(drBilling.includes('BillingClient'), false, 'Direct flavor must NOT include BillingClient SDK');
+  // V5.0.0 real studio assets & modules
+  assert.ok(fs.existsSync(path.join(JS, 'textures.js')), 'Missing js/textures.js');
+  assert.ok(fs.existsSync(path.join(JS, 'telemetry.js')), 'Missing js/telemetry.js');
+  assert.ok(fs.existsSync(path.join(BASE, 'app', 'src', 'main', 'assets', 'www', 'textures', 'sky_day.jpg')), 'Missing 2K sky_day.jpg');
+  assert.ok(fs.existsSync(path.join(BASE, 'app', 'src', 'main', 'assets', 'www', 'textures', 'asphalt_city_albedo.png')), 'Missing PBR asphalt_city_albedo.png');
+  assert.ok(fs.existsSync(path.join(BASE, 'app', 'src', 'main', 'assets', 'www', 'audio', 'bgm_highway_drive.ogg')), 'Missing stereo bgm_highway_drive.ogg');
+  assert.ok(fs.existsSync(path.join(BASE, 'app', 'src', 'main', 'assets', 'www', 'audio', 'amb_rain_stereo.ogg')), 'Missing stereo amb_rain_stereo.ogg');
 });
 
 console.log(`\n=== V3 MECHANICS SUMMARY: ${passed} passed, ${failed} failed ===`);

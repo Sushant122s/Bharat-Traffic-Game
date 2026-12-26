@@ -577,8 +577,30 @@
       this.currentEnvId = env.id;
 
       if (this.scene.background && typeof this.scene.background.dispose === 'function') this.scene.background.dispose();
+      // Instant procedural sky fallback, upgraded smoothly to real 2K equirectangular skybox panorama!
       this.scene.background = makeSkyTexture(pal.skyTop, pal.skyMid, pal.skyBottom, pal.stars);
       this._updateEnvReflection(pal);
+      if (typeof window !== 'undefined' && window.TextureLib && this.quality !== 'low') {
+        var self = this;
+        var skyTex = window.TextureLib.load(window.TextureLib.getSkyboxUrl(env.id), {
+          srgb: true,
+          equirect: true,
+          onLoad: function (loaded) {
+            if (self.currentEnvId !== env.id || !self.scene) return;
+            self.scene.background = loaded;
+            try {
+              if (typeof THREE.PMREMGenerator !== 'undefined' && self.renderer) {
+                var pmrem = new THREE.PMREMGenerator(self.renderer);
+                var rt = pmrem.fromEquirectangular(loaded);
+                if (self.scene.environment && typeof self.scene.environment.dispose === 'function') self.scene.environment.dispose();
+                self.scene.environment = rt.texture;
+                pmrem.dispose();
+              }
+            } catch (e) { /* keep fallback env */ }
+          }
+        });
+        if (skyTex && skyTex.image) self.scene.background = skyTex;
+      }
       this.scene.fog = new THREE.Fog(pal.fogColor, env.id === 'rainy_city' ? 24 : 38, env.id === 'rainy_city' ? 68 : 96);
 
       var isDark = env.id === 'coastal_night' || env.id === 'festival_city';
@@ -599,36 +621,57 @@
       var boardW = GRID * CELL;
       var isNight = env.id === 'coastal_night';
 
-      // Lush lawn / coastal boulevard base
+      // Lush lawn / textured terrain grass base
+      var grassTex = (typeof window !== 'undefined' && window.TextureLib && env.id !== 'coastal_night' && env.id !== 'festival_city')
+        ? window.TextureLib.load('textures/terrain_grass.png', { srgb: true, repeat: [14, 14] })
+        : null;
       var outer = new THREE.Mesh(
         new THREE.PlaneGeometry(140, 140),
-        new THREE.MeshStandardMaterial({ color: pal.groundColor, roughness: 0.95, metalness: 0.0 })
+        new THREE.MeshStandardMaterial({
+          color: grassTex ? 0xffffff : pal.groundColor,
+          map: grassTex || null,
+          roughness: 0.94,
+          metalness: 0.0
+        })
       );
       outer.rotation.x = -Math.PI / 2;
       outer.position.y = -0.28;
       outer.receiveShadow = true;
       this.boardGroup.add(outer);
 
-      // Textured cobblestone sidewalk apron
+      // Interlocking Indian concrete paver sidewalk apron (1024px PBR + normal map!)
       var apronW = boardW + 1.5;
+      var paverPack = (typeof window !== 'undefined' && window.TextureLib && env.id !== 'coastal_night')
+        ? {
+            map: window.TextureLib.load('textures/plaza_pavers_albedo.png', { srgb: true, repeat: [3, 3] }),
+            normal: window.TextureLib.load('textures/plaza_pavers_normal.png', { srgb: false, repeat: [3, 3] })
+          }
+        : null;
       var apron = new THREE.Mesh(
         new THREE.BoxGeometry(apronW, 0.3, apronW),
-        new THREE.MeshStandardMaterial({ map: makePlazaTexture(env.id), roughness: 0.85 })
+        new THREE.MeshStandardMaterial({
+          map: paverPack && paverPack.map ? paverPack.map : makePlazaTexture(env.id),
+          normalMap: paverPack && paverPack.normal ? paverPack.normal : null,
+          roughness: 0.85
+        })
       );
       apron.position.y = -0.17;
       apron.receiveShadow = true;
       this.boardGroup.add(apron);
 
-      // HD 1024px Asphalt with realistic bumpMap + roughnessMap!
+      // Studio 1024px PBR Asphalt with real albedo + normalMap + roughnessMap!
+      var asphPack = (typeof window !== 'undefined' && window.TextureLib) ? window.TextureLib.getAsphaltPack(env.id) : null;
       var asph = makeAsphaltTextures(env.id);
       var isWetRoad = env.id === 'rainy_city' || isNight;
       var roadMat = new THREE.MeshStandardMaterial({
-        map: asph.map,
-        bumpMap: asph.bump,
+        map: asphPack && asphPack.map ? asphPack.map : asph.map,
+        normalMap: asphPack && asphPack.normal ? asphPack.normal : null,
+        normalScale: new THREE.Vector2(0.45, 0.45),
+        bumpMap: asphPack ? null : asph.bump,
         bumpScale: 0.038,
-        roughnessMap: asph.rough,
-        roughness: isWetRoad ? 0.52 : 0.86,
-        metalness: isWetRoad ? 0.22 : 0.06
+        roughnessMap: asphPack && asphPack.rough ? asphPack.rough : asph.rough,
+        roughness: isWetRoad ? 0.50 : 0.86,
+        metalness: isWetRoad ? 0.24 : 0.06
       });
       var road = new THREE.Mesh(new THREE.BoxGeometry(boardW, 0.08, boardW), roadMat);
       road.position.y = -0.02;
@@ -774,13 +817,16 @@
 
     _addBuilding: function (x, z, w, h, d, color, isGlass, addAwning, isNight) {
       var g = new THREE.Group();
-      var tex = makeBuildingTexture(color, isGlass, isNight);
+      var bIdx = Math.abs(Math.round(x * 3 + z * 5));
+      var facadeTex = (typeof window !== 'undefined' && window.TextureLib)
+        ? window.TextureLib.load(window.TextureLib.getFacadeUrl(this.currentEnvId || 'indian_city', bIdx), { srgb: true })
+        : makeBuildingTexture(color, isGlass, isNight);
       var wallMat = new THREE.MeshStandardMaterial({
-        map: tex,
+        map: facadeTex,
         emissive: isNight ? 0x1e293b : 0x000000,
-        emissiveIntensity: isNight ? 0.35 : 0,
-        roughness: isGlass ? 0.18 : 0.62,
-        metalness: isGlass ? 0.48 : 0.08
+        emissiveIntensity: isNight ? 0.38 : 0,
+        roughness: isGlass ? 0.16 : 0.62,
+        metalness: isGlass ? 0.52 : 0.08
       });
       var roofMat = paintMat(color, 0.48, 0.12);
       var body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [wallMat, wallMat, roofMat, roofMat, wallMat, wallMat]);
@@ -1744,6 +1790,7 @@
           var prevX = entry.group.position.x;
           var prevZ = entry.group.position.z;
           if (!isDragged && !(self.exitAnim && id === 'HERO')) {
+            if (!self.orbitMode && window.TextureLib) { /* keep smooth lerp */ }
             entry.group.position.x += (entry.targetX - entry.group.position.x) * lf;
             entry.group.position.z += (entry.targetZ - entry.group.position.z) * lf;
           }

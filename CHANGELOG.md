@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.0.0] — 2026-12-26 *(Large-Scale Studio Asset Edition — Live OTA)*
+### Added
+- **Real High-Resolution Studio PBR Textures (`textures/`):** 1024×1024 seamless asphalt albedo, normal & roughness maps (City, Highway, Rain Puddles, Night, Village), interlocking Indian concrete paver blocks (`albedo` + `normal`), lush grass terrain, and architectural facades with original Indian Bazaar shopfronts (*CHAI WALA*, *BHARAT BAKERY*, *MASALA MART*, *UTSAV BAZAAR*, *KISAN STORE*).
+- **2K Equirectangular Skybox Panoramas (`2048×1024`):** Clear Day, Golden Sunset, Monsoon Storm, Starry Night with Moon, and Festive Twilight — driving real-time `PMREMGenerator` reflections across car paint, chrome grilles, alloy rims, and glass!
+- **Splash Screen Hero Backdrop:** Crisp `1080×1920` Indian skyline & highway illustration.
+- **Studio Multi-Track Stereo Audio (`audio/`):** 3 full stereo OGG music tracks (`bgm_indian_lounge.ogg`, `bgm_highway_drive.ogg`, `bgm_monsoon_night.ogg`) switching dynamically by environment, stereo rain + thunder ambience (`amb_rain_stereo.ogg`), city ambience, and 10 sampled stereo SFX!
+- **150 BFS-Verified Levels:** Expanded from 100 → **150** with 50 brand-new Master/Extreme challenges (`L101–L150`).
+- **Modular Pro Architecture:** `js/textures.js` cached PBR loader & `js/telemetry.js` strictly offline local-only analytics shown in Statistics.
+
 ## [4.2.2] — 2026-12-26 *(Fog Clarity Fix — Live OTA)*
 ### Fixed
 - **Fixed washed-out fog on Indian Village levels:** Pushed fog range from `16–48` to `30–88` so the horizon stays misty while the puzzle board, locked vehicle, and 3D golden padlock stay razor-sharp.

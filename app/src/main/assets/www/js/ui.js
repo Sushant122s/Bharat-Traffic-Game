@@ -153,6 +153,7 @@
     },
 
     startMode: function (modeId) {
+      if (window.LocalTelemetry) LocalTelemetry.recordModeStart(modeId);
       var res = GameManager.startMode(modeId);
       if (!res.ok) { showToast('Could not start mode: ' + res.error); return; }
       Scene3D.loadBoard(res.level, GameManager.vehicles, getSelectedSkinObj());
@@ -310,6 +311,9 @@
       if (window.AudioManager && AudioManager.setRainAmbience) {
         AudioManager.setRainAmbience(lv.environment === 'rainy_city');
       }
+      if (window.AudioManager && AudioManager.setEnvironmentTrack) {
+        AudioManager.setEnvironmentTrack(lv.environment);
+      }
 
       // Live projected 3-star indicator
       var projStars = GameManager.computeStars(snap.moves, lv);
@@ -368,6 +372,7 @@
     },
 
     renderWin: function (res) {
+      if (window.LocalTelemetry) LocalTelemetry.recordWin(res.moves <= Math.max(1, res.optimalMoves - 1));
       $('win-title').textContent = res.isDaily ? 'Daily Cleared!' : (res.stars === 3 ? 'Flawless Escape!' : 'Road Cleared!');
       $('win-subtitle').textContent = res.isDaily ? res.levelName : ('Level ' + res.levelId + ' • ' + res.levelName);
       $('win-moves-val').textContent = res.moves;
@@ -617,6 +622,13 @@
         ['Modes Won', SaveManager.getModesWonCount ? SaveManager.getModesWonCount() : 0],
         ['Daily Cleared', SaveManager.getDailyCompletedCount()]
       ];
+      if (window.LocalTelemetry) {
+        LocalTelemetry.flushPlaytime();
+        var ts = LocalTelemetry.getSummary();
+        items.push(['Sessions', ts.sessions]);
+        items.push(['Play Time', ts.totalPlayMin + ' min']);
+        items.push(['Optimal Rate', ts.optimalRatePct + '%']);
+      }
       var grid = $('stats-grid');
       grid.innerHTML = '';
       items.forEach(function (it) {

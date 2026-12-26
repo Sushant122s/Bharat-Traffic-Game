@@ -4,7 +4,7 @@
 
   var GameConfig = {
     APP_NAME: 'Bharat Traffic Escape',
-    APP_VERSION: '4.2.2',
+    APP_VERSION: '5.0.0',
     CREATOR_NAME: 'Sushant Pandey',
     WATERMARK_TEXT: 'Created by Sushant Pandey',
     PACKAGE_ID: 'com.bharattrafficescape.game',
@@ -59,8 +59,8 @@
 
     /* EXACTLY 8 Distinct Core Game Modes (V4.0 Consolidation) */
     GAME_MODES: [
-      { id: 'classic', name: 'Classic Traffic Puzzle', cat: 'Core', desc: 'Strict sequential progression across all 100 verified levels', color: '#f97316', badge: '100 LVL', coinMult: 1.0, undo: true, undoLimit: 0, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: true, minLv: 1, maxLv: 100 },
-      { id: 'extreme', name: 'Extreme Challenge', cat: 'Challenge', desc: 'Expert, Master & Extreme jams (L66–100) • Max 3 Undos', color: '#991b1b', badge: 'EXTREME', coinMult: 2.5, undo: true, undoLimit: 3, hints: true, timeSec: 0, moveMode: 'plus1', envOverride: null, chain: 1, strictProgression: false, minLv: 66, maxLv: 100 },
+      { id: 'classic', name: 'Classic Traffic Puzzle', cat: 'Core', desc: 'Strict sequential progression across all 150 verified levels', color: '#f97316', badge: '150 LVL', coinMult: 1.0, undo: true, undoLimit: 0, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: true, minLv: 1, maxLv: 150 },
+      { id: 'extreme', name: 'Extreme Challenge', cat: 'Challenge', desc: 'Expert, Master & Extreme jams (L66–150) • Max 3 Undos', color: '#991b1b', badge: 'EXTREME', coinMult: 2.5, undo: true, undoLimit: 3, hints: true, timeSec: 0, moveMode: 'plus1', envOverride: null, chain: 1, strictProgression: false, minLv: 66, maxLv: 150 },
       { id: 'time_attack', name: 'Time Attack', cat: 'Timed', desc: 'Beat the strict 45-second countdown before jam locks!', color: '#ef4444', badge: '45 SEC', coinMult: 1.8, undo: true, undoLimit: 5, hints: true, timeSec: 45, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: false, minLv: 11, maxLv: 65 },
       { id: 'indian_city', name: 'Indian City Traffic', cat: 'World', desc: 'Dense city, Mumbai & Delhi roads with mixed traffic', color: '#d97706', badge: 'BHARAT', coinMult: 1.3, undo: true, undoLimit: 0, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: false, minLv: 1, maxLv: 35 },
       { id: 'emergency', name: 'Emergency Rescue', cat: 'Special', desc: 'Ambulance, Police & Fire Engine routes + live signals', color: '#e11d48', badge: 'SIREN', coinMult: 2.0, undo: true, undoLimit: 5, hints: true, timeSec: 0, moveMode: 'normal', envOverride: null, chain: 1, strictProgression: false, fixedList: [22, 28, 34, 44, 52, 58, 66, 74, 78, 82, 88, 92, 94, 96, 100] },

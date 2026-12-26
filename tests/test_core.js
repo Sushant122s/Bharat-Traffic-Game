@@ -34,9 +34,9 @@ function test(name, fn) {
   }
 }
 
-test('Level count is exactly 100 and schema version is 4', () => {
-  assert.strictEqual(Levels.getCount(), 100);
-  assert.strictEqual(Config.APP_VERSION, '4.2.2');
+test('Level count is exactly 150 and schema version is 4', () => {
+  assert.strictEqual(Levels.getCount(), 150);
+  assert.strictEqual(Config.APP_VERSION, '5.0.0');
   assert.strictEqual(Config.SCHEMA_VERSION, 4);
 });
 
@@ -79,7 +79,7 @@ const allEnvs = new Set();
 const allDiffs = new Set();
 const sigs = new Set();
 
-test('All 100 levels pass validation, uniqueness, and live JS BFS solvability', () => {
+test('All 150 levels pass validation, uniqueness, and live JS BFS solvability', () => {
   const all = Levels.getAll();
   for (const lv of all) {
     const val = Solver.validateLevel(lv);

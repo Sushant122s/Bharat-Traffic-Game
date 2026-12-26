@@ -40,7 +40,7 @@
   <div id="ui-root">
 
     <!-- 1. Splash Screen -->
-    <section id="screen-splash" class="screen active">
+    <section id="screen-splash" class="screen active" style="background:linear-gradient(180deg,rgba(15,23,58,0.55),rgba(15,23,58,0.82)),url('img/splash_hero_bg.jpg') center/cover no-repeat">
       <div class="splash-emblem">
         <svg class="ico-svg" style="width:58px;height:58px;color:#fff"><use href="#ic-car"/></svg>
       </div>
@@ -63,7 +63,7 @@
           </button>
           <div class="menu-top-right">
             <button id="btn-menu-stars" class="hud-pill gold" data-nav="stats">
-              <svg class="ico-svg sm" style="color:#facc15"><use href="#ic-star"/></svg><span id="menu-stars-val">0/300</span>
+              <svg class="ico-svg sm" style="color:#facc15"><use href="#ic-star"/></svg><span id="menu-stars-val">0/450</span>
             </button>
             <button id="btn-quick-sound" class="circle-btn" aria-label="Sound">
               <svg class="ico-svg" id="ico-quick-sound"><use href="#ic-sound"/></svg>
@@ -80,7 +80,7 @@
             <span class="logo-sub">Traffic Escape</span>
           </div>
           <div class="tricolor-ribbon"></div>
-          <div class="menu-badge-pill">100 Levels • 8 Modes • 18 Vehicles</div>
+          <div class="menu-badge-pill">150 Levels • 8 Modes • 18 Vehicles</div>
         </div>
       </div>
 
@@ -146,12 +146,12 @@
       <div class="panel">
         <div class="panel-header">
           <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
-          <h2>Levels (100)</h2>
-          <span class="hdr-badge"><svg class="ico-svg sm" style="color:#facc15"><use href="#ic-star"/></svg><span id="levels-stars-val">0/300</span></span>
+          <h2>Levels (150)</h2>
+          <span class="hdr-badge"><svg class="ico-svg sm" style="color:#facc15"><use href="#ic-star"/></svg><span id="levels-stars-val">0/450</span></span>
         </div>
         <div class="panel-body">
           <div class="mode-tabs" id="env-tabs">
-            <button class="env-tab active" data-env="all">All (100)</button>
+            <button class="env-tab active" data-env="all">All (150)</button>
             <button class="env-tab" data-env="indian_city">City</button>
             <button class="env-tab" data-env="metro_city">Metro</button>
             <button class="env-tab" data-env="mumbai_city">Mumbai</button>
@@ -267,7 +267,7 @@
         <div class="panel-header">
           <button id="btn-settings-back" class="back-btn"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>Settings</h2>
-          <span class="hdr-badge">v4.2.2</span>
+          <span class="hdr-badge">v5.0.0</span>
         </div>
         <div class="panel-body">
           <div class="setting-row">
@@ -375,7 +375,7 @@
         </div>
         <div class="panel-body">
           <div id="shop-status-box" class="notice-box amber">
-            Offline Release: AdMob and Play Billing are cleanly prepared (sandbox) and disabled in v4.2.2. Play 100% free and earn coins from levels, Daily Rewards, and Goals!
+            Offline Release: AdMob and Play Billing are cleanly prepared (sandbox) and disabled in v5.0.0. Play 100% free and earn coins from levels, Daily Rewards, and Goals!
           </div>
           <div class="list-card">
             <div class="lc-ico"><svg class="ico-svg lg" style="color:#facc15"><use href="#ic-gift"/></svg></div>
@@ -424,13 +424,13 @@
         <div class="panel-header">
           <button class="back-btn" data-nav="menu"><svg class="ico-svg"><use href="#ic-back"/></svg></button>
           <h2>About</h2>
-          <span class="hdr-badge">v4.2.2</span>
+          <span class="hdr-badge">v5.0.0</span>
         </div>
         <div class="panel-body">
           <div class="notice-box amber">
             <strong>Creator & Developer: Sushant Pandey</strong><br/>
-            Bharat Traffic Escape • Version 4.2.2<br/>
-            100 Ascending Levels • 8 Modes • 18 Vehicles • 8 Environments
+            Bharat Traffic Escape • Version 5.0.0<br/>
+            150 Ascending Levels • 8 Modes • 18 Vehicles • 8 Environments
           </div>
           <div class="list-card">
             <div class="lc-ico"><svg class="ico-svg lg" style="color:#34d399"><use href="#ic-lock"/></svg></div>
@@ -486,8 +486,8 @@
         </div>
         <p id="upd-title" style="color:#fff;font-weight:800;font-size:14px">Bharat Traffic Escape</p>
         <div class="stat-pair">
-          <div class="stat-box" style="padding:8px"><div id="upd-cur-ver" class="val" style="font-size:16px">v4.2.2</div><div class="lbl">Installed</div></div>
-          <div class="stat-box" style="padding:8px"><div id="upd-new-ver" class="val" style="font-size:16px;color:#4ade80">v4.2.2</div><div class="lbl">Latest</div></div>
+          <div class="stat-box" style="padding:8px"><div id="upd-cur-ver" class="val" style="font-size:16px">v5.0.0</div><div class="lbl">Installed</div></div>
+          <div class="stat-box" style="padding:8px"><div id="upd-new-ver" class="val" style="font-size:16px;color:#4ade80">v5.0.0</div><div class="lbl">Latest</div></div>
         </div>
         <div id="upd-size-row" style="font-size:11px;font-weight:700;color:#cbd5e1;text-align:center">APK Size: --</div>
         <div id="upd-notes-box" class="notice-box" style="max-height:130px;overflow-y:auto;text-align:left"></div>
@@ -514,6 +514,8 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/three.min.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/telemetry.js"></script>
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/levels.js"></script>

@@ -105,7 +105,7 @@
     // Walk 1..100 and stop at the FIRST level ID missing from completedLevels!
     // Prevents direct localStorage tampering from skipping locked levels.
     var strictUnlocked = 1;
-    while (strictUnlocked < 100 && out.completedLevels[String(strictUnlocked)]) {
+    while (strictUnlocked < 150 && out.completedLevels[String(strictUnlocked)]) {
       strictUnlocked++;
     }
     out.unlockedLevel = strictUnlocked;

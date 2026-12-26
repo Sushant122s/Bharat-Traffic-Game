@@ -1,11 +1,33 @@
-/* Bharat Traffic Escape - AudioManager (Bundled OGG + Web Audio Synthesis Fallback) */
+/* Bharat Traffic Escape V5.0.0 - Studio Multi-Track AudioManager */
+/* Streams real stereo OGG music, stereo rain ambience, & sampled SFX with Web Audio fallback. */
 (function (root) {
   'use strict';
+
+  var TRACKS = {
+    city: 'audio/bgm_indian_lounge.ogg',
+    highway: 'audio/bgm_highway_drive.ogg',
+    night: 'audio/bgm_monsoon_night.ogg'
+  };
+
+  var SFX_FILES = {
+    click: 'audio/sfx_click.ogg',
+    bump: 'audio/sfx_bump.ogg',
+    coin: 'audio/sfx_coin.ogg',
+    win: 'audio/sfx_win.ogg',
+    fail: 'audio/sfx_fail.ogg',
+    unlock: 'audio/sfx_unlock.ogg',
+    horn_car: 'audio/sfx_horn_car.ogg',
+    horn_truck: 'audio/sfx_horn_truck.ogg',
+    horn_auto: 'audio/sfx_horn_auto.ogg',
+    siren: 'audio/sfx_siren.ogg'
+  };
 
   var AudioManager = {
     ctx: null,
     musicAudio: null,
-    sfxCache: {},
+    currentTrackKey: 'city',
+    rainAudio: null,
+    sfxPool: {},
     unlocked: false,
     pausedBySystem: false,
     musicEnabled: true,
@@ -13,20 +35,53 @@
     sfxEnabled: true,
     sfxVolume: 0.85,
     hapticsEnabled: true,
-    rainNode: null,
-    rainGain: null,
     rainActive: false,
 
     init: function (settings) {
       if (settings) this.applySettings(settings);
-      // Pre-create lightweight HTML5 Audio loop for background music
+      this._preloadSfx();
+      this._createMusicEl(TRACKS.city);
       try {
-        var bg = new Audio('audio/bgm_indian_lounge.ogg');
+        var r = new Audio('audio/amb_rain_stereo.ogg');
+        r.loop = true;
+        r.preload = 'metadata';
+        r.volume = 0;
+        this.rainAudio = r;
+      } catch (e) { /* fallback */ }
+    },
+
+    _preloadSfx: function () {
+      var self = this;
+      Object.keys(SFX_FILES).forEach(function (k) {
+        try {
+          var a = new Audio(SFX_FILES[k]);
+          a.preload = 'auto';
+          self.sfxPool[k] = a;
+        } catch (e) { /* fallback */ }
+      });
+    },
+
+    _createMusicEl: function (src) {
+      try {
+        var bg = new Audio(src);
         bg.loop = true;
         bg.preload = 'auto';
         bg.volume = this.musicEnabled ? this.musicVolume : 0;
         this.musicAudio = bg;
-      } catch (e) { /* web audio only fallback */ }
+      } catch (e) { /* fallback */ }
+    },
+
+    setEnvironmentTrack: function (envId) {
+      var key = 'city';
+      if (envId === 'highway') key = 'highway';
+      else if (envId === 'rainy_city' || envId === 'coastal_night' || envId === 'festival_city') key = 'night';
+      if (key === this.currentTrackKey && this.musicAudio) return;
+      this.currentTrackKey = key;
+      try {
+        if (this.musicAudio) this.musicAudio.pause();
+        this._createMusicEl(TRACKS[key]);
+        this._updateMusicState();
+      } catch (e) { /* ignore */ }
     },
 
     applySettings: function (settings) {
@@ -36,9 +91,7 @@
       this.sfxVolume = typeof settings.sfxVolume === 'number' ? settings.sfxVolume : 0.85;
       this.hapticsEnabled = settings.hapticsEnabled !== false;
       this._updateMusicState();
-      if (this.rainGain) {
-        this.rainGain.gain.value = (this.rainActive && this.sfxEnabled && !this.pausedBySystem) ? (0.045 * this.sfxVolume) : 0;
-      }
+      this._updateRainState();
     },
 
     unlock: function () {
@@ -53,6 +106,7 @@
         } catch (e) { /* ignore */ }
       }
       this._updateMusicState();
+      this._updateRainState();
     },
 
     _updateMusicState: function () {
@@ -68,9 +122,28 @@
       }
     },
 
+    _updateRainState: function () {
+      if (!this.rainAudio) return;
+      if (!this.rainActive || this.pausedBySystem || !this.sfxEnabled || this.sfxVolume <= 0.001) {
+        this.rainAudio.pause();
+        return;
+      }
+      this.rainAudio.volume = Math.max(0, Math.min(1, this.sfxVolume * 0.45));
+      if (this.unlocked) {
+        var p = this.rainAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+    },
+
+    setRainAmbience: function (active) {
+      this.rainActive = !!active;
+      this._updateRainState();
+    },
+
     setSystemPaused: function (paused) {
       this.pausedBySystem = !!paused;
       this._updateMusicState();
+      this._updateRainState();
       if (this.ctx) {
         try {
           if (paused && this.ctx.state === 'running') this.ctx.suspend();
@@ -89,6 +162,18 @@
           navigator.vibrate(ms);
         }
       } catch (e) { /* ignore */ }
+    },
+
+    _playSample: function (key) {
+      var a = this.sfxPool[key];
+      if (!a || !this.unlocked || !this.sfxEnabled || this.pausedBySystem) return false;
+      try {
+        a.currentTime = 0;
+        a.volume = Math.max(0, Math.min(1, this.sfxVolume));
+        var p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+        return true;
+      } catch (e) { return false; }
     },
 
     _ensureCtx: function () {
@@ -112,65 +197,25 @@
       var g = ctx.createGain();
       osc.type = type || 'sine';
       osc.frequency.setValueAtTime(freq, t0);
-      if (endFreq && endFreq !== freq) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), t0 + dur);
-      }
+      if (endFreq && endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), t0 + dur);
       var vol = Math.max(0.001, (gainScale || 0.2) * this.sfxVolume);
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + dur + 0.02);
-    },
-
-    setRainAmbience: function (active) {
-      this.rainActive = !!active;
-      if (!active) {
-        if (this.rainGain) this.rainGain.gain.value = 0;
-        return;
-      }
-      var ctx = this._ensureCtx();
-      if (!ctx) return;
-      if (!this.rainNode) {
-        try {
-          var len = ctx.sampleRate * 2;
-          var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-          var d = buf.getChannelData(0);
-          for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.6;
-          var src = ctx.createBufferSource();
-          src.buffer = buf; src.loop = true;
-          var filt = ctx.createBiquadFilter();
-          filt.type = 'bandpass'; filt.frequency.value = 950; filt.Q.value = 0.7;
-          var g = ctx.createGain();
-          g.gain.value = 0;
-          src.connect(filt); filt.connect(g); g.connect(ctx.destination);
-          src.start();
-          this.rainNode = src; this.rainGain = g;
-        } catch (e) { /* ignore */ }
-      }
-      if (this.rainGain) {
-        this.rainGain.gain.value = (this.sfxEnabled && !this.pausedBySystem) ? (0.045 * this.sfxVolume) : 0;
-      }
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
     },
 
     playHornFor: function (vehicleType) {
       if (!this.sfxEnabled || this.pausedBySystem) return;
       if (vehicleType === 'bus' || vehicleType === 'truck' || vehicleType === 'fire_engine') {
-        // Deep Indian diesel air horn
-        this._tone(185, 180, 0.24, 'sawtooth', 0.08);
-        this._tone(233, 228, 0.24, 'sawtooth', 0.07);
+        if (!this._playSample('horn_truck')) this._tone(185, 180, 0.24, 'sawtooth', 0.08);
       } else if (vehicleType === 'ambulance' || vehicleType === 'police') {
-        // Quick emergency siren chirp
-        this._tone(660, 920, 0.14, 'triangle', 0.09);
-        this._tone(920, 660, 0.14, 'triangle', 0.09, 0.14);
+        if (!this._playSample('siren')) this._tone(660, 920, 0.14, 'triangle', 0.09);
       } else if (vehicleType === 'auto' || vehicleType === 'e_rickshaw' || vehicleType === 'bike' || vehicleType === 'scooter') {
-        // Nimble high double beep
-        this._tone(620, 620, 0.07, 'square', 0.05);
-        this._tone(620, 620, 0.07, 'square', 0.05, 0.1);
+        if (!this._playSample('horn_auto')) this._tone(620, 620, 0.07, 'square', 0.05);
       } else {
-        this.play('horn');
+        if (!this._playSample('horn_car')) this.play('horn');
       }
       this.haptic('light');
     },
@@ -179,76 +224,53 @@
       if (!this.sfxEnabled || this.pausedBySystem) return;
       switch (name) {
         case 'click':
-          this._tone(540, 380, 0.06, 'triangle', 0.14);
-          this.haptic('light');
-          break;
+          if (!this._playSample('click')) this._tone(540, 380, 0.06, 'triangle', 0.14);
+          this.haptic('light'); break;
         case 'grab':
-          this._tone(240, 320, 0.055, 'sine', 0.11);
-          this.haptic('light');
-          break;
-        case 'slide':
-          this._tone(190, 260, 0.08, 'triangle', 0.10);
-          break;
-        case 'snap':
-          this._tone(320, 180, 0.065, 'sine', 0.14);
-          this.haptic('light');
-          break;
-        case 'brake':
-          this._tone(780, 260, 0.12, 'sawtooth', 0.05);
-          this.haptic('light');
-          break;
+          this._tone(240, 320, 0.055, 'sine', 0.11); this.haptic('light'); break;
         case 'engine':
-          this._tone(95, 145, 0.11, 'sawtooth', 0.045);
-          break;
+          this._tone(95, 145, 0.11, 'sawtooth', 0.045); break;
+        case 'brake':
+          this._tone(780, 260, 0.12, 'sawtooth', 0.05); this.haptic('light'); break;
+        case 'slide':
+          this._tone(190, 260, 0.08, 'triangle', 0.10); break;
+        case 'snap':
+          this._tone(320, 180, 0.065, 'sine', 0.14); this.haptic('light'); break;
         case 'bump':
-          this._tone(145, 70, 0.11, 'sawtooth', 0.12);
-          this._tone(90, 50, 0.09, 'square', 0.06, 0.02);
-          this.haptic('medium');
-          break;
+          if (!this._playSample('bump')) this._tone(145, 70, 0.11, 'sawtooth', 0.12);
+          this.haptic('medium'); break;
         case 'horn':
-          // Friendly Indian double-beep scooter/car horn
-          this._tone(415, 415, 0.09, 'sawtooth', 0.07);
-          this._tone(523, 523, 0.09, 'sawtooth', 0.06);
-          this._tone(415, 415, 0.11, 'sawtooth', 0.07, 0.12);
-          this._tone(523, 523, 0.11, 'sawtooth', 0.06, 0.12);
+          if (!this._playSample('horn_car')) {
+            this._tone(415, 415, 0.09, 'sawtooth', 0.07);
+            this._tone(523, 523, 0.09, 'sawtooth', 0.06);
+          }
           break;
         case 'undo':
-          this._tone(440, 280, 0.09, 'triangle', 0.13);
-          this.haptic('light');
-          break;
+          this._tone(440, 280, 0.09, 'triangle', 0.13); this.haptic('light'); break;
         case 'hint':
           this._tone(587, 880, 0.14, 'sine', 0.16);
-          this._tone(880, 1175, 0.18, 'sine', 0.14, 0.09);
-          this.haptic('light');
-          break;
+          this._tone(880, 1175, 0.18, 'sine', 0.14, 0.09); this.haptic('light'); break;
         case 'exit':
           this._tone(220, 620, 0.28, 'triangle', 0.14);
-          this._tone(330, 880, 0.32, 'sine', 0.12, 0.06);
-          this.haptic('medium');
-          break;
+          this._tone(330, 880, 0.32, 'sine', 0.12, 0.06); this.haptic('medium'); break;
         case 'win':
-          // Bright celebratory major chord arpeggio
-          this._tone(523.25, 523.25, 0.22, 'triangle', 0.17, 0.0);
-          this._tone(659.25, 659.25, 0.22, 'triangle', 0.17, 0.09);
-          this._tone(783.99, 783.99, 0.24, 'triangle', 0.18, 0.18);
-          this._tone(1046.5, 1046.5, 0.48, 'sine', 0.20, 0.28);
-          this.haptic('heavy');
-          break;
+          if (!this._playSample('win')) {
+            this._tone(523.25, 523.25, 0.22, 'triangle', 0.17, 0.0);
+            this._tone(783.99, 783.99, 0.24, 'triangle', 0.18, 0.18);
+          }
+          this.haptic('heavy'); break;
         case 'fail':
-          this._tone(340, 260, 0.18, 'sawtooth', 0.11, 0.0);
-          this._tone(240, 150, 0.32, 'triangle', 0.13, 0.15);
-          this.haptic('medium');
-          break;
+          if (!this._playSample('fail')) this._tone(340, 260, 0.18, 'sawtooth', 0.11);
+          this.haptic('medium'); break;
         case 'coin':
-          this._tone(988, 1318, 0.10, 'sine', 0.14, 0.0);
-          this._tone(1318, 1760, 0.18, 'sine', 0.14, 0.07);
-          this.haptic('light');
-          break;
+          if (!this._playSample('coin')) this._tone(988, 1318, 0.10, 'sine', 0.14);
+          this.haptic('light'); break;
+        case 'unlock':
+          if (!this._playSample('unlock')) this._tone(440, 880, 0.18, 'triangle', 0.16);
+          this.haptic('medium'); break;
         case 'star':
-          this._tone(660, 990, 0.16, 'triangle', 0.16);
-          break;
-        default:
-          break;
+          this._tone(660, 990, 0.16, 'triangle', 0.16); break;
+        default: break;
       }
     }
   };

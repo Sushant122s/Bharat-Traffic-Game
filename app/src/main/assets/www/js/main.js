@@ -9,7 +9,8 @@
       setTimeout(function () { UIManager.toast('Progress recovered from local backup.'); }, 1400);
     }
 
-    // 2. Init Audio, Localization & UI
+    // 2. Init Audio, Telemetry, Localization & UI
+    if (window.LocalTelemetry) LocalTelemetry.init();
     if (window.I18n) I18n.setLang(SaveManager.data.settings.language || 'en');
     AudioManager.init(SaveManager.data.settings);
     UIManager.init();
@@ -55,7 +56,7 @@
             Scene3D.clearHint();
             AudioManager.play('engine');
             AudioManager.play('snap');
-            if (res.unlocked) { AudioManager.play('coin'); UIManager.toast('Vehicle UNLOCKED!', 1800); }
+            if (res.unlocked) { AudioManager.play('unlock'); UIManager.toast('Vehicle UNLOCKED!', 1800); }
           } else if (res.hitBoundary) {
             AudioManager.play('brake');
             AudioManager.play('bump');
@@ -113,6 +114,7 @@
         }
       }
       if (window.SaveManager) SaveManager.save();
+      if (window.LocalTelemetry) LocalTelemetry.flushPlaytime();
     },
     onResume: function () {
       if (window.AudioManager) AudioManager.setSystemPaused(false);
