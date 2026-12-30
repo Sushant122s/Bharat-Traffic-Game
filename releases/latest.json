@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 23,
-  "versionName": "5.9.0",
-  "title": "Bharat Traffic Escape v5.9.0 \u2014 3D Showroom Fleet & Fast Load",
-  "releaseNotes": "18 distinct clearcoat 3D Garage showroom vehicles with flashing emergency strobes & tire treads, live city traffic ambience audio (amb_city_traffic.ogg), deeper Hindi localization, and ~8.4 MB smaller/faster-loading optimized PBR textures.",
+  "versionCode": 24,
+  "versionName": "6.0.0",
+  "title": "Bharat Traffic Escape v6.0.0 \u2014 Full Hindi UI & Polish",
+  "releaseNotes": "v6.0.0 milestone: full dynamic English/Hindi (EN/\u0939\u093f\u0928\u094d\u0926\u0940) UI switching across menu, nav, HUD, power-ups, Phatak gate, Garage, modals & updates; Play Billing acknowledgement retry hardening; and synced v6.0.0 documentation.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.9.0/bharat-traffic-escape-v5.9.0.apk",
-  "apkSize": 11561589,
-  "sha256": "e35974e1e56d7f34b5c37cfc00ed9715fc0bfb9ed29499c9ea4f95cd94c5c7ea",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v6.0.0/bharat-traffic-escape-v6.0.0.apk",
+  "apkSize": 11562409,
+  "sha256": "3831b0614b32a22fbfac0be93c5e0829351d09badafa2a4c93c4e3ea50772c8c",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-30T16:27:35Z"
+  "publishedAt": "2026-12-30T16:38:48Z"
 }
