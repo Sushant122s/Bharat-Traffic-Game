@@ -110,9 +110,10 @@ jobs:
           [gd_resource type="EditorSettings" format=2]
 
           [resource]
-          export/android/adb = "${ANDROID_HOME}/platform-tools/adb"
+          export/android/adb = ""
           export/android/android_sdk_path = "${ANDROID_HOME}"
           export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/use_custom_build = false
           EOF
 
           # Save expected cert SHA-256 directly from keystore (never logs secrets!)
@@ -153,7 +154,14 @@ jobs:
           ALIGNED_APK="godot_app/build/aligned-unsigned.apk"
           SIGNED_APK="godot_app/build/bharat-traffic-escape-v7.0.0.apk"
 
-          timeout 180 "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --export-release "Android" "build/raw-unsigned.apk"
+          timeout 180 "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --export-release "Android" "build/raw-unsigned.apk" -v 2>&1 | tee godot_app/build/export.log | tail -n 80 || true
+          echo "--- CHECK EXPORTED RAW APK ---"
+          ls -lh godot_app/build/
+          if [ ! -f "$RAW_APK" ]; then
+            echo "::error::Godot did not produce raw-unsigned.apk!"
+            cat godot_app/build/export.log | tail -n 100
+            exit 1
+          fi
           "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" "$ALIGNED_APK"
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$RUNNER_TEMP/upload-keystore.jks" \
