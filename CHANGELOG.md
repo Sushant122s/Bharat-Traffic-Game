@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.8.0] — 2026-12-30 *(Cinematic 3D Visuals, Wet Reflections, Selective Bloom & Volumetric Fog — Live OTA)*
+### Upgraded
+- **Detailed Vehicle & Street Geometry (`js/scene3d.js`):** Tire tread bump/roughness maps + brushed hub caps, door panel seams, twin wipers, distinct side mirror stalks/caps, recessed dark headlight/taillight bezels, amber turn-signal pips, upgraded auto-rickshaw detailing, mortar-seamed curb stones, cast-iron drainage grates, electrical poles with sagging catenary wires, striped road barricades with amber reflectors, weathered zebra crossing + tire tracks, **CHAI TAPRI** corrugated awning/kettle/cups/stool, and layered 3D Bazaar shopfront signboards.
+- **Enhanced PBR Texture Caching (`js/textures.js`):** Added deterministic cached procedural maps (`getPuddleMaps`, `getTireTreadPack`, `getGlowSpriteTexture`, `getWetStreakTexture`) with `_bteCached` guard, stronger `normalScale`/`bumpScale` contrast, and balanced clearcoat paint (`clearcoat: 0.94`, `envMapIntensity: 1.35`).
+- **Wet Reflections (*Monsoon & Night*):** Localized rain puddle `roughnessMap` + `metalnessMap` (near-zero roughness in puddles, damp asphalt outside) paired with `PMREMGenerator` 2K skybox reflections + elongated additive reflection streaks under lamps, cat-eye studs, CHAI TAPRI, festival bulbs, and neon Bazaar signage (zero planar mirror cost).
+- **Selective Emissive Bloom:** Zero-dependency additive radial glow sprites strictly on high-emissive lights (headlights, dynamic flare brake lights, flashing red/blue emergency strobes, LED cat-eye studs, active traffic signal lens, streetlamps, CHAI TAPRI bulb, festival bulbs, barricade reflectors, neon signs, and hero golden beacon).
+- **Volumetric Fog & Light Cones:** Replaced linear `THREE.Fog` with per-mode `THREE.FogExp2` + WebGL1/2-safe `ShaderMaterial` soft additive volumetric cones on streetlamps, CHAI TAPRI bulb, outer traffic headlights, puzzle headlights, and golden hero beacon.
+- **Color Grading & Adaptive 60 FPS Scaling:** Per-mode `ACESFilmicToneMapping` exposure tuning (cool cyan-indigo shadows vs warm amber pools in *Monsoon & Night*; crisp vibrant Day) + automatic rolling FPS safeguard (`< 32 FPS` sheds volumetric cones, halves bloom opacity, caps DPR to `1.0`).
+
 ## [5.7.1] — 2026-12-30 *(Stability, Fairness & Texture Safety Fixes — Live OTA)*
 ### Fixed
 - **Railway Phatak Exit Guard (`game.js`, `ui.js`):** Signal GREEN exit now properly checks that any active Railway Phatak gate is OPEN so players cannot bypass closed gates.
