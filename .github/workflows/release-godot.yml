@@ -32,16 +32,18 @@ env:
 
 jobs:
   build-verify-godot-release:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 25
-
-    defaults:
-      run:
-        shell: bash
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Install Xvfb & Mesa software OpenGL for Godot X11
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6 libasound2t64 || \
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libxcursor1 libxinerama1 libxrandr2 libxi6 libasound2
 
       - name: Setup Java 17 (apksigner, keytool & Android tools)
         uses: actions/setup-java@v4
@@ -54,38 +56,40 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Cache Godot 3.6.3 Win64 & export templates
+      - name: Cache Godot 3.6.3 X11 & export templates
         id: cache-godot
         uses: actions/cache@v4
         with:
           path: |
             ${{ runner.temp }}/godot
-            ~/AppData/Roaming/Godot/templates
-          key: godot-${{ env.GODOT_VERSION }}-win64-android-v1
+            ~/.local/share/godot/templates
+          key: godot-${{ env.GODOT_VERSION }}-x11-android-v1
 
-      - name: Download Godot 3.6.3 Win64 & export templates
+      - name: Download Godot 3.6.3 X11 & export templates
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
-          mkdir -p "$RUNNER_TEMP/godot" "$APPDATA/Godot/templates/3.6.3.stable"
-          curl -fsSL -o "$RUNNER_TEMP/godot/godot.zip" \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_win64.exe.zip"
-          python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$RUNNER_TEMP/godot/godot.zip" "$RUNNER_TEMP/godot"
-          mv "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_win64.exe" "$RUNNER_TEMP/godot/godot.exe"
+          mkdir -p "${RUNNER_TEMP}/godot" ~/.local/share/godot/templates/3.6.3.stable
+          curl -fsSL -o "${RUNNER_TEMP}/godot/godot.zip" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_x11.64.zip"
+          unzip -q "${RUNNER_TEMP}/godot/godot.zip" -d "${RUNNER_TEMP}/godot"
+          mv "${RUNNER_TEMP}/godot/Godot_v${GODOT_VERSION}_x11.64" "${RUNNER_TEMP}/godot/godot"
+          chmod +x "${RUNNER_TEMP}/godot/godot"
 
-          curl -fsSL -o "$RUNNER_TEMP/godot/templates.tpz" \
+          curl -fsSL -o "${RUNNER_TEMP}/godot/templates.tpz" \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$RUNNER_TEMP/godot/templates.tpz" "$RUNNER_TEMP/godot/tpl"
-          mv "$RUNNER_TEMP/godot/tpl/templates/"* "$APPDATA/Godot/templates/3.6.3.stable/"
-          rm -f "$RUNNER_TEMP/godot/godot.zip" "$RUNNER_TEMP/godot/templates.tpz"
-          rm -rf "$RUNNER_TEMP/godot/tpl"
-          ls -lh "$APPDATA/Godot/templates/3.6.3.stable/android_release.apk"
+          unzip -q "${RUNNER_TEMP}/godot/templates.tpz" -d "${RUNNER_TEMP}/godot/tpl"
+          mv "${RUNNER_TEMP}/godot/tpl/templates/"* ~/.local/share/godot/templates/3.6.3.stable/
+          rm -f "${RUNNER_TEMP}/godot/godot.zip" "${RUNNER_TEMP}/godot/templates.tpz"
+          rm -rf "${RUNNER_TEMP}/godot/tpl"
+          ls -lh ~/.local/share/godot/templates/3.6.3.stable/android_release.apk
 
       - name: Ensure Android Build Tools
         run: |
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$SDK_ROOT"/build-tools/* | sort -V | tail -n 1)
           echo "BUILD_TOOLS_DIR=$BT" >> "$GITHUB_ENV"
           echo "Using build-tools: $BT"
-          ls "$BT/zipalign.exe" "$BT/apksigner.bat" "$BT/aapt2.exe"
+          ls "$BT/zipalign" "$BT/apksigner" "$BT/aapt2"
 
       - name: Configure Godot EditorSettings & existing release keystore
         env:
@@ -98,28 +102,30 @@ jobs:
             echo "::error::Missing Android signing secrets in repository."
             exit 1
           fi
-          mkdir -p "$APPDATA/Godot"
+          mkdir -p ~/.config/godot /tmp/no_sdk/platform-tools
+          cp /bin/true /tmp/no_sdk/platform-tools/adb
+          chmod +x /tmp/no_sdk/platform-tools/adb
+
           KEYSTORE="$RUNNER_TEMP/upload-keystore.jks"
           echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
 
-          JAVA_WIN=$(cygpath -m "$JAVA_HOME")
-          cat > "$APPDATA/Godot/editor_settings-3.tres" <<EOF
+          cat > ~/.config/godot/editor_settings-3.tres <<EOF
           [gd_resource type="EditorSettings" format=2]
 
           [resource]
-          export/android/adb = ""
-          export/android/android_sdk_path = ""
-          export/android/java_sdk_path = "${JAVA_WIN}"
+          export/android/adb = "/bin/true"
+          export/android/android_sdk_path = "/tmp/no_sdk"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/use_custom_build = false
           EOF
 
-          # Extract expected signing certificate SHA-256 directly from existing keystore
           EXPECTED_CERT=$(keytool -list -v -keystore "$KEYSTORE" -storepass "$STORE_PASS" -alias "$KEY_ALIAS" \
-            | grep -m1 "SHA256:" | sed 's/.*SHA256: *//' | tr -d ':\r' | tr 'A-Z' 'a-z')
+            | grep -m1 "SHA256:" | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-Z' 'a-z')
           echo "EXPECTED_CERT=$EXPECTED_CERT" >> "$GITHUB_ENV"
           echo "Expected signing cert SHA-256: $EXPECTED_CERT"
 
-          # Export unsigned release APK via Godot, then align & sign cleanly with apksigner
-          python - <<PY
+          python3 - <<PY
           with open("godot_app/export_presets.cfg", "r", encoding="utf-8") as f:
               txt = f.read()
           txt = txt.replace("package/signed=true", "package/signed=false")
@@ -127,14 +133,14 @@ jobs:
               f.write(txt)
           PY
 
-      - name: Import Godot assets & run headless TestCore.gd
+      - name: Import Godot assets & run TestCore.gd (Xvfb + Mesa)
         run: |
-          GODOT_BIN="$RUNNER_TEMP/godot/godot.exe"
-          PROJ_WIN=$(cygpath -w "$GITHUB_WORKSPACE/godot_app")
-          echo "--- TESTING GODOT IMPORT & TESTCORE ---"
-          "$GODOT_BIN" --path "$PROJ_WIN" --no-window --audio-driver Dummy --editor --quit | cat
+          GODOT_BIN="${RUNNER_TEMP}/godot/godot"
+          ANDROID_HOME=/tmp/no_sdk ANDROID_SDK_ROOT=/tmp/no_sdk LIBGL_ALWAYS_SOFTWARE=1 \
+            xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --editor --quit
           echo "IMPORT_COUNT=$(ls -1 godot_app/.import | wc -l)"
-          "$GODOT_BIN" --path "$PROJ_WIN" --no-window --audio-driver Dummy --script res://scripts/TestCore.gd | cat
+          ANDROID_HOME=/tmp/no_sdk ANDROID_SDK_ROOT=/tmp/no_sdk LIBGL_ALWAYS_SOFTWARE=1 \
+            xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --script res://scripts/TestCore.gd
 
       - name: Export, Zipalign & Sign Release APK with Exact Existing Keystore
         env:
@@ -142,19 +148,18 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          GODOT_BIN="$RUNNER_TEMP/godot/godot.exe"
-          PROJ_WIN=$(cygpath -w "$GITHUB_WORKSPACE/godot_app")
+          GODOT_BIN="${RUNNER_TEMP}/godot/godot"
           mkdir -p godot_app/build
-          RAW_APK_WIN=$(cygpath -w "$GITHUB_WORKSPACE/godot_app/build/raw-unsigned.apk")
           RAW_APK="godot_app/build/raw-unsigned.apk"
           ALIGNED_APK="godot_app/build/aligned-unsigned.apk"
           SIGNED_APK="godot_app/build/bharat-traffic-escape-v7.0.0.apk"
 
-          "$GODOT_BIN" --path "$PROJ_WIN" --no-window --audio-driver Dummy --export-release "Android" "$RAW_APK_WIN" | cat
+          ANDROID_HOME=/tmp/no_sdk ANDROID_SDK_ROOT=/tmp/no_sdk LIBGL_ALWAYS_SOFTWARE=1 \
+            xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --export-release "Android" "$GITHUB_WORKSPACE/$RAW_APK"
           ls -lh "$RAW_APK"
 
-          "$BUILD_TOOLS_DIR/zipalign.exe" -f -p 4 "$RAW_APK" "$ALIGNED_APK"
-          "$BUILD_TOOLS_DIR/apksigner.bat" sign \
+          "$BUILD_TOOLS_DIR/zipalign" -f -p 4 "$RAW_APK" "$ALIGNED_APK"
+          "$BUILD_TOOLS_DIR/apksigner" sign \
             --ks "$RUNNER_TEMP/upload-keystore.jks" \
             --ks-key-alias "$KEY_ALIAS" \
             --ks-pass "env:STORE_PASS" \
@@ -166,7 +171,7 @@ jobs:
             "$ALIGNED_APK"
 
           echo "VERIFIED SIGNED APK:"
-          "$BUILD_TOOLS_DIR/apksigner.bat" verify --print-certs "$SIGNED_APK"
+          "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$SIGNED_APK"
 
       - name: Verify Package Name, VersionCode, Cert Match & Generate latest.json
         id: meta
@@ -180,8 +185,8 @@ jobs:
           APK="godot_app/build/bharat-traffic-escape-v7.0.0.apk"
 
           # Gate 1: Cert SHA-256 MUST match existing keystore!
-          APK_CERT=$("$BUILD_TOOLS_DIR/apksigner.bat" verify --print-certs "$APK" \
-            | grep -m1 "certificate SHA-256 digest:" | sed 's/.*digest: *//' | tr -d ' :\r' | tr 'A-Z' 'a-z')
+          APK_CERT=$("$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$APK" \
+            | grep -m1 "certificate SHA-256 digest:" | sed 's/.*digest: *//' | tr -d ' :' | tr 'A-Z' 'a-z')
           echo "APK cert SHA-256: $APK_CERT"
           if [ "$APK_CERT" != "$EXPECTED_CERT" ]; then
             echo "::error::Signing certificate mismatch! Expected $EXPECTED_CERT, got $APK_CERT"
@@ -190,7 +195,7 @@ jobs:
           echo "PASS: Signing certificate matches existing Bharat-Traffic-Game keystore!"
 
           # Gate 2: Package identity & versionCode MUST match UpdateManager.java contract!
-          BADGE=$("$BUILD_TOOLS_DIR/aapt2.exe" dump badging "$APK" | head -n 1 | tr -d '\r')
+          BADGE=$("$BUILD_TOOLS_DIR/aapt2" dump badging "$APK" | head -n 1)
           echo "$BADGE"
           PKG=$(echo "$BADGE" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
           VCODE=$(echo "$BADGE" | sed -n "s/.* versionCode='\([^']*\)'.*/\1/p")
@@ -219,7 +224,7 @@ jobs:
           APK_URL="https://github.com/${REPO}/releases/download/${TAG}/${OUT_APK}"
           echo "$SHA256  $OUT_APK" > "${OUT_APK}.sha256"
 
-          python - <<PY
+          python3 - <<PY
           import json
           manifest = {
               "packageName": "${PKG}",
