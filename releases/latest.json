@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 24,
-  "versionName": "6.0.0",
-  "title": "Bharat Traffic Escape v6.0.0 \u2014 Full Hindi UI & Polish",
-  "releaseNotes": "v6.0.0 milestone: full dynamic English/Hindi (EN/\u0939\u093f\u0928\u094d\u0926\u0940) UI switching across menu, nav, HUD, power-ups, Phatak gate, Garage, modals & updates; Play Billing acknowledgement retry hardening; and synced v6.0.0 documentation.",
+  "versionCode": 25,
+  "versionName": "6.1.0",
+  "title": "Bharat Traffic Escape v6.1.0 \u2014 Global 3D Overhaul",
+  "releaseNotes": "Global root-cause visual overhaul across all 150 levels & 5 modes: zero curb clipping, fixed buried contact shadows on every vehicle + outer traffic, 12 unique Indian Bazaar shopfront names, grid-snapped lane markings, detailed rooftops (parapets, Sintex tanks, AC units, dishes), layered foliage trees, heritage/spire skyline silhouettes, and dramatic per-mode FogExp2 & ACES dusk grading.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v6.0.0/bharat-traffic-escape-v6.0.0.apk",
-  "apkSize": 11562409,
-  "sha256": "3831b0614b32a22fbfac0be93c5e0829351d09badafa2a4c93c4e3ea50772c8c",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v6.1.0/bharat-traffic-escape-v6.1.0.apk",
+  "apkSize": 11565557,
+  "sha256": "d17962d6bb5bf022a355c031b35db27f088a2b2b19f6b3fd3bd361b1a0f1b453",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-30T16:38:48Z"
+  "publishedAt": "2026-12-30T16:45:14Z"
 }
