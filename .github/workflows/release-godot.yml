@@ -60,7 +60,7 @@ jobs:
         with:
           path: |
             ${{ runner.temp }}/godot
-            ${{ env.APPDATA }}/Godot/templates
+            ~/AppData/Roaming/Godot/templates
           key: godot-${{ env.GODOT_VERSION }}-win64-android-v1
 
       - name: Download Godot 3.6.3 Win64 & export templates
@@ -69,12 +69,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/godot" "$APPDATA/Godot/templates/3.6.3.stable"
           curl -fsSL -o "$RUNNER_TEMP/godot/godot.zip" \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_win64.exe.zip"
-          unzip -qo "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$RUNNER_TEMP/godot/godot.zip" "$RUNNER_TEMP/godot"
           mv "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_win64.exe" "$RUNNER_TEMP/godot/godot.exe"
 
           curl -fsSL -o "$RUNNER_TEMP/godot/templates.tpz" \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          unzip -qo "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/tpl"
+          python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$RUNNER_TEMP/godot/templates.tpz" "$RUNNER_TEMP/godot/tpl"
           mv "$RUNNER_TEMP/godot/tpl/templates/"* "$APPDATA/Godot/templates/3.6.3.stable/"
           rm -f "$RUNNER_TEMP/godot/godot.zip" "$RUNNER_TEMP/godot/templates.tpz"
           rm -rf "$RUNNER_TEMP/godot/tpl"
@@ -131,9 +131,10 @@ jobs:
         run: |
           GODOT_BIN="$RUNNER_TEMP/godot/godot.exe"
           PROJ_WIN=$(cygpath -w "$GITHUB_WORKSPACE/godot_app")
-          timeout 120 "$GODOT_BIN" --path "$PROJ_WIN" --no-window --audio-driver Dummy --editor --quit
+          echo "--- TESTING GODOT IMPORT & TESTCORE ---"
+          "$GODOT_BIN" --path "$PROJ_WIN" --no-window --audio-driver Dummy --editor --quit | cat
           echo "IMPORT_COUNT=$(ls -1 godot_app/.import | wc -l)"
-          timeout 90 "$GODOT_BIN" --path "$PROJ_WIN" --no-window --audio-driver Dummy --script res://scripts/TestCore.gd
+          "$GODOT_BIN" --path "$PROJ_WIN" --no-window --audio-driver Dummy --script res://scripts/TestCore.gd | cat
 
       - name: Export, Zipalign & Sign Release APK with Exact Existing Keystore
         env:
@@ -149,7 +150,7 @@ jobs:
           ALIGNED_APK="godot_app/build/aligned-unsigned.apk"
           SIGNED_APK="godot_app/build/bharat-traffic-escape-v7.0.0.apk"
 
-          timeout 180 "$GODOT_BIN" --path "$PROJ_WIN" --no-window --audio-driver Dummy --export-release "Android" "$RAW_APK_WIN"
+          "$GODOT_BIN" --path "$PROJ_WIN" --no-window --audio-driver Dummy --export-release "Android" "$RAW_APK_WIN" | cat
           ls -lh "$RAW_APK"
 
           "$BUILD_TOOLS_DIR/zipalign.exe" -f -p 4 "$RAW_APK" "$ALIGNED_APK"
