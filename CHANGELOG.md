@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.7.1] — 2026-12-30 *(Stability, Fairness & Texture Safety Fixes — Live OTA)*
+### Fixed
+- **Railway Phatak Exit Guard (`game.js`, `ui.js`):** Signal GREEN exit now properly checks that any active Railway Phatak gate is OPEN so players cannot bypass closed gates.
+- **Phatak Move-Limit Fairness (`game.js`):** Levels with a cycling Railway Phatak now guarantee at least `optimalMoves + 3` moves so tight limits cannot make waiting for an open gate unwinnable.
+- **Crane Lift Undo Safety (`game.js`, `main.js`):** Clearing the undo stack after removing a vehicle prevents `"Vehicle missing"` errors and board state desync; active hint arrows also clear immediately.
+- **Free Green Power-Up Value & Auto-Exit (`game.js`, `ui.js`, `config.js`):** Free Green now also opens a closed Railway Phatak on Signal+Phatak stages and triggers the exit sequence immediately when the path is clear.
+- **Accurate Per-Run Challenge & Combo Tracking (`main.js`, `ui.js`):** Properly resets `comboCount`, road coins, and bump counters across restarts, mode starts, next/replay, and timeouts, and records bonus challenges/combos on Signal exits too.
+- **Cached GPU Texture Disposal Fix (`textures.js`, `scene3d.js`):** Prevents disposing shared `TextureLib` cached textures (skyboxes, asphalt, pavers, facades) during board/environment reloads, and safely disposes non-cached `normalMap`/`emissiveMap` resources to avoid black textures and GPU memory leaks.
+- **Reward Callback Collision Guard (`monetization.js`):** Added numeric counter to `_bteRewardCb_` IDs (still matching native `^_bteRewardCb_\d+$` validation).
+- **150-Level Metadata Sync (`config.js`, `index.html`, `updater.js`):** Updated *Bharat Legend* achievement from `100` to `150` Classic levels and refreshed environment subtitles.
+
 ## [5.7.0] — 2026-12-26 *(AAA Dark Navy, Graphite & Metallic-Gold UI/UX Redesign — Live OTA)*
 ### Redesigned
 - **Complete AAA Design System (`css/style.css`):** Deep dark-navy, graphite, and midnight-blue foundation with controlled saffron, emerald, and brushed metallic-gold accents, hairline glass borders, realistic layered elevation shadows, tabular numerals, and consistent spacing/radii across all 15 screens and dialogs.

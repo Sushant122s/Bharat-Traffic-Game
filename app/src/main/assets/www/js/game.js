@@ -196,6 +196,10 @@
       this.signalOpen = !cloned.hasSignal; // starts RED on signal levels!
       this.hasPhatak = (cloned.id % 10 === 0) || ((mode.id === 'extreme' || mode.id === 'emergency') && cloned.id % 5 === 0);
       this.phatakOpen = !this.hasPhatak; // alternating Indian railway crossing gate (toggles every 3 moves!)
+      // Fairness guard: ensure levels with a cycling Railway Phatak have enough headroom to wait for an OPEN cycle
+      if (this.hasPhatak && cloned.effectiveMoveLimit < 999 && cloned.optimalMoves > 0) {
+        cloned.effectiveMoveLimit = Math.max(cloned.effectiveMoveLimit, cloned.optimalMoves + 3);
+      }
       this.freezeTimeLeft = 0;
       this.craneArmed = false;
       this.lockMovesLeft = cloned.lockedVehicleId ? (cloned.unlockAfterMoves || 2) : 0;
@@ -273,6 +277,8 @@
       var v = this.vehicles[idx];
       if (v.isTarget) return { ok: false, reason: 'Cannot lift your own car!' };
       this.vehicles.splice(idx, 1);
+      // Clear undo stack after removing a vehicle so Undo cannot desync board state or hit "Vehicle missing"
+      this.history = [];
       SaveMgr.data.powerups.crane = Math.max(0, (SaveMgr.data.powerups.crane || 0) - 1);
       SaveMgr.save();
       this.craneArmed = false;
@@ -298,14 +304,19 @@
       if (this.state !== 'playing' || !this.currentLevel || !this.currentLevel.hasSignal) {
         return { ok: false, reason: 'No RED signal on this stage!' };
       }
-      if (this.signalOpen) return { ok: false, reason: 'Signal is already GREEN!' };
+      if (this.signalOpen && (!this.hasPhatak || this.phatakOpen)) return { ok: false, reason: 'Signal is already GREEN!' };
       var inv = SaveMgr.data.powerups || {};
       if ((inv.green || 0) <= 0) return { ok: false, reason: 'No Free Green left! Buy in Shop.' };
       SaveMgr.data.powerups.green = Math.max(0, (SaveMgr.data.powerups.green || 0) - 1);
       this.signalOpen = true;
+      var openedPhatak = false;
+      if (this.hasPhatak && !this.phatakOpen) {
+        this.phatakOpen = true;
+        openedPhatak = true;
+      }
       SaveMgr.save();
       this._emit();
-      return { ok: true };
+      return { ok: true, openedPhatak: openedPhatak };
     },
 
     buyPowerup: function (id) {
@@ -420,6 +431,7 @@
 
     completeSignalExit: function () {
       if (!this.currentLevel || this.state !== 'playing' || !this.signalOpen) return false;
+      if (this.hasPhatak && !this.phatakOpen) return false;
       if (!Solver.canTargetExit(this.vehicles, this.currentLevel.gridSize, this.currentLevel.exitRow)) return false;
       SaveMgr.data.stats.totalCarsCleared += this.vehicles.length;
       this.state = 'exiting';

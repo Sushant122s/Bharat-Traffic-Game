@@ -507,6 +507,13 @@
     },
 
     _clearGroup: function (group) {
+      var isCached = function (tex) {
+        if (!tex || tex === sharedShadowTex) return true;
+        if (typeof window !== 'undefined' && window.TextureLib && typeof window.TextureLib.isCached === 'function') {
+          return window.TextureLib.isCached(tex);
+        }
+        return !!(tex.userData && tex.userData._bteCached);
+      };
       while (group.children.length > 0) {
         var child = group.children[0];
         child.traverse(function (node) {
@@ -514,10 +521,13 @@
           if (node.material) {
             var mats = Array.isArray(node.material) ? node.material : [node.material];
             mats.forEach(function (m) {
-              if (m && m.map && m.map !== sharedShadowTex && typeof m.map.dispose === 'function') m.map.dispose();
-              if (m && m.bumpMap && typeof m.bumpMap.dispose === 'function') m.bumpMap.dispose();
-              if (m && m.roughnessMap && typeof m.roughnessMap.dispose === 'function') m.roughnessMap.dispose();
-              if (m && typeof m.dispose === 'function') m.dispose();
+              if (!m) return;
+              if (m.map && !isCached(m.map) && typeof m.map.dispose === 'function') m.map.dispose();
+              if (m.bumpMap && !isCached(m.bumpMap) && typeof m.bumpMap.dispose === 'function') m.bumpMap.dispose();
+              if (m.roughnessMap && !isCached(m.roughnessMap) && typeof m.roughnessMap.dispose === 'function') m.roughnessMap.dispose();
+              if (m.normalMap && !isCached(m.normalMap) && typeof m.normalMap.dispose === 'function') m.normalMap.dispose();
+              if (m.emissiveMap && !isCached(m.emissiveMap) && typeof m.emissiveMap.dispose === 'function') m.emissiveMap.dispose();
+              if (typeof m.dispose === 'function') m.dispose();
             });
           }
         });
@@ -593,7 +603,9 @@
       var pal = ENV_PALETTES[env.id] || ENV_PALETTES.indian_city;
       this.currentEnvId = env.id;
 
-      if (this.scene.background && typeof this.scene.background.dispose === 'function') this.scene.background.dispose();
+      var prevBg = this.scene.background;
+      var prevBgCached = !!(prevBg && ((typeof window !== 'undefined' && window.TextureLib && typeof window.TextureLib.isCached === 'function' && window.TextureLib.isCached(prevBg)) || (prevBg.userData && prevBg.userData._bteCached)));
+      if (prevBg && !prevBgCached && typeof prevBg.dispose === 'function') prevBg.dispose();
       // Instant procedural sky fallback, upgraded smoothly to real 2K equirectangular skybox panorama!
       this.scene.background = makeSkyTexture(pal.skyTop, pal.skyMid, pal.skyBottom, pal.stars);
       this._updateEnvReflection(pal);

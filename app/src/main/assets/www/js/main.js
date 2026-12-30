@@ -28,6 +28,25 @@
     var lastMoveAt = 0;
     var runCoins = 0, runBumps = 0, runMaxCombo = 1;
     function resetRunStats() { runCoins = 0; runBumps = 0; runMaxCombo = 1; }
+    function finalizeExitRunBonus() {
+      UIManager.lastRunStats = { coins: runCoins, bumps: runBumps, maxCombo: runMaxCombo };
+      resetRunStats();
+      var comboBonus = comboCount >= 3 ? (comboCount * 10) : 0;
+      if (comboBonus > 0) {
+        SaveManager.data.coins += comboBonus;
+        SaveManager.data.stats.totalCoinsEarned += comboBonus;
+        SaveManager.save();
+      }
+      comboCount = 0;
+      UIManager.updateComboBadge(0);
+    }
+    window.BTE_RESET_RUN = function () {
+      comboCount = 0;
+      lastMoveAt = 0;
+      resetRunStats();
+      if (window.UIManager) UIManager.updateComboBadge(0);
+    };
+    window.BTE_FINALIZE_EXIT_RUN = finalizeExitRunBonus;
     UIManager.updateFestivalBanner();
 
     try {
@@ -43,6 +62,7 @@
           var cr = GameManager.useCraneLift(vid);
           if (cr.ok) {
             if (AudioManager.playCraneLift) AudioManager.playCraneLift();
+            Scene3D.clearHint();
             Scene3D.setCraneArmed(false);
             Scene3D.liftVehicleWithCrane(vid);
             UIManager.spawnPopup('🏗️ LIFTED!', Scene3D.projectVehicleTop(vid), 'turbo');
@@ -57,6 +77,7 @@
             var expired = GameManager.tickTimer(dt);
             UIManager.updateTimerDisplay(GameManager.timeRemaining);
             if (expired) {
+              window.BTE_RESET_RUN();
               AudioManager.play('fail');
               UIManager.renderFail();
             }
@@ -150,24 +171,14 @@
             AudioManager.play('exit');
             UIManager.flashTurboOverlay();
             UIManager.spawnPopup(isHi() ? '🚀 शाबाश! निकल गए!' : '🚀 SHABASH! NIKAL GAYE!', Scene3D.projectVehicleTop('HERO'), 'turbo');
-            UIManager.lastRunStats = { coins: runCoins, bumps: runBumps, maxCombo: runMaxCombo };
-            resetRunStats();
-            var comboBonus = comboCount >= 3 ? (comboCount * 10) : 0;
-            if (comboBonus > 0) {
-              SaveManager.data.coins += comboBonus;
-              SaveManager.data.stats.totalCoinsEarned += comboBonus;
-              SaveManager.save();
-            }
-            comboCount = 0;
-            UIManager.updateComboBadge(0);
+            finalizeExitRunBonus();
             Scene3D.triggerExitSequence(function () {
               var winData = GameManager.finalizeWin();
               AudioManager.play('win');
               UIManager.renderWin(winData);
             });
           } else if (res.failed) {
-            comboCount = 0;
-            UIManager.updateComboBadge(0);
+            window.BTE_RESET_RUN();
             AudioManager.play('fail');
             UIManager.renderFail();
           }

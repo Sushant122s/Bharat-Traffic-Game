@@ -13,6 +13,10 @@
       return this.loader;
     },
 
+    isCached: function (tex) {
+      return !!(tex && tex.userData && tex.userData._bteCached === true);
+    },
+
     load: function (relPath, opts) {
       opts = opts || {};
       var key = relPath + '|' + (opts.repeat ? opts.repeat.join('x') : '1x1') + '|' + (opts.srgb ? 's' : 'l');
@@ -22,6 +26,8 @@
       var tex = loader.load(relPath, function (loaded) {
         if (opts.onLoad) opts.onLoad(loaded);
       });
+      tex.userData = tex.userData || {};
+      tex.userData._bteCached = true;
       if (opts.anisotropy) tex.anisotropy = opts.anisotropy;
       if (opts.srgb && typeof THREE !== 'undefined' && THREE.SRGBColorSpace) {
         tex.colorSpace = THREE.SRGBColorSpace;

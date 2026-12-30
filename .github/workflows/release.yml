@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       release_title:
-        description: 'Release Title (e.g. Bharat Traffic Escape v5.7.0)'
+        description: 'Release Title (e.g. Bharat Traffic Escape v5.7.1)'
         required: true
-        default: 'Bharat Traffic Escape v5.7.0'
+        default: 'Bharat Traffic Escape v5.7.1'
       release_notes:
         description: 'Short What''s New summary'
         required: false
-        default: 'Complete AAA Dark Navy, Graphite & Metallic-Gold UI/UX redesign across all 15 screens and dialogs, bespoke SVG icon system, luxury 3D Garage turntable, architectural mode cards, jewel-toned Lucky Spin wheel, and refined board-first gameplay HUD.'
+        default: 'Stability & fairness fixes: Railway Phatak exit guard & move-limit fairness, Crane Lift Undo safety, Free Green power-up upgrade (opens closed Phatak + instant exit), accurate per-run bonus/combo reset, cached GPU texture disposal fix, and 150-level achievement/config sync.'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean

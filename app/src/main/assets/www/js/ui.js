@@ -165,6 +165,7 @@
       if (window.LocalTelemetry) LocalTelemetry.recordModeStart(modeId);
       var res = GameManager.startMode(modeId, stageNum);
       if (!res.ok) { showToast('Could not start mode: ' + res.error); return; }
+      if (window.BTE_RESET_RUN) window.BTE_RESET_RUN();
       Scene3D.loadBoard(res.level, GameManager.vehicles, getSelectedSkinObj());
       this.showScreen('gameplay');
       this.renderHUD();
@@ -342,6 +343,7 @@
     startLevel: function (levelId) {
       var res = GameManager.loadLevelById(levelId);
       if (!res.ok) { showToast('Could not load level: ' + res.error); return; }
+      if (window.BTE_RESET_RUN) window.BTE_RESET_RUN();
       Scene3D.loadBoard(res.level, GameManager.vehicles, getSelectedSkinObj());
       this.showScreen('gameplay');
       this.renderHUD();
@@ -352,6 +354,7 @@
       var today = SaveManager.getTodayStr();
       var res = GameManager.loadDailyLevel(today);
       if (!res.ok) { showToast('Could not load Daily Challenge.'); return; }
+      if (window.BTE_RESET_RUN) window.BTE_RESET_RUN();
       Scene3D.loadBoard(res.level, GameManager.vehicles, getSelectedSkinObj());
       this.showScreen('gameplay');
       this.renderHUD();
@@ -1244,6 +1247,7 @@
           return;
         }
         GameManager.restart();
+        if (window.BTE_RESET_RUN) window.BTE_RESET_RUN();
         Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, getSelectedSkinObj());
         self.renderHUD();
       });
@@ -1257,6 +1261,7 @@
           $('confirm-restart').classList.remove('active');
           AudioManager.play('click');
           GameManager.restart();
+          if (window.BTE_RESET_RUN) window.BTE_RESET_RUN();
           Scene3D.loadBoard(GameManager.currentLevel, GameManager.vehicles, getSelectedSkinObj());
           self.renderHUD();
         });
@@ -1277,15 +1282,20 @@
           if (window.Scene3D && Scene3D.setSignalState) Scene3D.setSignalState(sr.signalOpen);
           showToast(sr.signalOpen ? 'Signal GREEN! Clear to exit!' : 'Signal RED!', 1400);
           self.renderHUD();
-          // If the exit path is already unobstructed and player switched GREEN, celebrate exit!
+          // If the exit path is already unobstructed and player switched GREEN, celebrate exit (respecting Phatak!)
           if (sr.signalOpen && PuzzleSolver.canTargetExit(GameManager.vehicles, GameManager.currentLevel.gridSize, GameManager.currentLevel.exitRow)) {
-            GameManager.completeSignalExit();
-            AudioManager.play('exit');
-            Scene3D.triggerExitSequence(function () {
-              var winData = GameManager.finalizeWin();
-              AudioManager.play('win');
-              UIManager.renderWin(winData);
-            });
+            if (GameManager.completeSignalExit()) {
+              AudioManager.play('exit');
+              self.flashTurboOverlay();
+              if (window.BTE_FINALIZE_EXIT_RUN) window.BTE_FINALIZE_EXIT_RUN();
+              Scene3D.triggerExitSequence(function () {
+                var winData = GameManager.finalizeWin();
+                AudioManager.play('win');
+                UIManager.renderWin(winData);
+              });
+            } else if (GameManager.hasPhatak && !GameManager.phatakOpen) {
+              showToast('Signal GREEN! Wait for Railway Phatak to open.', 2200);
+            }
           }
         });
       }
@@ -1321,8 +1331,21 @@
           if (gr.ok) {
             AudioManager.play('unlock');
             if (Scene3D.setSignalState) Scene3D.setSignalState(true);
-            self.spawnPopup('FREE GREEN', { x: window.innerWidth / 2, y: 200 }, 'turbo');
+            if (gr.openedPhatak && Scene3D.setPhatakState) Scene3D.setPhatakState(true, true);
+            self.spawnPopup(gr.openedPhatak ? 'GREEN + GATE OPEN' : 'FREE GREEN', { x: window.innerWidth / 2, y: 200 }, 'turbo');
             self.renderHUD();
+            if (PuzzleSolver.canTargetExit(GameManager.vehicles, GameManager.currentLevel.gridSize, GameManager.currentLevel.exitRow)) {
+              if (GameManager.completeSignalExit()) {
+                AudioManager.play('exit');
+                self.flashTurboOverlay();
+                if (window.BTE_FINALIZE_EXIT_RUN) window.BTE_FINALIZE_EXIT_RUN();
+                Scene3D.triggerExitSequence(function () {
+                  var winData = GameManager.finalizeWin();
+                  AudioManager.play('win');
+                  UIManager.renderWin(winData);
+                });
+              }
+            }
           } else { AudioManager.play('bump'); showToast(gr.reason); }
         });
       }
@@ -1382,6 +1405,7 @@
         if (lr && lr.hasNext) {
           var nextRes = GameManager.advanceChainOrNext();
           if (nextRes && nextRes.ok) {
+            if (window.BTE_RESET_RUN) window.BTE_RESET_RUN();
             Scene3D.loadBoard(nextRes.level, GameManager.vehicles, getSelectedSkinObj());
             self.showScreen('gameplay');
             self.renderHUD();
@@ -1396,6 +1420,7 @@
         else if (lv) {
           var rr = GameManager.loadLevelById(lv.id, GameManager.activeMode);
           if (rr.ok) {
+            if (window.BTE_RESET_RUN) window.BTE_RESET_RUN();
             Scene3D.loadBoard(rr.level, GameManager.vehicles, getSelectedSkinObj());
             self.showScreen('gameplay');
             self.renderHUD();

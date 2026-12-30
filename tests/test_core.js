@@ -36,7 +36,7 @@ function test(name, fn) {
 
 test('Level count is exactly 150 and schema version is 4', () => {
   assert.strictEqual(Levels.getCount(), 150);
-  assert.strictEqual(Config.APP_VERSION, '5.7.0');
+  assert.strictEqual(Config.APP_VERSION, '5.7.1');
   assert.strictEqual(Config.SCHEMA_VERSION, 4);
 });
 
@@ -343,6 +343,31 @@ test('Power-Ups (Crane Lift, Time Freeze, Free Green) & Phatak gate work accurat
   Game.loadLevel(Levels.getById(10), Config.GAME_MODES[0]);
   assert.strictEqual(Game.hasPhatak, true);
   assert.strictEqual(Game.phatakOpen, false);
+});
+
+test('v5.7.1 fixes: Phatak exit guard, move-limit fairness, Crane undo reset & Free Green gate open', () => {
+  SaveMgr._resetMemoryStore(); SaveMgr.load();
+  Game.startMode('emergency', 5);
+  assert.strictEqual(Game.hasPhatak, true);
+  assert.strictEqual(Game.phatakOpen, false);
+  assert.ok(Game.currentLevel.effectiveMoveLimit >= Game.currentLevel.optimalMoves + 3, 'Phatak stage needs move-limit headroom');
+  Game.toggleSignal();
+  assert.strictEqual(Game.signalOpen, true);
+  assert.strictEqual(Game.completeSignalExit(), false, 'Signal exit must stay blocked while Phatak is CLOSED');
+  const fg = Game.useSignalSkip();
+  assert.strictEqual(fg.ok, true);
+  assert.strictEqual(fg.openedPhatak, true);
+  assert.strictEqual(Game.phatakOpen, true);
+
+  Game.loadLevel(Levels.getById(1), Config.GAME_MODES[0]);
+  const blocker = Game.vehicles.find(v => !v.isTarget);
+  Game.history.push({ vehicleId: blocker.id, fromX: blocker.x, fromY: blocker.y, toX: blocker.x, toY: blocker.y });
+  assert.strictEqual(Game.useCraneLift(blocker.id).ok, true);
+  assert.strictEqual(Game.history.length, 0, 'Crane Lift must clear undo stack to prevent Vehicle missing errors');
+  assert.strictEqual(Game.undo().ok, false);
+
+  const champ = Config.ACHIEVEMENTS.find(a => a.id === 'bharat_champion');
+  assert.strictEqual(champ.goal, 150, 'Bharat Legend achievement must match 150 Classic levels');
 });
 
 test('MonetizationAdapter has 6 products, verified-only entitlements & no fake purchases', async () => {

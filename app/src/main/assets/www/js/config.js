@@ -4,7 +4,7 @@
 
   var GameConfig = {
     APP_NAME: 'Bharat Traffic Escape',
-    APP_VERSION: '5.7.0',
+    APP_VERSION: '5.7.1',
     CREATOR_NAME: 'Sushant Pandey',
     WATERMARK_TEXT: 'Created by Sushant Pandey',
     PACKAGE_ID: 'com.bharattrafficescape.game',
@@ -24,15 +24,15 @@
 
     /* 8 Distinct Indian Environments (+ metro_city alias mapped cleanly to modern metro look) */
     ENVIRONMENTS: {
-      indian_city: { id: 'indian_city', name: 'Modern Indian City', subtitle: 'Levels 1–15', curbA: 0xf59e0b, curbB: 0xffffff, roadColor: 0x4b5563, sunPos: [12, 20, 14] },
+      indian_city: { id: 'indian_city', name: 'Modern Indian City', subtitle: 'Urban Traffic', curbA: 0xf59e0b, curbB: 0xffffff, roadColor: 0x4b5563, sunPos: [12, 20, 14] },
       metro_city: { id: 'metro_city', name: 'Modern Metro', subtitle: 'Bonus Alias', curbA: 0x0ea5e9, curbB: 0xffffff, roadColor: 0x3f4a5a, sunPos: [-10, 22, 12] },
-      mumbai_city: { id: 'mumbai_city', name: 'Mumbai Inspired', subtitle: 'Levels 16–25', curbA: 0xfacc15, curbB: 0x1e293b, roadColor: 0x3f4754, sunPos: [14, 18, 12] },
-      delhi_city: { id: 'delhi_city', name: 'Delhi Inspired', subtitle: 'Levels 26–35', curbA: 0x16a34a, curbB: 0xffffff, roadColor: 0x424a58, sunPos: [-12, 22, 14] },
-      highway: { id: 'highway', name: 'Indian Highway', subtitle: 'Levels 36–50', curbA: 0xfacc15, curbB: 0x1f2937, roadColor: 0x464d56, sunPos: [16, 13, -10] },
-      indian_village: { id: 'indian_village', name: 'Indian Village', subtitle: 'Levels 51–60', curbA: 0xb45309, curbB: 0xfef3c7, roadColor: 0x7a6c58, sunPos: [12, 18, 12] },
-      rainy_city: { id: 'rainy_city', name: 'Rainy City', subtitle: 'Levels 61–72', curbA: 0x38bdf8, curbB: 0x334155, roadColor: 0x2f3a4a, sunPos: [-6, 19, 10] },
-      coastal_night: { id: 'coastal_night', name: 'Night City', subtitle: 'Levels 73–85', curbA: 0x38bdf8, curbB: 0x1e1b4b, roadColor: 0x252e3f, sunPos: [-8, 18, 10] },
-      festival_city: { id: 'festival_city', name: 'Festival City', subtitle: 'Levels 86–100', curbA: 0xf97316, curbB: 0xfde047, roadColor: 0x3f3c4e, sunPos: [14, 14, -8] }
+      mumbai_city: { id: 'mumbai_city', name: 'Mumbai Inspired', subtitle: 'Coastal Metro', curbA: 0xfacc15, curbB: 0x1e293b, roadColor: 0x3f4754, sunPos: [14, 18, 12] },
+      delhi_city: { id: 'delhi_city', name: 'Delhi Inspired', subtitle: 'Capital Avenues', curbA: 0x16a34a, curbB: 0xffffff, roadColor: 0x424a58, sunPos: [-12, 22, 14] },
+      highway: { id: 'highway', name: 'Indian Highway', subtitle: 'Golden Sunset', curbA: 0xfacc15, curbB: 0x1f2937, roadColor: 0x464d56, sunPos: [16, 13, -10] },
+      indian_village: { id: 'indian_village', name: 'Indian Village', subtitle: 'Rural Roads', curbA: 0xb45309, curbB: 0xfef3c7, roadColor: 0x7a6c58, sunPos: [12, 18, 12] },
+      rainy_city: { id: 'rainy_city', name: 'Rainy City', subtitle: 'Monsoon Storms', curbA: 0x38bdf8, curbB: 0x334155, roadColor: 0x2f3a4a, sunPos: [-6, 19, 10] },
+      coastal_night: { id: 'coastal_night', name: 'Night City', subtitle: 'Skyline Glow', curbA: 0x38bdf8, curbB: 0x1e1b4b, roadColor: 0x252e3f, sunPos: [-8, 18, 10] },
+      festival_city: { id: 'festival_city', name: 'Festival City', subtitle: 'Festive Lights', curbA: 0xf97316, curbB: 0xfde047, roadColor: 0x3f3c4e, sunPos: [14, 14, -8] }
     },
 
     /* 18 Recognizable Original Indian Vehicle Categories (Garage Collection) */
@@ -99,7 +99,7 @@
       { id: 'city_driver', title: 'City Driver', desc: 'Complete 10 levels', goal: 10, metric: 'completedCount', reward: 120 },
       { id: 'metro_master', title: 'Metro Master', desc: 'Complete 25 levels', goal: 25, metric: 'completedCount', reward: 220 },
       { id: 'highway_hero', title: 'Highway Hero', desc: 'Complete 50 levels', goal: 50, metric: 'completedCount', reward: 400 },
-      { id: 'bharat_champion', title: 'Bharat Legend', desc: 'Complete all 100 levels', goal: 100, metric: 'completedCount', reward: 1000 },
+      { id: 'bharat_champion', title: 'Bharat Legend', desc: 'Complete all 150 Classic levels', goal: 150, metric: 'completedCount', reward: 1000 },
       { id: 'star_collector_25', title: 'Rising Star', desc: 'Earn 25 total stars', goal: 25, metric: 'totalStars', reward: 140 },
       { id: 'star_collector_100', title: 'Golden Navigator', desc: 'Earn 100 total stars', goal: 100, metric: 'totalStars', reward: 350 },
       { id: 'star_collector_250', title: 'Grand Master', desc: 'Earn 250 total stars', goal: 250, metric: 'totalStars', reward: 750 },
@@ -134,7 +134,7 @@
     POWERUPS: [
       { id: 'crane', name: 'Crane Lift', price: 120, startQty: 2, desc: 'Lift 1 blocking vehicle clear off the road for this stage!' },
       { id: 'freeze', name: 'Time Freeze', price: 80, startQty: 2, desc: 'Freeze the Time Attack countdown clock for 10 seconds!' },
-      { id: 'green', name: 'Free Green', price: 60, startQty: 2, desc: 'Switch any RED traffic signal straight to GREEN!' }
+      { id: 'green', name: 'Free Green', price: 60, startQty: 2, desc: 'Switch any RED signal straight to GREEN and open a closed Phatak if present!' }
     ],
 
     SHOP_PACKS: [

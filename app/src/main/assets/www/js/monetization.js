@@ -31,6 +31,8 @@
     };
   }
 
+  var _rewardCbCounter = 0;
+
   var MonetizationAdapter = {
     status: getNativeMonetization(),
     entitlements: {}, // Populated strictly by verified native billing responses
@@ -82,7 +84,7 @@
       if (typeof window !== 'undefined' && window.AndroidBridge &&
           typeof window.AndroidBridge.showRewardedAd === 'function') {
         return new Promise(function (resolve) {
-          var cbName = '_bteRewardCb_' + Date.now();
+          var cbName = '_bteRewardCb_' + Date.now() + (++_rewardCbCounter);
           window[cbName] = function (resJson) {
             delete window[cbName];
             try { resolve(JSON.parse(resJson)); }
