@@ -1,0 +1,290 @@
+name: Release Godot 3D APK (Same Signing Key / In-Place Upgrade)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_title:
+        description: 'Release Title'
+        required: true
+        default: 'Bharat Traffic Escape v7.0.0 — Native 3D Edition'
+      release_notes:
+        description: 'What''s New summary'
+        required: false
+        default: 'Major native 3D engine upgrade (Godot 3.6.3 LTS + Blender 5.3 sculpted vehicles)! Includes all 150 BFS-verified levels, 5 modes, Railway Phatak & Signal gates, Hero Garage (6 skins), Crane Lift & Free Green power-ups, English/Hinglish toggle, and stereo OGG audio. Note: Local progress starts fresh in the new 3D engine.'
+      mandatory:
+        description: 'Mark this update as mandatory?'
+        type: boolean
+        default: false
+      min_supported_version_code:
+        description: 'Minimum supported versionCode'
+        required: false
+        default: '1'
+      publish_release:
+        description: 'Publish GitHub Release & update live releases/latest.json (keep FALSE for dry-run!)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "3.6.3-stable"
+
+jobs:
+  build-verify-godot-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 11 (Godot 3.6 Android exporter)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '11'
+
+      - name: Setup Node.js 22 (for manifest test_ota.js validation)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Godot 3.6.3 headless & export templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/godot
+            ~/.local/share/godot/templates
+          key: godot-${{ env.GODOT_VERSION }}-android-v1
+
+      - name: Download Godot 3.6.3 headless & export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "${RUNNER_TEMP}/godot" ~/.local/share/godot/templates/3.6.3.stable
+          curl -fsSL -o "${RUNNER_TEMP}/godot/godot.zip" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux_headless.64.zip"
+          unzip -q "${RUNNER_TEMP}/godot/godot.zip" -d "${RUNNER_TEMP}/godot"
+          mv "${RUNNER_TEMP}/godot/Godot_v${GODOT_VERSION}_linux_headless.64" "${RUNNER_TEMP}/godot/godot"
+          chmod +x "${RUNNER_TEMP}/godot/godot"
+
+          curl -fsSL -o "${RUNNER_TEMP}/godot/templates.tpz" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q "${RUNNER_TEMP}/godot/templates.tpz" -d "${RUNNER_TEMP}/godot/tpl"
+          mv "${RUNNER_TEMP}/godot/tpl/templates/"* ~/.local/share/godot/templates/3.6.3.stable/
+          rm -f "${RUNNER_TEMP}/godot/godot.zip" "${RUNNER_TEMP}/godot/templates.tpz"
+          rm -rf "${RUNNER_TEMP}/godot/tpl"
+
+      - name: Ensure Android Build Tools
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SM=$(command -v sdkmanager || ls "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)
+          yes | "$SM" --licenses >/dev/null 2>&1 || true
+          "$SM" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Configure Godot Android SDK & existing release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Missing Android signing secrets in repository."
+            exit 1
+          fi
+          mkdir -p ~/.config/godot
+          KEYSTORE="$RUNNER_TEMP/upload-keystore.jks"
+          echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+
+          cat > ~/.config/godot/editor_settings-3.tres <<EOF
+          [gd_resource type="EditorSettings" format=2]
+
+          [resource]
+          export/android/adb = "${ANDROID_HOME}/platform-tools/adb"
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          EOF
+
+          # Save expected cert SHA-256 directly from keystore (never logs secrets!)
+          EXPECTED_CERT=$(keytool -list -v -keystore "$KEYSTORE" -storepass "$STORE_PASS" -alias "$KEY_ALIAS" \
+            | grep -m1 "SHA256:" | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-Z' 'a-z')
+          echo "EXPECTED_CERT=$EXPECTED_CERT" >> "$GITHUB_ENV"
+          echo "Expected signing cert SHA-256: $EXPECTED_CERT"
+
+          # Export unsigned release APK first, then align & sign cleanly with apksigner
+          # (avoids putting keystore passwords in export_presets.cfg or process args)
+          python3 - <<PY
+          with open("godot_app/export_presets.cfg", "r", encoding="utf-8") as f:
+              txt = f.read()
+          txt = txt.replace("package/signed=true", "package/signed=false")
+          with open("godot_app/export_presets.cfg", "w", encoding="utf-8") as f:
+              f.write(txt)
+          PY
+
+      - name: Import Godot assets & run headless TestCore.gd
+        run: |
+          GODOT_BIN="${RUNNER_TEMP}/godot/godot"
+          "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --editor --quit
+          "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --script res://scripts/TestCore.gd
+
+      - name: Export, Zipalign & Sign Release APK with Exact Existing Keystore
+        env:
+          STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          GODOT_BIN="${RUNNER_TEMP}/godot/godot"
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          mkdir -p godot_app/build
+          RAW_APK="godot_app/build/raw-unsigned.apk"
+          ALIGNED_APK="godot_app/build/aligned-unsigned.apk"
+          SIGNED_APK="godot_app/build/bharat-traffic-escape-v7.0.0.apk"
+
+          "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --export-release "Android" "build/raw-unsigned.apk"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" "$ALIGNED_APK"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$RUNNER_TEMP/upload-keystore.jks" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "env:STORE_PASS" \
+            --key-pass "env:KEY_PASS" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$SIGNED_APK" \
+            "$ALIGNED_APK"
+
+          echo "VERIFIED SIGNED APK:"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$SIGNED_APK"
+
+      - name: Verify Package Name, VersionCode, Cert Match & Generate latest.json
+        id: meta
+        env:
+          REPO: ${{ github.repository }}
+          TITLE: ${{ inputs.release_title }}
+          NOTES: ${{ inputs.release_notes }}
+          MANDATORY: ${{ inputs.mandatory || false }}
+          MIN_CODE: ${{ inputs.min_supported_version_code || '1' }}
+        run: |
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          APK="godot_app/build/bharat-traffic-escape-v7.0.0.apk"
+
+          # Gate 1: Cert SHA-256 MUST match existing keystore!
+          APK_CERT=$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" \
+            | grep -m1 "certificate SHA-256 digest:" | sed 's/.*digest: *//' | tr -d ' :' | tr 'A-Z' 'a-z')
+          echo "APK cert SHA-256: $APK_CERT"
+          if [ "$APK_CERT" != "$EXPECTED_CERT" ]; then
+            echo "::error::Signing certificate mismatch! Expected $EXPECTED_CERT, got $APK_CERT"
+            exit 1
+          fi
+          echo "PASS: Signing certificate matches existing Bharat-Traffic-Game keystore!"
+
+          # Gate 2: Package identity & versionCode MUST match UpdateManager.java contract!
+          BADGE=$("$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 1)
+          echo "$BADGE"
+          PKG=$(echo "$BADGE" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          VCODE=$(echo "$BADGE" | sed -n "s/.* versionCode='\([^']*\)'.*/\1/p")
+          VNAME=$(echo "$BADGE" | sed -n "s/.* versionName='\([^']*\)'.*/\1/p")
+          if [ "$PKG" != "com.bharattrafficescape.game" ]; then
+            echo "::error::Package name mismatch: $PKG"
+            exit 1
+          fi
+          if [ "$VCODE" -le 25 ]; then
+            echo "::error::versionCode ($VCODE) must be > 25 for in-place upgrade!"
+            exit 1
+          fi
+
+          # Gate 3: Size bounds (<200 MB)
+          SIZE=$(stat -c%s "$APK")
+          if [ "$SIZE" -lt 100000 ] || [ "$SIZE" -gt 209715200 ]; then
+            echo "::error::APK size out of UpdateManager bounds: $SIZE bytes"
+            exit 1
+          fi
+
+          OUT_APK="bharat-traffic-escape-v${VNAME}.apk"
+          cp "$APK" "$OUT_APK"
+          SHA256=$(sha256sum "$OUT_APK" | awk '{print $1}')
+          PUB_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          TAG="v${VNAME}"
+          APK_URL="https://github.com/${REPO}/releases/download/${TAG}/${OUT_APK}"
+          echo "$SHA256  $OUT_APK" > "${OUT_APK}.sha256"
+
+          python3 - <<PY
+          import json
+          manifest = {
+              "packageName": "${PKG}",
+              "versionCode": int("${VCODE}"),
+              "versionName": "${VNAME}",
+              "title": "${TITLE}",
+              "releaseNotes": "${NOTES}",
+              "newFeatures": [
+                  "Native Godot 3.6.3 LTS 3D engine with 7 Blender 5.3 sculpted vehicles",
+                  "Hero Garage with 6 unlockable paint skins",
+                  "Crane Lift & Free Green power-ups",
+                  "English / Hinglish UI toggle + stereo OGG audio",
+                  "All 150 BFS-verified levels & 5 modes"
+              ],
+              "bugFixes": [],
+              "apkUrl": "${APK_URL}",
+              "apkSize": int("${SIZE}"),
+              "sha256": "${SHA256}",
+              "minSupportedVersionCode": int("${MIN_CODE}"),
+              "mandatory": "${MANDATORY}".lower() == "true",
+              "publishedAt": "${PUB_DATE}"
+          }
+          with open("latest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          PY
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk=$OUT_APK" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA256" >> "$GITHUB_OUTPUT"
+          ls -lh "$OUT_APK"
+          cat latest.json
+
+      - name: Cleanup signing secrets
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks"
+
+      - name: Upload Godot Release Artifacts (Dry-Run & Publish)
+        uses: actions/upload-artifact@v4
+        with:
+          name: bharat-traffic-escape-godot-${{ steps.meta.outputs.tag }}
+          path: |
+            ${{ steps.meta.outputs.apk }}
+            ${{ steps.meta.outputs.apk }}.sha256
+            latest.json
+          retention-days: 30
+
+      - name: Publish Authorized GitHub Release
+        if: inputs.publish_release == true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ inputs.release_title }}
+          body: |
+            ${{ inputs.release_notes }}
+
+            **SHA-256 (`${{ steps.meta.outputs.apk }}`):**
+            `${{ steps.meta.outputs.sha }}`
+          files: |
+            ${{ steps.meta.outputs.apk }}
+            ${{ steps.meta.outputs.apk }}.sha256
+            latest.json
+
+      - name: Update Live OTA Manifest (releases/latest.json on main)
+        if: inputs.publish_release == true
+        run: |
+          cp latest.json releases/latest.json
+          node tests/test_ota.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases/latest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ota): update releases/latest.json for Godot ${{ steps.meta.outputs.tag }} [skip ci]"
+            git push origin HEAD:main
+          fi

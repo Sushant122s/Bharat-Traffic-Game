@@ -1,0 +1,187 @@
+extends SceneTree
+# Headless verification script for Bharat Traffic Escape (Godot 3.6.3 LTS)
+
+func _init():
+	print("=== BTE GODOT HEADLESS VERIFICATION ===")
+	var failures = 0
+
+	# 1. Load PuzzleCore directly (no dependency on autoload scene nodes)
+	var PuzzleCoreScript = load("res://scripts/PuzzleCore.gd")
+	var core = PuzzleCoreScript.new()
+	if not core.load_levels_json("res://data/levels.json"):
+		print("FAIL: Could not load levels.json")
+		quit(1)
+		return
+	print("OK: Loaded %d levels" % core.all_levels.size())
+	if core.all_levels.size() != 150:
+		print("FAIL: Expected 150 levels, got %d" % core.all_levels.size())
+		failures += 1
+
+	# 2. Validate ALL 150 levels geometry & bounds
+	for lv in core.all_levels:
+		var G = int(lv.get("gridSize", 6))
+		var occ = {}
+		var has_hero = false
+		var exit_row = int(lv.get("exitRow", 2))
+		for v in lv["vehicles"]:
+			var vid = str(v["id"])
+			var vx = int(v["x"])
+			var vy = int(v["y"])
+			var L = int(v["len"])
+			if v.get("isTarget", false):
+				has_hero = true
+				if vy != exit_row or v["dir"] != "H":
+					print("FAIL: L%s hero misaligned" % str(lv["id"]))
+					failures += 1
+			for k in range(L):
+				var cx = vx + (k if v["dir"] == "H" else 0)
+				var cy = vy + (k if v["dir"] == "V" else 0)
+				if cx < 0 or cx >= G or cy < 0 or cy >= G:
+					print("FAIL: L%s %s out of bounds (%d,%d)" % [str(lv["id"]), vid, cx, cy])
+					failures += 1
+				var key = "%d,%d" % [cx, cy]
+				if occ.has(key):
+					print("FAIL: L%s overlap at %s (%s & %s)" % [str(lv["id"]), key, occ[key], vid])
+					failures += 1
+				occ[key] = vid
+		if not has_hero:
+			print("FAIL: L%s missing hero" % str(lv["id"]))
+			failures += 1
+	print("OK: All 150 levels validated (failures=%d)" % failures)
+
+	# 3. Validate 5 modes + Phatak fairness + Signal gate
+	for m in PuzzleCoreScript.MODES:
+		if not core.start_stage(m["id"], 1):
+			print("FAIL: Mode %s stage 1 failed" % m["id"])
+			failures += 1
+		else:
+			print("OK: Mode %s L1 '%s' opt=%d limit=%d" % [m["id"], core.current_level["name"], int(core.current_level["optimalMoves"]), core.move_limit])
+
+	core.start_stage("classic", 10)
+	if not core.has_phatak or core.move_limit < int(core.current_level["optimalMoves"]) + 3:
+		print("FAIL: L10 Phatak fairness check failed (has=%s limit=%d opt=%d)" % [str(core.has_phatak), core.move_limit, int(core.current_level["optimalMoves"])])
+		failures += 1
+	else:
+		print("OK: L10 Phatak fairness verified (limit=%d opt=%d)" % [core.move_limit, int(core.current_level["optimalMoves"])])
+
+	core.start_stage("emergency", 5)
+	if core.signal_open or not core.has_phatak:
+		print("FAIL: Emergency L5 signal/phatak check failed")
+		failures += 1
+	else:
+		core.toggle_signal()
+		if not core.signal_open:
+			print("FAIL: Emergency L5 signal toggle failed")
+			failures += 1
+		else:
+			print("OK: Emergency L5 signal & phatak verified")
+
+	# 4. Validate BFS hint solver on L1, L10, L25, L50
+	for lid in [1, 10, 25, 50]:
+		core.start_stage("classic", lid)
+		var h = core.solve_hint(20000)
+		if h == null:
+			print("WARN: BFS hint hit limit on L%d" % lid)
+		else:
+			print("OK: BFS hint L%d -> slide %s to (%d,%d)" % [lid, str(h["id"]), int(h["to_x"]), int(h["to_y"])])
+
+	# 5. Validate all 7 Blender GLB models & inspect material names
+	var models = [
+		"car_sedan.glb", "car_suv.glb", "vehicle_auto.glb",
+		"vehicle_bus.glb", "vehicle_truck.glb", "vehicle_ambulance.glb", "vehicle_tractor.glb"
+	]
+	for mn in models:
+		var path = "res://models/" + mn
+		var packed = load(path)
+		if packed == null:
+			print("FAIL: Could not load %s" % path)
+			failures += 1
+			continue
+		var inst = packed.instance()
+		var mats = {}
+		_collect_mats(inst, mats)
+		var names = mats.keys()
+		names.sort()
+		print("OK: %s mats=%s" % [mn, str(names)])
+		inst.free()
+
+	# 6. Validate SaveManager logic, Garage skin & power-ups in memory
+	var SaveScript = load("res://scripts/SaveManager.gd")
+	var sm = SaveScript.new()
+	sm.data = sm.default_save()
+	var prev_unlocked = int(sm.data["unlocked_level"])
+	if prev_unlocked != 1 or int(sm.data["coins"]) != 120 or int(sm.data["crane_lifts"]) != 2 or int(sm.data["free_greens"]) != 2:
+		print("FAIL: SaveManager default_save unexpected state")
+		failures += 1
+	else:
+		print("OK: SaveManager default_save verified (unlocked=1 coins=120 crane=2 green=2)")
+	sm.free()
+
+	# 6b. Validate Crane Lift & Free Green power-ups
+	core.start_stage("emergency", 5)
+	var pre_n = core.vehicles.size()
+	var non_hero = ""
+	for v in core.vehicles:
+		if not bool(v.get("isTarget", false)):
+			non_hero = str(v["id"])
+			break
+	var lr = core.crane_lift_vehicle(non_hero)
+	if not lr.get("lifted", false) or core.vehicles.size() != pre_n - 1:
+		print("FAIL: crane_lift_vehicle failed")
+		failures += 1
+	else:
+		print("OK: crane_lift_vehicle removed %s (%d->%d)" % [non_hero, pre_n, core.vehicles.size()])
+	var gr = core.use_free_green()
+	if not core.signal_open or not core.phatak_open or not gr.get("changed", false):
+		print("FAIL: use_free_green failed")
+		failures += 1
+	else:
+		print("OK: use_free_green opened signal & phatak")
+
+	# 6c. Validate NotoSansDevanagari font exists
+	if not ResourceLoader.exists("res://ui/fonts/NotoSansDevanagari-Bold.ttf"):
+		print("FAIL: Missing NotoSansDevanagari-Bold.ttf")
+		failures += 1
+	else:
+		print("OK: NotoSansDevanagari-Bold.ttf present")
+
+	# 7. Validate Main.tscn parses & loads cleanly
+	var main_packed = load("res://scenes/Main.tscn")
+	if main_packed == null:
+		print("FAIL: Could not load res://scenes/Main.tscn")
+		failures += 1
+	else:
+		print("OK: res://scenes/Main.tscn loaded cleanly")
+
+	# 8. Check key textures & fonts exist as loadable resources
+	for res_p in [
+		"res://ui/fonts/Poppins-Bold.ttf",
+		"res://ui/fonts/Poppins-SemiBold.ttf",
+		"res://ui/fonts/Poppins-Medium.ttf",
+		"res://textures/asphalt_tile_day.png",
+		"res://textures/asphalt_tile_normal.png",
+		"res://textures/asphalt_tile_rain.png",
+		"res://textures/plaza_pavers_albedo.png",
+		"res://textures/terrain_grass.png",
+		"res://textures/bldg_indian_bazaar_1.png",
+		"res://textures/bldg_indian_bazaar_2.png",
+		"res://textures/bldg_indian_bazaar_3.png",
+		"res://textures/bldg_festival_night.png",
+		"res://textures/bldg_village_cottage.png"
+	]:
+		if not ResourceLoader.exists(res_p):
+			print("FAIL: Missing resource %s" % res_p)
+			failures += 1
+	print("OK: Core fonts/textures presence checked")
+
+	print("=== TOTAL FAILURES: %d ===" % failures)
+	quit(failures)
+
+func _collect_mats(node, mats):
+	if node is MeshInstance and node.mesh:
+		for s in range(node.mesh.get_surface_count()):
+			var m = node.get_active_material(s)
+			if m:
+				mats[m.resource_name] = true
+	for c in node.get_children():
+		_collect_mats(c, mats)

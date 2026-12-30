@@ -1,0 +1,24 @@
+# Godot 3.6 cache & exports
+.import/
+export_credentials.cfg
+build/
+*.apk
+*.aab
+*.pck
+*.translation
+
+# Secrets & Android signing (NEVER commit!)
+*.jks
+*.keystore
+*.p12
+*.pem
+local.properties
+secrets.properties
+
+# OS & temporary files
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
+*.bak
+__pycache__/
