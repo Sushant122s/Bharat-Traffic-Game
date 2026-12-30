@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 21,
-  "versionName": "5.7.1",
-  "title": "Bharat Traffic Escape v5.7.1",
-  "releaseNotes": "Stability & fairness fixes: Railway Phatak exit guard & move-limit fairness, Crane Lift Undo safety, Free Green power-up upgrade (opens closed Phatak + instant exit), accurate per-run bonus/combo reset, cached GPU texture disposal fix, and 150-level achievement/config sync.",
+  "versionCode": 22,
+  "versionName": "5.8.0",
+  "title": "Bharat Traffic Escape v5.8.0 \u2014 Cinematic 3D Visuals",
+  "releaseNotes": "Detailed vehicle & street geometry (mirrors, bezels, tire treads, electrical poles + sagging wires, barricades, drains, CHAI TAPRI kettle/cups, 3D Bazaar signs), cached PBR puddle & tread maps, Monsoon/Night wet reflections, selective additive bloom, FogExp2 + volumetric shader light cones, ACES color grading, and adaptive 60 FPS WebView scaling.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.7.1/bharat-traffic-escape-v5.7.1.apk",
-  "apkSize": 20326377,
-  "sha256": "d6fe4fa9a99b43c6a17fc1c2c03911cd0a321897191e557dfe645450ed442f40",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.8.0/bharat-traffic-escape-v5.8.0.apk",
+  "apkSize": 20334565,
+  "sha256": "0781c5d34556b9a783fdcd12f55c4ea6f771c193be25801a07892b416fb270d7",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-30T16:01:32Z"
+  "publishedAt": "2026-12-30T16:14:14Z"
 }
