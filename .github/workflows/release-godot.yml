@@ -39,11 +39,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 11 (Godot 3.6 Android exporter)
+      - name: Setup Java 17 (compatible with Android cmdline-tools, apksigner & keytool)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '11'
+          java-version: '17'
 
       - name: Setup Node.js 22 (for manifest test_ota.js validation)
         uses: actions/setup-node@v4
@@ -81,9 +81,14 @@ jobs:
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          SM=$(command -v sdkmanager || ls "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)
-          yes | "$SM" --licenses >/dev/null 2>&1 || true
-          "$SM" "platforms;android-34" "build-tools;34.0.0"
+          if ! ls -d "$SDK_ROOT"/build-tools/* >/dev/null 2>&1; then
+            SM=$(command -v sdkmanager || ls "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)
+            yes | "$SM" --licenses >/dev/null 2>&1 || true
+            "$SM" "build-tools;34.0.0"
+          fi
+          BT=$(ls -d "$SDK_ROOT"/build-tools/* | sort -V | tail -n 1)
+          echo "Using preinstalled/ready build-tools: $BT"
+          ls "$BT/zipalign" "$BT/apksigner" "$BT/aapt2"
 
       - name: Configure Godot Android SDK & existing release keystore
         env:
