@@ -110,14 +110,25 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"
           chmod 600 "$KEYSTORE"
 
+          # Generate a throwaway debug keystore so Godot 3.6 Android exporter never fails preflight
+          DBG_KS="$RUNNER_TEMP/debug.keystore"
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
+            -keystore "$DBG_KS" -storepass android \
+            -dname "CN=Android Debug,O=Android,C=US" -validity 365 -deststoretype pkcs12
+
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           cat > ~/.config/godot/editor_settings-3.tres <<EOF
           [gd_resource type="EditorSettings" format=2]
 
           [resource]
           export/android/adb = "/bin/true"
-          export/android/android_sdk_path = "/tmp/no_sdk"
+          export/android/android_sdk_path = "${SDK_ROOT}"
           export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/debug_keystore = "${DBG_KS}"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
           export/android/use_custom_build = false
+          export/android/force_system_user = false
           EOF
 
           EXPECTED_CERT=$(keytool -list -v -keystore "$KEYSTORE" -storepass "$STORE_PASS" -alias "$KEY_ALIAS" \
@@ -125,10 +136,15 @@ jobs:
           echo "EXPECTED_CERT=$EXPECTED_CERT" >> "$GITHUB_ENV"
           echo "Expected signing cert SHA-256: $EXPECTED_CERT"
 
+          # Inject keystore path/user/pass temporarily into export_presets.cfg for native Godot release signing
+          # (file is NEVER committed and cleaned up in if: always()!)
           python3 - <<PY
+          import os
           with open("godot_app/export_presets.cfg", "r", encoding="utf-8") as f:
               txt = f.read()
-          txt = txt.replace("package/signed=true", "package/signed=false")
+          txt = txt.replace('keystore/release=""', f'keystore/release="{os.environ["RUNNER_TEMP"]}/upload-keystore.jks"')
+          txt = txt.replace('keystore/release_user=""', f'keystore/release_user="{os.environ["KEY_ALIAS"]}"')
+          txt = txt.replace('keystore/release_password=""', f'keystore/release_password="{os.environ["KEY_PASS"]}"')
           with open("godot_app/export_presets.cfg", "w", encoding="utf-8") as f:
               f.write(txt)
           PY
@@ -150,25 +166,21 @@ jobs:
         run: |
           GODOT_BIN="${RUNNER_TEMP}/godot/godot"
           mkdir -p godot_app/build
-          RAW_APK="godot_app/build/raw-unsigned.apk"
-          ALIGNED_APK="godot_app/build/aligned-unsigned.apk"
           SIGNED_APK="godot_app/build/bharat-traffic-escape-v7.0.0.apk"
 
-          ANDROID_HOME=/tmp/no_sdk ANDROID_SDK_ROOT=/tmp/no_sdk LIBGL_ALWAYS_SOFTWARE=1 \
-            xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --export-release "Android" "$GITHUB_WORKSPACE/$RAW_APK"
-          ls -lh "$RAW_APK"
-
-          "$BUILD_TOOLS_DIR/zipalign" -f -p 4 "$RAW_APK" "$ALIGNED_APK"
-          "$BUILD_TOOLS_DIR/apksigner" sign \
-            --ks "$RUNNER_TEMP/upload-keystore.jks" \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass "env:STORE_PASS" \
-            --key-pass "env:KEY_PASS" \
-            --v1-signing-enabled true \
-            --v2-signing-enabled true \
-            --v3-signing-enabled true \
-            --out "$SIGNED_APK" \
-            "$ALIGNED_APK"
+          echo "--- CHECK TEMPLATES ---"
+          ls -lh ~/.local/share/godot/templates/3.6.3.stable/android_*.apk
+          echo "--- RUNNING GODOT --export-release (BOUNDED 120s, VERBOSE) ---"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120 xvfb-run -a stdbuf -o0 -e0 "$GODOT_BIN" \
+            --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --verbose \
+            --export-release "Android" "$GITHUB_WORKSPACE/$SIGNED_APK" > godot_app/build/export.log 2>&1 || echo "EXPORT_RC=$?"
+          echo "--- EXPORT LOG TAIL ---"
+          tail -n 100 godot_app/build/export.log || true
+          ls -lh godot_app/build/
+          if [ ! -f "$SIGNED_APK" ]; then
+            echo "::error::Godot did not produce signed APK!"
+            exit 1
+          fi
 
           echo "VERIFIED SIGNED APK:"
           "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$SIGNED_APK"
@@ -259,7 +271,9 @@ jobs:
 
       - name: Cleanup signing secrets
         if: always()
-        run: rm -f "$RUNNER_TEMP/upload-keystore.jks"
+        run: |
+          rm -f "$RUNNER_TEMP/upload-keystore.jks" "$RUNNER_TEMP/debug.keystore"
+          git checkout -- godot_app/export_presets.cfg || true
 
       - name: Upload Godot Release Artifacts (Dry-Run & Publish)
         uses: actions/upload-artifact@v4
