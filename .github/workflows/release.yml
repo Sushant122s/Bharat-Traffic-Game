@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       release_title:
-        description: 'Release Title (e.g. Bharat Traffic Escape v6.0.0)'
+        description: 'Release Title (e.g. Bharat Traffic Escape v6.1.0)'
         required: true
-        default: 'Bharat Traffic Escape v6.0.0'
+        default: 'Bharat Traffic Escape v6.1.0'
       release_notes:
         description: 'Short What''s New summary'
         required: false
-        default: 'v6.0.0 milestone: full dynamic English/Hindi (EN/हिन्दी) UI switching across menu, nav, HUD, power-ups, Phatak gate, Garage, modals & updates; Play Billing acknowledgement retry hardening; and synced v6.0.0 documentation.'
+        default: 'Global root-cause visual overhaul across all 150 levels & 5 modes: zero curb clipping, fixed buried contact shadows on every vehicle + outer traffic, 12 unique Indian Bazaar shopfront names, grid-snapped lane markings, detailed rooftops (parapets, Sintex tanks, AC units, dishes), layered foliage trees, heritage/spire skyline silhouettes, and dramatic per-mode FogExp2 & ACES dusk grading.'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean

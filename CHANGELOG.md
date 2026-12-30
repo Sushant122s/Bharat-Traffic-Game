@@ -1,5 +1,14 @@
 # Changelog
 
+## [6.1.0] — 2026-12-30 *(Global Root-Cause Visual Overhaul Across All 150 Levels & 5 Modes — Live OTA)*
+### Fixed & Upgraded Globally
+- **Zero Curb Clipping (`js/scene3d.js`):** Tightened shared vehicle bounds (`L = v.len * CELL - 0.44`, `W = CELL * 0.58`) giving generous `0.22m` clearance per end so NO beveled bus, truck, auto, car, tractor, spare tire, bumper, exhaust, or license plate ever clips over the orange-white curb boundary in any of the 150 levels.
+- **Grounded Contact Shadows (`js/scene3d.js`):** Fixed root-cause bug where `_addContactShadow` sat at `y = 0.015` (buried *underneath* the road top at `y = 0.020`!). Raised cleanly to `y = 0.026` with `polygonOffset` (`sHalo` at `0.028`, `heroHalo` at `0.029`) and added contact shadows underneath all outer-road traffic prefabs!
+- **Zero Duplicate Bazaar Names (`js/scene3d.js`):** Replaced the colliding 4-name hash with a sequential 12-name Indian Bazaar deck (`BHARAT BAKERY`, `UTSAV BAZAAR`, `SHARMA MEDICAL`, `GUPTA GENERAL`, `VERMA SWEETS`, `PATEL HARDWARE`, `MEHTA TEXTILES`, `DESAI BOOKS`, `RAJA ELECTRONICS`, `SINGH DAIRY`, `KISAN AGRO`, `MUMBAI SNACKS`).
+- **Grid-Snapped Lane Markings (`js/scene3d.js`):** Snapped EXIT-row dashed centerline strictly inside cells `0..4` (clean stop before cell-5 zebra crossing) and added `polygonOffset` flush seating on outer perimeter road dashes.
+- **Rooftops, Foliage, Outer Traffic & Skyline (`js/scene3d.js`):** Replaced flat shop roofs with raised 4-wall parapets, weathered concrete slabs, ribbed Sintex water tanks, AC outdoor condenser units, DTH dishes, and glass-tower HVAC/beacon masts; upgraded trees to multi-tier layered organic foliage clusters & 9-frond coconut palms; upgraded outer-road traffic to beveled car/auto prefabs with wheels, rims & contact shadows; upgraded distant skyline silhouettes with stepped towers, heritage domes, telecom spires & night window pin-lights.
+- **Per-Mode Dramatic Grading (`js/scene3d.js`):** Added `applyModeGrading()` tuning `FogExp2` dusk/mist tint, `ACESFilmicToneMapping` exposure (de-washed Day `1.07–1.08`), and rim lights distinctly across *Classic Escape*, *Time Attack* (amber dusk), *Emergency Rescue* (steel-cyan twilight), *Extreme Jam* (slate contrast), and *Monsoon & Night*.
+
 ## [6.0.0] — 2026-12-30 *(Full Dynamic Hindi UI, Play Billing Ack Hardening & Docs Sync — Live OTA)*
 ### Added & Improved
 - **Dynamic Full-UI English & Hindi (`EN` / `हिन्दी`) Toggle (`js/ui.js`):** Added `UIManager.applyLanguage()` so switching languages immediately updates Main Menu, bottom nav bar, HUD action buttons, Undo/Hint/Signal/Phatak dynamic labels, power-up tray (preserving live qty badges!), Pause/Win modals, Garage tabs, Lucky Spin, Chest modal, Shop Restore, and OTA Update buttons.
