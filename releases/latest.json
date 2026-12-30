@@ -1,15 +1,15 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 20,
-  "versionName": "5.7.0",
-  "title": "Bharat Traffic Escape v5.7.0 \u2014 AAA UI/UX Redesign",
-  "releaseNotes": "Complete AAA Dark Navy, Graphite & Metallic-Gold UI/UX redesign across all 15 screens and dialogs, bespoke SVG icon sprite sheet, luxury obsidian & gold 3D Garage turntable, architectural mode cards, refined 150-level map, jewel-toned Lucky Spin wheel, and board-first gameplay HUD.",
+  "versionCode": 21,
+  "versionName": "5.7.1",
+  "title": "Bharat Traffic Escape v5.7.1",
+  "releaseNotes": "Stability & fairness fixes: Railway Phatak exit guard & move-limit fairness, Crane Lift Undo safety, Free Green power-up upgrade (opens closed Phatak + instant exit), accurate per-run bonus/combo reset, cached GPU texture disposal fix, and 150-level achievement/config sync.",
   "newFeatures": [],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.7.0/bharat-traffic-escape-v5.7.0.apk",
-  "apkSize": 20325265,
-  "sha256": "84b7a15c49bea7756269901aee152863fbf6841ff8e4d657afaef3152590ece4",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v5.7.1/bharat-traffic-escape-v5.7.1.apk",
+  "apkSize": 20326377,
+  "sha256": "d6fe4fa9a99b43c6a17fc1c2c03911cd0a321897191e557dfe645450ed442f40",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-26T06:01:19Z"
+  "publishedAt": "2026-12-30T16:01:32Z"
 }
