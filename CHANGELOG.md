@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.9.0] — 2026-12-30 *(18-Vehicle 3D Showroom, Live City Ambience & 8.4 MB Smaller APK — Live OTA)*
+### Added & Optimized
+- **18 Distinct 3D Garage Showroom Models (`js/garage3d.js`):** Every vehicle in `VEHICLE_CATALOG` now renders its own unmistakable clearcoat 3D silhouette on the obsidian & metallic-gold turntable — Auto-Rickshaw (3-wheel yellow-green canopy), E-Rickshaw Toto, Motorcycle & Scooter (chrome forks/exhaust), Rural Tractor (oversized rear wheels + vertical exhaust), Highway Truck (painted crown + tarp), Mini Truck, City Bus (AC unit + route sign), School Bus, Ambulance (red cross + flashing strobes), Fire Engine (ladder + flashing strobes), Police SUV (beacon), Premium SUV (LED bar + sunroof), SUV (roof rack + rear spare), Delivery Van, EV Car, Sedan, and Hatchback — plus live tire treads, side mirrors, headlamp glow sprites, and proper GPU disposal on vehicle switches!
+- **Live City Traffic Ambience (`js/audio.js`, `js/ui.js`):** Wired the bundled `amb_city_traffic.ogg` loop for subtle ambient traffic sound during non-rain urban/highway/night stages (auto-pauses during rain, village, menus, system pause, or muted SFX).
+- **8.4 MB Smaller APK & Faster Mobile Decode (`textures/*.png`):** Optimized 11 heavy asphalt/terrain PNG maps (`14.27 MB → 5.90 MB`, **58.7% reduction**) while keeping full `1024×1024` albedo sharpness and crisp `512×512` normal/roughness maps with zero filename changes.
+- **Deeper Hindi Localization (`js/i18n.js`):** Added Hindi translations for power-ups, Phatak gate states, Lucky Spin, bonus challenges, chest, garage tabs, and OTA update states.
+
 ## [5.8.0] — 2026-12-30 *(Cinematic 3D Visuals, Wet Reflections, Selective Bloom & Volumetric Fog — Live OTA)*
 ### Upgraded
 - **Detailed Vehicle & Street Geometry (`js/scene3d.js`):** Tire tread bump/roughness maps + brushed hub caps, door panel seams, twin wipers, distinct side mirror stalks/caps, recessed dark headlight/taillight bezels, amber turn-signal pips, upgraded auto-rickshaw detailing, mortar-seamed curb stones, cast-iron drainage grates, electrical poles with sagging catenary wires, striped road barricades with amber reflectors, weathered zebra crossing + tire tracks, **CHAI TAPRI** corrugated awning/kettle/cups/stool, and layered 3D Bazaar shopfront signboards.

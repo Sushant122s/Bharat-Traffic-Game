@@ -94,6 +94,7 @@
       }
       if (name !== 'gameplay' && window.AudioManager && AudioManager.setRainAmbience) {
         AudioManager.setRainAmbience(false);
+        if (AudioManager.setCityAmbience) AudioManager.setCityAmbience(false);
       }
       if (name !== 'gameplay' && $('rain-overlay')) {
         $('rain-overlay').classList.remove('active', 'lightning');
@@ -505,6 +506,9 @@
       }
       if (window.AudioManager && AudioManager.setRainAmbience) {
         AudioManager.setRainAmbience(isRainingNow);
+      }
+      if (window.AudioManager && AudioManager.setCityAmbience) {
+        AudioManager.setCityAmbience(!isRainingNow && lv.environment !== 'indian_village');
       }
       if (window.AudioManager && AudioManager.setEnvironmentTrack) {
         AudioManager.setEnvironmentTrack(lv.environment);

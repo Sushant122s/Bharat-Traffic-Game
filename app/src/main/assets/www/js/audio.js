@@ -27,6 +27,7 @@
     musicAudio: null,
     currentTrackKey: 'city',
     rainAudio: null,
+    cityAmbAudio: null,
     sfxPool: {},
     unlocked: false,
     pausedBySystem: false,
@@ -36,6 +37,7 @@
     sfxVolume: 0.85,
     hapticsEnabled: true,
     rainActive: false,
+    cityAmbActive: false,
 
     init: function (settings) {
       if (settings) this.applySettings(settings);
@@ -47,6 +49,13 @@
         r.preload = 'metadata';
         r.volume = 0;
         this.rainAudio = r;
+      } catch (e) { /* fallback */ }
+      try {
+        var ca = new Audio('audio/amb_city_traffic.ogg');
+        ca.loop = true;
+        ca.preload = 'metadata';
+        ca.volume = 0;
+        this.cityAmbAudio = ca;
       } catch (e) { /* fallback */ }
     },
 
@@ -92,6 +101,7 @@
       this.hapticsEnabled = settings.hapticsEnabled !== false;
       this._updateMusicState();
       this._updateRainState();
+      this._updateCityAmbState();
     },
 
     unlock: function () {
@@ -107,6 +117,7 @@
       }
       this._updateMusicState();
       this._updateRainState();
+      this._updateCityAmbState();
     },
 
     _updateMusicState: function () {
@@ -138,12 +149,32 @@
     setRainAmbience: function (active) {
       this.rainActive = !!active;
       this._updateRainState();
+      this._updateCityAmbState();
+    },
+
+    _updateCityAmbState: function () {
+      if (!this.cityAmbAudio) return;
+      if (!this.cityAmbActive || this.rainActive || this.pausedBySystem || !this.sfxEnabled || this.sfxVolume <= 0.001) {
+        this.cityAmbAudio.pause();
+        return;
+      }
+      this.cityAmbAudio.volume = Math.max(0, Math.min(1, this.sfxVolume * 0.22));
+      if (this.unlocked) {
+        var p = this.cityAmbAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+    },
+
+    setCityAmbience: function (active) {
+      this.cityAmbActive = !!active;
+      this._updateCityAmbState();
     },
 
     setSystemPaused: function (paused) {
       this.pausedBySystem = !!paused;
       this._updateMusicState();
       this._updateRainState();
+      this._updateCityAmbState();
       if (this.ctx) {
         try {
           if (paused && this.ctx.state === 'running') this.ctx.suspend();

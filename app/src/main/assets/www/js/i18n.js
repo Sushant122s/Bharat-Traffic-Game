@@ -39,7 +39,24 @@
       roadCleared: 'Road Cleared!',
       nextLevel: 'Next Level →',
       replay: 'Replay',
-      menu: 'Menu'
+      menu: 'Menu',
+      craneLift: 'Crane Lift',
+      timeFreeze: 'Time Freeze',
+      freeGreen: 'Free Green',
+      gateOpen: 'Gate Open',
+      gateClosed: 'Gate Closed',
+      luckySpin: 'Lucky Spin',
+      claimReward: 'Claim Reward',
+      restorePurchases: 'Restore Purchases',
+      updateAvailable: 'Update Available',
+      upToDate: 'Up to Date',
+      garageVehicles: 'Vehicles',
+      garageSkins: 'Skins',
+      spinNow: 'Spin Now',
+      cleanDrive: 'Clean Drive',
+      allCoins: 'All 3 Coins',
+      comboMaster: 'Combo x3+',
+      openChest: 'Open Chest'
     },
     hi: {
       play: 'गेम मोड',
@@ -77,7 +94,24 @@
       roadCleared: 'रास्ता साफ़ हुआ!',
       nextLevel: 'अगला लेवल →',
       replay: 'फिर खेलें',
-      menu: 'मेनू'
+      menu: 'मेनू',
+      craneLift: 'क्रेन लिफ्ट',
+      timeFreeze: 'टाइम फ़्रीज़',
+      freeGreen: 'फ़्री ग्रीन',
+      gateOpen: 'फाटक खुला',
+      gateClosed: 'फाटक बंद',
+      luckySpin: 'लकी स्पिन',
+      claimReward: 'इनाम लें',
+      restorePurchases: 'खरीदारी वापस लाएँ',
+      updateAvailable: 'नया अपडेट उपलब्ध',
+      upToDate: 'अपडेटेड है',
+      garageVehicles: 'गाड़ियाँ',
+      garageSkins: 'स्किन',
+      spinNow: 'अभी घुमाएँ',
+      cleanDrive: 'क्लीन ड्राइव',
+      allCoins: 'तीनों कॉइन',
+      comboMaster: 'कॉम्बो x3+',
+      openChest: 'चेस्ट खोलें'
     }
   };
 
