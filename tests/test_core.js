@@ -347,7 +347,9 @@ test('Power-Ups (Crane Lift, Time Freeze, Free Green) & Phatak gate work accurat
 
 test('v5.7.1 fixes: Phatak exit guard, move-limit fairness, Crane undo reset & Free Green gate open', () => {
   SaveMgr._resetMemoryStore(); SaveMgr.load();
-  Game.startMode('emergency', 5);
+  const emergMode = Config.GAME_MODES.find(m => m.id === 'emergency');
+  const stage5 = Game.getModeStageLevel('emergency', 5);
+  assert.strictEqual(Game.loadLevel(stage5, emergMode).ok, true);
   assert.strictEqual(Game.hasPhatak, true);
   assert.strictEqual(Game.phatakOpen, false);
   assert.ok(Game.currentLevel.effectiveMoveLimit >= Game.currentLevel.optimalMoves + 3, 'Phatak stage needs move-limit headroom');
