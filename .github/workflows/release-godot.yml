@@ -170,10 +170,10 @@ jobs:
 
           echo "--- CHECK TEMPLATES ---"
           ls -lh ~/.local/share/godot/templates/3.6.3.stable/android_*.apk
-          echo "--- RUNNING GODOT --export-release (BOUNDED 120s, VERBOSE) ---"
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 120 xvfb-run -a stdbuf -o0 -e0 "$GODOT_BIN" \
+          echo "--- RUNNING GODOT --export (Godot 3.6.3 release export!) ---"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 180 xvfb-run -a stdbuf -o0 -e0 "$GODOT_BIN" \
             --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --verbose \
-            --export-release "Android" "$GITHUB_WORKSPACE/$SIGNED_APK" > godot_app/build/export.log 2>&1 || echo "EXPORT_RC=$?"
+            --export "Android" "$GITHUB_WORKSPACE/$SIGNED_APK" > godot_app/build/export.log 2>&1 || echo "EXPORT_RC=$?"
           echo "--- EXPORT LOG TAIL ---"
           tail -n 100 godot_app/build/export.log || true
           ls -lh godot_app/build/
