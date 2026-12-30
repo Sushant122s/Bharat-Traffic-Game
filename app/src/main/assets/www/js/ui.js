@@ -52,6 +52,51 @@
       this._bindControls();
       this.refreshAllCounters();
       this._updateQuickSoundIcon();
+      this.applyLanguage();
+    },
+
+    /* Applies active EN / हिन्दी strings across core UI buttons while preserving SVG icons & badges */
+    applyLanguage: function () {
+      if (!window.I18n) return;
+      var t = function (k, fb) { return I18n.t(k, fb); };
+      function setBtnText(el, txt) {
+        if (!el) return;
+        var sp = el.querySelector('span');
+        if (sp) { sp.textContent = txt; return; }
+        for (var i = el.childNodes.length - 1; i >= 0; i--) {
+          var n = el.childNodes[i];
+          if (n.nodeType === 3 && n.nodeValue.trim().length > 0) { n.nodeValue = txt; return; }
+        }
+        el.textContent = txt;
+      }
+      if ($('lbl-menu-play')) $('lbl-menu-play').textContent = t('play', 'Play Modes');
+      setBtnText($('btn-hud-restart'), t('reset', 'Reset'));
+      setBtnText($('btn-hud-horn'), t('horn', 'Horn'));
+      setBtnText($('btn-pu-crane'), t('craneLift', 'Crane'));
+      setBtnText($('btn-pu-freeze'), t('timeFreeze', 'Freeze'));
+      setBtnText($('btn-pu-green'), t('freeGreen', 'Green'));
+      setBtnText($('btn-pause-resume'), t('resume', 'Resume'));
+      setBtnText($('btn-pause-restart'), t('restart', 'Restart'));
+      setBtnText($('btn-pause-settings'), t('settings', 'Settings'));
+      setBtnText($('btn-pause-levels'), t('levels', 'Levels'));
+      setBtnText($('btn-pause-menu'), t('menu', 'Main Menu'));
+      setBtnText($('btn-win-next'), t('nextLevel', 'Next Level'));
+      setBtnText($('btn-win-replay'), t('replay', 'Replay'));
+      setBtnText($('btn-win-share'), t('shareWin', 'Share'));
+      setBtnText($('btn-win-menu'), t('menu', 'Menu'));
+      setBtnText($('btn-chest-open'), t('openChest', 'Open Chest'));
+      setBtnText($('btn-spin-wheel'), t('spinNow', 'Spin Free'));
+      setBtnText($('btn-shop-restore'), t('restorePurchases', 'Restore Purchases'));
+      setBtnText($('btn-check-updates'), t('checkUpdates', 'Check for Updates'));
+      setBtnText($('btn-about-updates'), t('checkUpdates', 'Check for Updates'));
+      if ($('tab-garage-skins')) $('tab-garage-skins').textContent = t('garageSkins', 'Skins') + ' (8)';
+      if ($('tab-garage-vehicles')) $('tab-garage-vehicles').textContent = t('garageVehicles', 'Vehicles') + ' (18)';
+      var navMap = { levels: 'levels', daily: 'daily', skins: 'garage', achievements: 'goals', shop: 'shop' };
+      document.querySelectorAll('.bottom-nav [data-nav]').forEach(function (btn) {
+        var key = navMap[btn.dataset.nav];
+        var lbl = btn.querySelector('span');
+        if (key && lbl) lbl.textContent = t(key, lbl.textContent);
+      });
     },
 
     toast: showToast,
@@ -523,12 +568,14 @@
       $('btn-hud-undo').disabled = !snap.canUndo;
       var undoSpan = $('btn-hud-undo').querySelector('span');
       if (undoSpan) {
-        undoSpan.textContent = snap.undosLeft >= 0 ? ('Undo (' + snap.undosLeft + ')') : 'Undo';
+        var undoLbl = window.I18n ? I18n.t('undo', 'Undo') : 'Undo';
+        undoSpan.textContent = snap.undosLeft >= 0 ? (undoLbl + ' (' + snap.undosLeft + ')') : undoLbl;
       }
       var hintsLocked = snap.mode && snap.mode.hints === false;
       $('btn-hud-hint').disabled = !!hintsLocked;
       var freeH = SaveManager.data.freeHints;
-      $('hud-hint-label').textContent = hintsLocked ? 'No Hint' : (freeH > 0 ? ('Hint (' + freeH + ')') : (GameConfig.HINT_COST + ' ₹'));
+      var hintLbl = window.I18n ? I18n.t('hint', 'Hint') : 'Hint';
+      $('hud-hint-label').textContent = hintsLocked ? 'No Hint' : (freeH > 0 ? (hintLbl + ' (' + freeH + ')') : (GameConfig.HINT_COST + ' ₹'));
 
       // Traffic Signal HUD button & 3D signal light sync
       var sigBtn = $('btn-hud-signal');
@@ -540,7 +587,9 @@
             ? 'linear-gradient(180deg,#22c55e,#15803d)'
             : 'linear-gradient(180deg,#ef4444,#b91c1c)';
           sigBtn.style.borderColor = snap.signalOpen ? '#86efac' : '#fca5a5';
-          if (sigLbl) sigLbl.textContent = snap.signalOpen ? 'GREEN' : 'RED';
+          if (sigLbl) sigLbl.textContent = window.I18n
+            ? I18n.t(snap.signalOpen ? 'signalGreen' : 'signalRed', snap.signalOpen ? 'GREEN' : 'RED')
+            : (snap.signalOpen ? 'GREEN' : 'RED');
         }
       }
       if (window.Scene3D && Scene3D.setSignalState) {
@@ -571,7 +620,9 @@
         $('hud-phatak-badge').classList.toggle('hidden', !snap.hasPhatak);
         if (snap.hasPhatak) {
           var pTxt = $('hud-phatak-txt');
-          if (pTxt) pTxt.textContent = snap.phatakOpen ? 'Gate Open' : 'Gate Closed';
+          if (pTxt) pTxt.textContent = window.I18n
+            ? I18n.t(snap.phatakOpen ? 'gateOpen' : 'gateClosed', snap.phatakOpen ? 'Gate Open' : 'Gate Closed')
+            : (snap.phatakOpen ? 'Gate Open' : 'Gate Closed');
           $('hud-phatak-badge').classList.toggle('open', !!snap.phatakOpen);
         }
       }
@@ -1504,7 +1555,7 @@
           var s = SaveManager.data.settings; s.language = btn.dataset.lang;
           SaveManager.save();
           if (window.I18n) I18n.setLang(s.language);
-          AudioManager.play('click'); self.renderSettings(); self.refreshAllCounters();
+          AudioManager.play('click'); self.applyLanguage(); self.renderSettings(); self.refreshAllCounters();
           showToast(s.language === 'hi' ? 'भाषा: हिन्दी' : 'Language: English');
         });
       });

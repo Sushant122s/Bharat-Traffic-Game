@@ -230,10 +230,7 @@ public class FlavorBillingAdapter implements PurchasesUpdatedListener {
                 return;
             }
             if (!purchase.isAcknowledged()) {
-                AcknowledgePurchaseParams ack = AcknowledgePurchaseParams.newBuilder()
-                        .setPurchaseToken(purchase.getPurchaseToken())
-                        .build();
-                billingClient.acknowledgePurchase(ack, br -> { /* logged via Play Console */ });
+                acknowledgeWithRetry(purchase.getPurchaseToken(), 1);
             }
             try {
                 JSONObject evt = new JSONObject();
@@ -243,6 +240,22 @@ public class FlavorBillingAdapter implements PurchasesUpdatedListener {
                 evt.put("orderId", purchase.getOrderId() != null ? purchase.getOrderId() : "");
                 callback.onEvent(evt.toString());
             } catch (Exception ignored) { }
+        });
+    }
+
+    private void acknowledgeWithRetry(String purchaseToken, int retriesLeft) {
+        AcknowledgePurchaseParams ack = AcknowledgePurchaseParams.newBuilder()
+                .setPurchaseToken(purchaseToken)
+                .build();
+        billingClient.acknowledgePurchase(ack, br -> {
+            if (br.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                return;
+            }
+            if (retriesLeft > 0) {
+                acknowledgeWithRetry(purchaseToken, retriesLeft - 1);
+            } else {
+                emitStatus("ack_pending", "Purchase verified; acknowledgement will retry on next launch (code " + br.getResponseCode() + ").");
+            }
         });
     }
 

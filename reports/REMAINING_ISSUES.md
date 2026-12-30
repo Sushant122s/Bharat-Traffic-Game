@@ -1,7 +1,7 @@
-# Remaining Issues & Honest Limitations
+# Remaining Issues & Honest Limitations (v6.0.0)
 
-1. **Physical Vivo T2 Pro 5G Verification:** `PENDING` (no USB phone attached during development).
-2. **Live OTA Self-Update End-to-End Test:** Requires installing `v2.0.0` (already live) and publishing `v3.0.0` as an authorized GitHub Release.
-3. **Google Play In-App Updates Library:** Not added yet in v3.0.0 (zero unneeded Play Core binary bloat while not published on Play Console); flavor isolation & Play Store URL fallback are ready.
-4. **Hindi Localization Depth:** Core labels/buttons translated (`i18n.js`); secondary descriptive paragraphs remain in English for clarity and can be expanded incrementally.
-5. **Production v3.0.0 GitHub Release:** Held as a **dry-run build verification** (`publish_release=false`) per autonomous safety rule — approve when ready to publish!
+1. **Physical Device Gameplay & Frame-Time Profiling:** Verify v6.0.0 volumetric cones, puddle reflections, and 18-vehicle Garage turntable on target mid/low-end Android hardware via USB `adb`.
+2. **Play Store Server-Side Billing Backend (`BILLING_VERIFY_URL`):** Google Play Billing `7.1.1` integration and ack retry are wired in the `playStore` flavor; live IAP unlocking remains intentionally gated until an HTTPS verification backend is configured.
+3. **Google Play In-App Updates Library:** Not bundled yet while distribution uses GitHub direct OTA (`direct` flavor) and Play Store submission is pending.
+4. **Deeper Long-Form Hindi Copy:** All primary navigation, HUD, power-ups, Phatak states, modals, and buttons switch dynamically between `EN` and `हिन्दी`; longer descriptive help paragraphs remain concise English strings.
+5. **Repository Screenshot History:** `store_assets/screenshots/` retains historical release screenshots (`~20.4 MB` in Git only — excluded from APK/AAB bundles).

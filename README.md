@@ -4,27 +4,25 @@
 
 ![App Icon](store_assets/app_icon_512x512.png)
 
-## Highlights (v5.1.0 — Grandmaster Realism & Live World Edition)
-- **150 Redefined, Strictly Ascending BFS-Verified Levels (ZERO Inversions):** Tougher sequential curve from L1 to L150 with tight move limits, zero duplicate layouts, signals, and locked vehicles.
-- **5 Focused, Distinct Game Modes:** *Classic Escape*, *Extreme Jam*, *Time Attack (Dynamic Timer)*, *Emergency Rescue*, and *Monsoon & Night* — plus dedicated Daily Challenge button on Home.
-- **Live Animated Indian City:** Moving outer-road traffic, gliding sky birds, swaying trees, twinkling festival lights, rain splash ripples, glowing emergency strobe ground washes, and floating golden hero beacon.
-- **Seamless PBR & High-Contrast Night/Rain Visibility:** Toroidally seamless grass (zero seams!), `emissiveMap` glowing night windows, LED cat-eye road studs, warm streetlamp pools, *CHAI TAPRI* stall, outer avenue, and distant skyline silhouettes.
-- **Real Studio PBR Textures & 2K Skyboxes:** 1024px asphalt/paver/grass albedo, normal & roughness maps, Indian Bazaar shopfronts, 2048×1024 skybox panoramas driving `PMREMGenerator` car reflections, and crisp `1080×1920` Splash backdrop.
-- **Multi-Track Stereo Audio Engine:** 3 dynamic stereo music tracks, stereo rain + thunder ambience, city ambience, and sampled OGG SFX pack.
-- **Genuine Google Play Billing 7.1.1 (`playStore` flavor)** with strict HTTPS server-side verification hook (`BILLING_VERIFY_URL`) + clean disabled stub in `direct` APK builds.
-- **Modular Architecture:** `js/textures.js` PBR cache, `js/telemetry.js` offline local-only analytics, `scripts/build_v5_textures.py`, `scripts/build_v5_audio.py`.
-- **Play Store & Direct Flavor Isolation**: Separate `direct` (OTA-enabled APK) and `playStore` (OTA-disabled AAB, zero `REQUEST_INSTALL_PACKAGES`) Gradle flavors enforced by CI.
-- **Sandbox Payment Architecture**: 6 non-consumable products prepared with flavor separation (`docs/PAYMENT_SETUP_GUIDE.md`); zero live charges, zero fake purchases, zero hardcoded secrets.
-- **English & Hindi UI** (`EN` / `हिन्दी`), crash-safe atomic local saves, and offline-first gameplay.
+## Highlights (v6.0.0 — Full Hindi UI, Cinematic 3D & 18-Vehicle Showroom)
+- **150 Strictly Ascending BFS-Verified Levels (ZERO Inversions):** Tougher sequential curve from L1 to L150 with tight move limits, cycling Railway Phatak gates (with fairness headroom), traffic signals, and locked vehicles.
+- **5 Completely Isolated Game Modes:** *Classic Escape (150)*, *Extreme Jam (30)*, *Time Attack (30)*, *Emergency Rescue (30)*, and *Monsoon & Night (30)* — plus Daily Challenge & Lucky Spin Wheel.
+- **Cinematic 3D Visuals & WebView 60 FPS Scaling (`js/scene3d.js`, `js/textures.js`):**
+  - Detailed vehicle & street prop geometry: tire tread maps, hub caps, door seams, twin wipers, side mirrors, recessed bezels, amber turn pips, drainage grates, electrical poles with sagging catenary wires, striped road barricades, weathered zebra crossing, **CHAI TAPRI** kettle/cups/awning, and layered 3D Bazaar shopfront signboards.
+  - Localized rain puddle `roughnessMap`/`metalnessMap` reflections, `PMREMGenerator` 2K skybox cubemaps, selective additive emissive bloom (zero `EffectComposer` overhead), `THREE.FogExp2` + WebGL1/2-safe `ShaderMaterial` volumetric light cones, `ACESFilmicToneMapping` per-mode color grading, and rolling FPS auto-scaling safeguard.
+- **18 Distinct 3D Garage Showroom Vehicles (`js/garage3d.js`):** Every catalog vehicle renders its own clearcoat silhouette on an obsidian & metallic-gold turntable with flashing emergency strobes and proper GPU disposal.
+- **Optimized ~11 MB APK & Multi-Track Stereo Audio (`js/audio.js`):** Optimized PBR textures (`-8.4 MB` smaller than v5.8.0), 3 stereo music tracks, rain ambience, live Indian city traffic ambience (`amb_city_traffic.ogg`), and sampled OGG SFX.
+- **Live English & Hindi (`EN` / `हिन्दी`) UI (`js/i18n.js`, `js/ui.js`):** Dynamic instant switching across main menu, HUD, power-ups, Phatak badge, pause/win modals, garage tabs, shop, lucky spin, and OTA update controls.
+- **Hardened Dual-Flavor Android Host:** Separate `direct` (OTA-enabled APK with HTTPS allowlist + SHA-256 + signing cert check) and `playStore` (OTA-disabled AAB, Google Play Billing `7.1.1` with server verification guard & ack retry, zero `REQUEST_INSTALL_PACKAGES`).
 
 ## Project Structure
 - `app/` — Native Android host (`Java 17`, `AndroidX`, `WebViewAssetLoader`, `UpdateManager`, `SaveManager`, `MonetizationAdapter`) + offline Three.js game under `app/src/main/assets/www/`.
 - `docs/` — Architecture, OTA plan, payment setup guide, and release documentation.
-- `reports/` — V4.0 baseline audits, difficulty, modes, vehicles, graphics, security, regression, and release readiness reports.
-- `releases/` — Update manifest JSON schema and latest production release metadata (`v2.0.0`).
-- `scripts/` — V4.0 bitmask BFS level generator (`generate_v4_levels.py`), audio & icon generators, and headless Chrome verification script.
+- `reports/` — Audits, difficulty, security, regression, and release readiness reports.
+- `releases/` — Live OTA manifest (`releases/latest.json`) updated automatically by CI.
+- `scripts/` — Level, texture, audio generators, and headless Chromium verification script.
 - `tests/` — Automated Node.js unit test suites (`test_core.js`, `test_ota.js`, `test_v3_mechanics.js`).
-- `.github/workflows/` — CI debug build & controlled dual-flavor release publishing workflows.
+- `.github/workflows/` — CI debug build & signed dual-flavor release publishing workflows.
 
 ## Quick Verification
 ```bash

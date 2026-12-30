@@ -4,7 +4,7 @@
 
   var GameConfig = {
     APP_NAME: 'Bharat Traffic Escape',
-    APP_VERSION: '5.9.0',
+    APP_VERSION: '6.0.0',
     CREATOR_NAME: 'Sushant Pandey',
     WATERMARK_TEXT: 'Created by Sushant Pandey',
     PACKAGE_ID: 'com.bharattrafficescape.game',

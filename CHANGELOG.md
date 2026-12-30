@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.0.0] — 2026-12-30 *(Full Dynamic Hindi UI, Play Billing Ack Hardening & Docs Sync — Live OTA)*
+### Added & Improved
+- **Dynamic Full-UI English & Hindi (`EN` / `हिन्दी`) Toggle (`js/ui.js`):** Added `UIManager.applyLanguage()` so switching languages immediately updates Main Menu, bottom nav bar, HUD action buttons, Undo/Hint/Signal/Phatak dynamic labels, power-up tray (preserving live qty badges!), Pause/Win modals, Garage tabs, Lucky Spin, Chest modal, Shop Restore, and OTA Update buttons.
+- **Play Billing Acknowledgement Hardening (`FlavorBillingAdapter.java`):** Added automatic retry-once and explicit status event reporting on `acknowledgePurchase()` failures to protect Play Store purchases from silent 3-day auto-refunds.
+- **Updated Documentation (`README.md`, `reports/REMAINING_ISSUES.md`):** Synced project overview and honest remaining-items tracker to `v6.0.0` (150 levels, 5 isolated modes, 18 distinct 3D vehicles, ~11 MB optimized APK).
+
 ## [5.9.0] — 2026-12-30 *(18-Vehicle 3D Showroom, Live City Ambience & 8.4 MB Smaller APK — Live OTA)*
 ### Added & Optimized
 - **18 Distinct 3D Garage Showroom Models (`js/garage3d.js`):** Every vehicle in `VEHICLE_CATALOG` now renders its own unmistakable clearcoat 3D silhouette on the obsidian & metallic-gold turntable — Auto-Rickshaw (3-wheel yellow-green canopy), E-Rickshaw Toto, Motorcycle & Scooter (chrome forks/exhaust), Rural Tractor (oversized rear wheels + vertical exhaust), Highway Truck (painted crown + tarp), Mini Truck, City Bus (AC unit + route sign), School Bus, Ambulance (red cross + flashing strobes), Fire Engine (ladder + flashing strobes), Police SUV (beacon), Premium SUV (LED bar + sunroof), SUV (roof rack + rear spare), Delivery Van, EV Car, Sedan, and Hatchback — plus live tire treads, side mirrors, headlamp glow sprites, and proper GPU disposal on vehicle switches!

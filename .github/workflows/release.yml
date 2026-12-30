@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       release_title:
-        description: 'Release Title (e.g. Bharat Traffic Escape v5.9.0)'
+        description: 'Release Title (e.g. Bharat Traffic Escape v6.0.0)'
         required: true
-        default: 'Bharat Traffic Escape v5.9.0'
+        default: 'Bharat Traffic Escape v6.0.0'
       release_notes:
         description: 'Short What''s New summary'
         required: false
-        default: '18 distinct clearcoat 3D Garage showroom vehicles with flashing emergency strobes & tire treads, live city traffic ambience audio (amb_city_traffic.ogg), deeper Hindi localization, and ~8.4 MB smaller/faster-loading optimized PBR textures.'
+        default: 'v6.0.0 milestone: full dynamic English/Hindi (EN/हिन्दी) UI switching across menu, nav, HUD, power-ups, Phatak gate, Garage, modals & updates; Play Billing acknowledgement retry hardening; and synced v6.0.0 documentation.'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean
