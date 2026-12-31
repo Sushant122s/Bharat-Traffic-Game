@@ -12,8 +12,8 @@ const PuzzleCoreScript = preload("res://scripts/PuzzleCore.gd")
 const RewardsData = preload("res://scripts/Rewards.gd")
 const SpinWheelScript = preload("res://scripts/SpinWheel.gd")
 
-const APP_VERSION_NAME = "8.2.1"
-const APP_VERSION_CODE = 32
+const APP_VERSION_NAME = "8.3.0"
+const APP_VERSION_CODE = 33
 const UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/Sushant122s/Bharat-Traffic-Game/main/releases/latest.json"
 
 const CELL = 1.28
@@ -110,7 +110,7 @@ const I18N = {
 		"retry": "Try Again", "next_level": "Next Level", "replay": "Replay", "settings": "SETTINGS",
 		"music": "Music", "sfx": "Sound FX", "on": "ON", "off": "OFF", "lang_btn": "Language: English",
 		"check_update": "Check for Update", "checking_update": "Checking for updates...",
-		"up_to_date": "Latest version installed (v8.2.1)!", "update_err": "Could not check updates. Check internet.",
+		"up_to_date": "Latest version installed (v8.3.0)!", "update_err": "Could not check updates. Check internet.",
 		"garage_title": "3D SHOWROOM", "equipped": "EQUIPPED", "use": "EQUIP", "buy": "BUY",
 		"spin_title": "LUCKY WHEEL", "daily_title": "DAILY REWARDS", "awards_title": "TROPHIES & STATS",
 		"free_spin": "FREE SPIN!", "paid_spin": "SPIN • ₹50", "claim": "CLAIM", "claimed": "CLAIMED",
@@ -133,7 +133,7 @@ const I18N = {
 		"retry": "Dobara Koshish", "next_level": "Agla Level", "replay": "Dobara Khelein", "settings": "SETTINGS",
 		"music": "Sangeet", "sfx": "Sound FX", "on": "CHALU", "off": "BAND", "lang_btn": "Bhasha: Hinglish",
 		"check_update": "Update Check Karein", "checking_update": "Update check ho raha hai...",
-		"up_to_date": "Latest version hai (v8.2.1)!", "update_err": "Update check nahi hua. Internet check karein.",
+		"up_to_date": "Latest version hai (v8.3.0)!", "update_err": "Update check nahi hua. Internet check karein.",
 		"garage_title": "3D SHOWROOM", "equipped": "LAGA HAI", "use": "CHUNEIN", "buy": "KHARIDEIN",
 		"spin_title": "LUCKY WHEEL", "daily_title": "DAILY INAM", "awards_title": "TROPHIES & STATS",
 		"free_spin": "FREE SPIN!", "paid_spin": "SPIN • ₹50", "claim": "LE LO", "claimed": "MIL GAYA",
@@ -574,8 +574,8 @@ func _position_camera(is_menu):
 		return
 	var shake_x = sin(clock * 65.0) * bump_shake * 0.12 if bump_shake > 0.001 else 0.0
 	if is_menu:
-		var ang = sin(clock * 0.22) * 0.14
-		cam.look_at_from_position(Vector3(0.0 + sin(ang) * 0.55, 10.6 * zoom, 18.8 * zoom + cos(ang) * 0.35), Vector3(0.22, 0.2, -0.5), Vector3.UP)
+		var ang = sin(clock * 0.24) * 0.16
+		cam.look_at_from_position(Vector3(-3.3 + sin(ang) * 0.85, 6.4 * zoom, 11.8 * zoom + cos(ang) * 0.45), Vector3(0.35, 0.55, -0.35), Vector3.UP)
 	else:
 		cam.look_at_from_position(Vector3(0.28 + shake_x, 19.6 * zoom, 15.2 * zoom), Vector3(0.28, -0.1, -0.15), Vector3.UP)
 
@@ -1481,38 +1481,46 @@ func _make_icon_pill(icon_path, txt, border = null):
 	pc.add_child(hb)
 	return pc
 
-func _make_dock_btn(icon_path, label_txt, cb_method):
+func _make_dock_btn(icon_path, label_txt, cb_method, accent_col = null):
+	var wrap = VBoxContainer.new()
+	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wrap.alignment = BoxContainer.ALIGN_CENTER
+	wrap.add_constant_override("separation", 5)
+	var holder = CenterContainer.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_PASS
 	var b = Button.new()
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.rect_min_size = Vector2(0, 74)
-	b.add_stylebox_override("normal", _style_box(COL_CARD_HI, Color(1, 1, 1, 0.14), 14, 1, 4, 4))
-	b.add_stylebox_override("hover", _style_box(COL_CARD_HI.lightened(0.09), COL_GOLD, 14, 1, 4, 4))
-	b.add_stylebox_override("pressed", _style_box(COL_CARD_DEEP, COL_GOLD_SOFT, 14, 2, 4, 4))
+	b.rect_min_size = Vector2(60, 60)
+	var rim = accent_col if accent_col != null else Color(0.96, 0.72, 0.26, 0.62)
+	b.add_stylebox_override("normal", _style_box(Color(0.06, 0.12, 0.25, 0.88), rim, 20, 2, 0, 0))
+	b.add_stylebox_override("hover", _style_box(Color(0.11, 0.20, 0.38, 0.96), COL_GOLD_SOFT, 20, 2, 0, 0))
+	b.add_stylebox_override("pressed", _style_box(Color(0.04, 0.08, 0.16, 0.96), COL_GOLD, 20, 2, 0, 0))
 	b.add_stylebox_override("focus", StyleBoxEmpty.new())
 	b.connect("pressed", self, cb_method)
-	var vb = VBoxContainer.new()
-	vb.anchor_right = 1.0; vb.anchor_bottom = 1.0
-	vb.alignment = BoxContainer.ALIGN_CENTER
-	vb.add_constant_override("separation", 2)
-	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ic_wrap = CenterContainer.new(); ic_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ic_wrap.add_child(_make_icon(icon_path, 32))
-	var lbl = _make_lbl(label_txt, font_tiny, COL_GOLD_SOFT)
-	lbl.name = "Lbl"
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vb.add_child(ic_wrap); vb.add_child(lbl)
-	b.add_child(vb)
+	var ic_c = CenterContainer.new()
+	ic_c.anchor_right = 1.0; ic_c.anchor_bottom = 1.0
+	ic_c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ic_c.add_child(_make_icon(icon_path, 32))
+	b.add_child(ic_c)
 
 	# Rounded red notification dot (toggled dynamically)
 	var dot = Panel.new()
 	dot.name = "BadgeDot"
-	dot.add_stylebox_override("panel", _style_box(Color("#ef4444"), Color("#fee2e2"), 6, 1, 0, 0))
+	dot.add_stylebox_override("panel", _style_box(Color("#ef4444"), Color("#fee2e2"), 7, 1, 0, 0))
 	dot.anchor_left = 1.0; dot.anchor_right = 1.0; dot.anchor_top = 0.0; dot.anchor_bottom = 0.0
-	dot.margin_left = -17; dot.margin_right = -5; dot.margin_top = 5; dot.margin_bottom = 17
+	dot.margin_left = -14; dot.margin_right = 0; dot.margin_top = -1; dot.margin_bottom = 13
 	dot.visible = false
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(dot)
-	return b
+
+	holder.add_child(b)
+	var lbl = _make_lbl(label_txt, font_tiny, Color("#f1f5f9"))
+	lbl.name = "Lbl"
+	lbl.add_color_override("font_color_shadow", Color(0, 0, 0, 0.85))
+	lbl.add_constant_override("shadow_offset_y", 2)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(holder)
+	wrap.add_child(lbl)
+	return wrap
 
 func _make_modal_panel(title, a_top = 0.12, a_bot = 0.88, fill_height = false):
 	var back = ColorRect.new()
@@ -1544,110 +1552,119 @@ func _setup_ui():
 	ui_layer = CanvasLayer.new()
 	add_child(ui_layer)
 
-	# ---------------- 1. MAIN MENU ----------------
+	# ---------------- 1. AAA MOVIE-POSTER MAIN MENU ----------------
 	panel_menu = _make_full_control()
 	var top_vig = TextureRect.new()
-	top_vig.texture = _load_tex("res://ui/top_vignette.png")
+	top_vig.texture = _load_tex("res://ui/menu_top_fade.png")
 	top_vig.expand = true; top_vig.stretch_mode = TextureRect.STRETCH_SCALE
-	top_vig.anchor_right = 1.0; top_vig.anchor_bottom = 0.36
+	top_vig.anchor_right = 1.0; top_vig.anchor_bottom = 0.44
 	top_vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel_menu.add_child(top_vig)
 
 	var bot_vig = TextureRect.new()
-	bot_vig.texture = _load_tex("res://ui/top_vignette.png")
-	bot_vig.expand = true; bot_vig.flip_v = true; bot_vig.stretch_mode = TextureRect.STRETCH_SCALE
-	bot_vig.anchor_top = 0.66; bot_vig.anchor_right = 1.0; bot_vig.anchor_bottom = 1.0
+	bot_vig.texture = _load_tex("res://ui/menu_bot_fade.png")
+	bot_vig.expand = true; bot_vig.stretch_mode = TextureRect.STRETCH_SCALE
+	bot_vig.anchor_top = 0.62; bot_vig.anchor_right = 1.0; bot_vig.anchor_bottom = 1.0
 	bot_vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel_menu.add_child(bot_vig)
 
+	# Minimal floating top glass bar
 	var m_top = HBoxContainer.new()
-	m_top.anchor_left = 0.035; m_top.anchor_right = 0.965; m_top.anchor_top = 0.025
+	m_top.anchor_left = 0.035; m_top.anchor_right = 0.965; m_top.anchor_top = 0.024
 	m_top.add_constant_override("separation", 8)
-	var m_coins = _make_icon_pill("res://ui/icons/ic_coin.png", "120")
+	var m_coins = _make_icon_pill("res://ui/icons/ic_coin.png", "120", Color(0.96, 0.72, 0.26, 0.60))
 	m_top.add_child(m_coins)
-	var m_stars = _make_icon_pill("res://ui/icons/ic_star.png", "0/450", Color(0.96, 0.72, 0.26, 0.38))
+	var m_stars = _make_icon_pill("res://ui/icons/ic_star.png", "0/450", Color(1, 1, 1, 0.22))
 	m_top.add_child(m_stars)
 	var m_sp = Control.new(); m_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m_top.add_child(m_sp)
-	var b_qmute = _make_btn("", Color(0.04, 0.07, 0.14, 0.92), Color.white, 14, 46, font_btn_sm, 8, Color(0.96, 0.72, 0.26, 0.45), 1, "res://ui/icons/ic_sound_on.png")
-	b_qmute.rect_min_size = Vector2(48, 46)
+	var b_qmute = _make_btn("", Color(0.05, 0.10, 0.22, 0.84), Color.white, 23, 46, font_btn_sm, 8, Color(1, 1, 1, 0.24), 1, "res://ui/icons/ic_sound_on.png")
+	b_qmute.rect_min_size = Vector2(46, 46)
 	b_qmute.connect("pressed", self, "_toggle_all_audio")
-	var b_qset = _make_btn("", Color(0.04, 0.07, 0.14, 0.92), COL_GOLD, 14, 46, font_btn_sm, 8, Color(0.96, 0.72, 0.26, 0.45), 1, "res://ui/icons/ic_gear.png")
-	b_qset.rect_min_size = Vector2(48, 46)
+	var b_qset = _make_btn("", Color(0.05, 0.10, 0.22, 0.84), COL_GOLD, 23, 46, font_btn_sm, 8, Color(0.96, 0.72, 0.26, 0.55), 1, "res://ui/icons/ic_gear.png")
+	b_qset.rect_min_size = Vector2(46, 46)
 	b_qset.connect("pressed", self, "_open_settings")
 	m_top.add_child(b_qmute); m_top.add_child(b_qset)
 	panel_menu.add_child(m_top)
 
+	# Custom 3D metallic wordmark emblem + sleek floating XP rank pill!
 	var title_box = VBoxContainer.new()
-	title_box.anchor_left = 0.05; title_box.anchor_right = 0.95; title_box.anchor_top = 0.088
-	title_box.add_constant_override("separation", -4)
-	title_box.add_child(_make_lbl("BHARAT", font_title, Color.white))
-	var bw_sub = CenterContainer.new()
-	var lbl_sub = _make_lbl("  " + _tr("title_sub") + "  ", font_subtitle, COL_GOLD_SOFT)
-	lbl_sub.add_stylebox_override("normal", _style_box(Color(0.04, 0.07, 0.14, 0.90), COL_GOLD, 20, 1, 16, 3))
-	bw_sub.add_child(lbl_sub)
-	title_box.add_child(bw_sub)
+	title_box.anchor_left = 0.03; title_box.anchor_right = 0.97; title_box.anchor_top = 0.088
+	title_box.add_constant_override("separation", 6)
+	var emb_wrap = CenterContainer.new()
+	var emb = TextureRect.new()
+	emb.texture = _load_tex("res://ui/title_emblem.png")
+	emb.expand = true; emb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	emb.rect_min_size = Vector2(358, 127)
+	emb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	emb_wrap.add_child(emb)
+	title_box.add_child(emb_wrap)
 
-	# Live XP Rank Pill!
 	var rk_wrap = CenterContainer.new()
 	var rk_pc = PanelContainer.new()
-	rk_pc.add_stylebox_override("panel", _style_box(Color(0.04, 0.07, 0.14, 0.85), Color(1, 1, 1, 0.16), 16, 1, 12, 4))
+	rk_pc.add_stylebox_override("panel", _style_box(Color(0.04, 0.08, 0.18, 0.82), Color(0.96, 0.72, 0.26, 0.35), 16, 1, 12, 4))
 	var rk_hb = HBoxContainer.new()
-	rk_hb.add_constant_override("separation", 8)
-	rk_hb.add_child(_make_icon("res://ui/icons/ic_crown.png", 18))
+	rk_hb.add_constant_override("separation", 7)
+	rk_hb.add_child(_make_icon("res://ui/icons/ic_crown.png", 17))
 	var rk_lbl = _make_lbl("Street Rookie", font_tiny, COL_GOLD_SOFT)
 	var rk_bar = ProgressBar.new()
-	rk_bar.rect_min_size = Vector2(96, 8)
+	rk_bar.rect_min_size = Vector2(92, 7)
 	rk_bar.percent_visible = false
 	rk_bar.add_stylebox_override("bg", _style_box(Color("#1e293b"), null, 4, 0, 0, 0))
 	rk_bar.add_stylebox_override("fg", _style_box(COL_GOLD, null, 4, 0, 0, 0))
-	var rk_xp = _make_lbl("0 XP", font_tiny, COL_TEXT_DIM)
+	var rk_xp = _make_lbl("0 XP", font_tiny, Color("#cbd5e1"))
 	rk_hb.add_child(rk_lbl); rk_hb.add_child(rk_bar); rk_hb.add_child(rk_xp)
 	rk_pc.add_child(rk_hb)
 	rk_wrap.add_child(rk_pc)
-	var sp_r = Control.new(); sp_r.rect_min_size = Vector2(0, 6)
-	title_box.add_child(sp_r)
 	title_box.add_child(rk_wrap)
 	panel_menu.add_child(title_box)
 
-	# Luxury bottom dock card: tight bottom-anchored so ZERO empty void on tall 9:20 phones!
-	var m_bot_card = PanelContainer.new()
-	m_bot_card.anchor_left = 0.04; m_bot_card.anchor_right = 0.96; m_bot_card.anchor_top = 1.0; m_bot_card.anchor_bottom = 1.0
-	m_bot_card.margin_left = 0; m_bot_card.margin_right = 0; m_bot_card.margin_top = -222; m_bot_card.margin_bottom = -18
-	m_bot_card.add_stylebox_override("panel", _style_box(Color(0.03, 0.06, 0.12, 0.92), Color(0.96, 0.72, 0.26, 0.42), 22, 1, 14, 12))
+	# Floating ZERO-BOX bottom action zone: 3D glossy PLAY button + 4 circular glass medallions!
 	var m_bot = VBoxContainer.new()
-	m_bot.add_constant_override("separation", 10)
-	# Dead-centered Figma-style PLAY NOW button!
-	var btn_play = _make_btn("", COL_SAFFRON, Color.white, 16, 60, font_head, 16, COL_GOLD_SOFT, 2)
+	m_bot.anchor_left = 0.04; m_bot.anchor_right = 0.96; m_bot.anchor_top = 1.0; m_bot.anchor_bottom = 1.0
+	m_bot.margin_left = 0; m_bot.margin_right = 0; m_bot.margin_top = -224; m_bot.margin_bottom = -14
+	m_bot.add_constant_override("separation", 16)
+
+	var play_wrap = CenterContainer.new()
+	var btn_play = TextureButton.new()
+	btn_play.texture_normal = _load_tex("res://ui/play_btn_bg.png")
+	btn_play.expand = true; btn_play.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	btn_play.rect_min_size = Vector2(316, 72)
 	var pb_hb = HBoxContainer.new()
-	pb_hb.anchor_right = 1.0; pb_hb.anchor_bottom = 1.0
+	pb_hb.anchor_right = 1.0; pb_hb.anchor_bottom = 0.90
 	pb_hb.alignment = BoxContainer.ALIGN_CENTER
 	pb_hb.add_constant_override("separation", 10)
 	pb_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pb_hb.add_child(_make_icon("res://ui/icons/ic_play.png", 26))
 	var pb_lbl = _make_lbl(_tr("play_now"), font_head, Color.white)
 	pb_lbl.name = "PlayLbl"
+	pb_lbl.add_color_override("font_color_shadow", Color(0.35, 0.12, 0.0, 0.85))
+	pb_lbl.add_constant_override("shadow_offset_y", 3)
 	pb_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pb_hb.add_child(pb_lbl)
 	btn_play.add_child(pb_hb)
 	btn_play.connect("pressed", self, "_open_modes")
+	play_wrap.add_child(btn_play)
+
 	var dock = HBoxContainer.new()
 	dock.add_constant_override("separation", 8)
-	var d_spin = _make_dock_btn("res://ui/icons/ic_wheel.png", _tr("spin"), "_open_spin")
-	var d_daily = _make_dock_btn("res://ui/icons/ic_gift.png", _tr("daily"), "_open_daily")
-	var d_gar = _make_dock_btn("res://ui/icons/ic_car.png", _tr("garage"), "_open_garage")
-	var d_aw = _make_dock_btn("res://ui/icons/ic_trophy.png", _tr("awards"), "_open_awards")
+	var d_spin = _make_dock_btn("res://ui/icons/ic_wheel.png", _tr("spin"), "_open_spin", Color("#f97316"))
+	var d_daily = _make_dock_btn("res://ui/icons/ic_gift.png", _tr("daily"), "_open_daily", Color("#f43f5e"))
+	var d_gar = _make_dock_btn("res://ui/icons/ic_car.png", _tr("garage"), "_open_garage", Color("#38bdf8"))
+	var d_aw = _make_dock_btn("res://ui/icons/ic_trophy.png", _tr("awards"), "_open_awards", Color("#f5b942"))
 	dock.add_child(d_spin); dock.add_child(d_daily); dock.add_child(d_gar); dock.add_child(d_aw)
-	var wm = _make_lbl("Created by Sushant Pandey  •  v" + APP_VERSION_NAME, font_tiny, Color(1, 1, 1, 0.56))
-	m_bot.add_child(btn_play); m_bot.add_child(dock); m_bot.add_child(wm)
-	m_bot_card.add_child(m_bot)
-	panel_menu.add_child(m_bot_card)
+
+	var wm = _make_lbl("Sushant Pandey  •  v" + APP_VERSION_NAME, font_tiny, Color(1, 1, 1, 0.48))
+	m_bot.add_child(play_wrap)
+	m_bot.add_child(dock)
+	m_bot.add_child(wm)
+	panel_menu.add_child(m_bot)
 	ui_layer.add_child(panel_menu)
 
 	ui_refs["menu_coins"] = m_coins.find_node("Val", true, false)
 	ui_refs["menu_stars"] = m_stars.find_node("Val", true, false)
 	ui_refs["quick_mute"] = b_qmute
-	ui_refs["title_sub"] = lbl_sub
+	ui_refs["title_sub"] = null
 	ui_refs["play_btn"] = pb_lbl
 	ui_refs["rank_lbl"] = rk_lbl
 	ui_refs["rank_bar"] = rk_bar
@@ -2377,7 +2394,8 @@ func _toggle_language():
 	_apply_language(); _rebuild_mode_cards()
 
 func _apply_language():
-	ui_refs["title_sub"].text = "  " + _tr("title_sub") + "  "
+	if ui_refs.get("title_sub"):
+		ui_refs["title_sub"].text = "  " + _tr("title_sub") + "  "
 	ui_refs["play_btn"].text = _tr("play_now")
 	ui_refs["dock_spin"].find_node("Lbl", true, false).text = _tr("spin")
 	ui_refs["dock_daily"].find_node("Lbl", true, false).text = _tr("daily")

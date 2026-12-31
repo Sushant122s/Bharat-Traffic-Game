@@ -6,11 +6,11 @@ on:
       release_title:
         description: 'Release Title'
         required: true
-        default: 'Bharat Traffic Escape v8.2.1 — Crisp Vehicle Contrast & Night Pop'
+        default: 'Bharat Traffic Escape v8.3.0 — AAA Main Menu Redesign & 3D Emblem'
       release_notes:
         description: 'What''s New summary'
         required: false
-        default: 'Rebalanced vehicle contrast across all 150 levels, all 5 modes & 3D Showroom! Eliminated blown-out white roofs in Day mode, deep tinted windshields, crisp chrome trim & matte tires, and added subtle night rim glow so the saffron hero car and every bus/truck/tractor stay vibrant on dark Monsoon & Night roads!'
+        default: 'Complete Main Menu overhaul! Replaced the flat dashboard with a movie-poster AAA home screen: custom 3D metallic BHARAT wordmark emblem with tricolour highway stripe, glossy 3D extruded PLAY button, floating colored-rim glass icon medallions (Spin/Daily/Garage/Awards), royal-indigo atmospheric sky fades, and a heroic close-up 3/4 street camera!'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean

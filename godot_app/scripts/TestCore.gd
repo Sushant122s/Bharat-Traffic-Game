@@ -218,6 +218,10 @@ func _init():
 
 	# 8. Check key textures & fonts exist as loadable resources
 	for res_p in [
+		"res://ui/title_emblem.png",
+		"res://ui/play_btn_bg.png",
+		"res://ui/menu_top_fade.png",
+		"res://ui/menu_bot_fade.png",
 		"res://ui/fonts/Poppins-Bold.ttf",
 		"res://ui/fonts/Poppins-SemiBold.ttf",
 		"res://ui/fonts/Poppins-Medium.ttf",
