@@ -1,9 +1,9 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 26,
-  "versionName": "7.0.0",
-  "title": "Bharat Traffic Escape v7.0.0 \u2014 Native 3D Edition",
-  "releaseNotes": "Major native 3D engine upgrade (Godot 3.6.3 LTS + Blender 5.3 sculpted vehicles)! Includes all 150 BFS-verified levels, 5 modes, Railway Phatak & Signal gates, Hero Garage (6 skins), Crane Lift & Free Green power-ups, English/Hinglish toggle, and stereo OGG audio. Note: Local progress starts fresh in the new 3D engine.",
+  "versionCode": 27,
+  "versionName": "7.1.0",
+  "title": "Bharat Traffic Escape v7.1.0 \u2014 Audio Fix & UI Redesign",
+  "releaseNotes": "Fixed SFX/Music toggle root cause (stopped infinite OGG looping + added instant mute buses & Pause quick toggles), redesigned full-screen tall AAA Game Mode cards, upgraded Main Menu & Gameplay HUD framing (unclipped Bazaar shops & EXIT sign), fixed truck/bus roof accents, added Out-of-Moves/Time-Up Fail modal, and prevented taps on UI buttons from dragging vehicles.",
   "newFeatures": [
     "Native Godot 3.6.3 LTS 3D engine with 7 Blender 5.3 sculpted vehicles",
     "Hero Garage with 6 unlockable paint skins",
@@ -12,10 +12,10 @@
     "All 150 BFS-verified levels & 5 modes"
   ],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v7.0.0/bharat-traffic-escape-v7.0.0.apk",
-  "apkSize": 32594938,
-  "sha256": "9574cad05c3fb6d95d2a96d3b980a54b8a930c3bdc89c8e1d955c5e92a88d416",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v7.1.0/bharat-traffic-escape-v7.1.0.apk",
+  "apkSize": 32599034,
+  "sha256": "75028816204714cff3cf59b953b4d75a898c666271bd2b76774504581639c0ff",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-31T01:06:54Z"
+  "publishedAt": "2026-12-31T04:10:37Z"
 }
