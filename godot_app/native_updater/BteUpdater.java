@@ -139,7 +139,7 @@ public class BteUpdater extends GodotPlugin {
             }
 
             // 4. Launch official Android Package Installer directly over the game!
-            Uri apkUri = FileProvider.getUriForFile(
+            Uri apkUri = BteFileProvider.getUriForFile(
                     ctx,
                     ctx.getPackageName() + ".btefileprovider",
                     dst

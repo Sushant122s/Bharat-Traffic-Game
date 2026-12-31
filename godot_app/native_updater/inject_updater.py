@@ -35,10 +35,11 @@ def main():
     with open(os.path.join(BUILD_DIR, ".gdignore"), "w", encoding="utf-8") as f:
         f.write("")
 
-    # 2. Copy BteUpdater.java into src/com/bharattrafficescape/game/ (verify sourceSets in build.gradle)
+    # 2. Copy BteUpdater.java & BteFileProvider.java into src/com/bharattrafficescape/game/
     java_dst_dir = os.path.join(BUILD_DIR, "src", "com", "bharattrafficescape", "game")
     os.makedirs(java_dst_dir, exist_ok=True)
     shutil.copy2(os.path.join(NATIVE_DIR, "BteUpdater.java"), os.path.join(java_dst_dir, "BteUpdater.java"))
+    shutil.copy2(os.path.join(NATIVE_DIR, "BteFileProvider.java"), os.path.join(java_dst_dir, "BteFileProvider.java"))
 
     # 3. Copy strictly-scoped bte_file_paths.xml into res/xml/
     xml_dir = os.path.join(BUILD_DIR, "res", "xml")
@@ -90,7 +91,7 @@ def main():
             android:name="org.godotengine.plugin.v1.BteUpdater"
             android:value="com.bharattrafficescape.game.BteUpdater" />
         <provider
-            android:name="androidx.core.content.FileProvider"
+            android:name="com.bharattrafficescape.game.BteFileProvider"
             android:authorities="${applicationId}.btefileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
