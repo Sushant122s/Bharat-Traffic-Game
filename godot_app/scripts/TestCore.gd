@@ -153,6 +153,61 @@ func _init():
 				failures += 1
 	print("OK: Checked %d SFX import loop flags" % sfx_files.size())
 
+	# 6d. Validate RewardsData, SpinWheel & SaveManager v8.0.0 progression
+	var RewardsScript = load("res://scripts/Rewards.gd")
+	if RewardsScript == null or RewardsScript.GARAGE_CATALOG.size() != 12 or RewardsScript.SPIN_SLICES.size() != 8 or RewardsScript.DAILY_REWARDS.size() != 7 or RewardsScript.ACHIEVEMENTS.size() != 8:
+		print("FAIL: Rewards.gd catalog size mismatch")
+		failures += 1
+	else:
+		var rk = RewardsScript.get_rank_info(300)
+		print("OK: Rewards.gd verified (12 garage, 8 slices, 7 daily, 8 ach, 300xp='%s')" % str(rk["title"]))
+
+	var SpinScript = load("res://scripts/SpinWheel.gd")
+	if SpinScript == null:
+		print("FAIL: Could not load SpinWheel.gd")
+		failures += 1
+	else:
+		print("OK: SpinWheel.gd loaded cleanly")
+
+	var sm8 = SaveScript.new()
+	sm8.data = sm8.default_save()
+	var d_res = sm8.claim_daily_reward("2026-12-31", RewardsScript.DAILY_REWARDS[0])
+	var s_res = sm8.apply_spin_reward("2026-12-31", true, RewardsScript.SPIN_SLICES[0])
+	var a_ok = sm8.claim_achievement("first_win", 50)
+	if not d_res.get("ok", false) or sm8.can_claim_daily("2026-12-31") or not s_res.get("ok", false) or sm8.can_free_spin("2026-12-31") or not a_ok:
+		print("FAIL: SaveManager v8.0.0 daily/spin/achievement check failed")
+		failures += 1
+	else:
+		print("OK: SaveManager v8.0.0 daily/spin/achievement verified (coins=%d xp=%d spins=%d)" % [int(sm8.data["coins"]), int(sm8.data["xp"]), int(sm8.data["stats"]["total_spins"])])
+	sm8.free()
+	var td = Directory.new()
+	td.remove("user://bte_save_v1.json")
+	td.remove("user://bte_save_v1.json.bak")
+	td.remove("user://bte_save_v1.json.tmp")
+
+	# 6e. Verify File.get_sha256 works in Godot 3.6.3
+	var hf = File.new()
+	var h_val = hf.get_sha256("res://data/levels.json")
+	if h_val.length() != 64:
+		print("FAIL: File.get_sha256 returned unexpected value: %s" % str(h_val))
+		failures += 1
+	else:
+		print("OK: File.get_sha256 verified (%s...)" % h_val.substr(0, 12))
+
+	# 6f. Verify all 25 supersampled UI icons exist
+	var ui_icons = [
+		"ic_coin.png", "ic_star.png", "ic_wheel.png", "ic_gift.png", "ic_trophy.png",
+		"ic_car.png", "ic_gear.png", "ic_crown.png", "ic_sound_on.png", "ic_sound_off.png",
+		"ic_play.png", "ic_pause.png", "ic_back.png", "ic_undo.png", "ic_reset.png",
+		"ic_horn.png", "ic_hint.png", "ic_crane.png", "ic_signal.png", "ic_flame.png",
+		"ic_clock.png", "ic_rescue.png", "ic_rain.png", "ic_update.png", "ic_lock.png"
+	]
+	for ic in ui_icons:
+		if not ResourceLoader.exists("res://ui/icons/" + ic):
+			print("FAIL: Missing icon res://ui/icons/%s" % ic)
+			failures += 1
+	print("OK: Checked %d UI icons presence" % ui_icons.size())
+
 	# 7. Validate Main.tscn parses & loads cleanly
 	var main_packed = load("res://scenes/Main.tscn")
 	if main_packed == null:

@@ -6,11 +6,11 @@ on:
       release_title:
         description: 'Release Title'
         required: true
-        default: 'Bharat Traffic Escape v7.1.0 — Audio Fix & UI Redesign'
+        default: 'Bharat Traffic Escape v8.0.0 — 3D Showroom, Spin Wheel & Complete AAA Redesign'
       release_notes:
         description: 'What''s New summary'
         required: false
-        default: 'Fixed SFX/Music toggle root cause (stopped infinite OGG looping + added instant mute buses & Pause quick toggles), redesigned full-screen tall AAA Game Mode cards, upgraded Main Menu & Gameplay HUD framing (unclipped Bazaar shops & EXIT sign), fixed truck/bus roof accents, added Out-of-Moves/Time-Up Fail modal, and prevented taps on UI buttons from dragging vehicles.'
+        default: 'Massive v8.0.0 showcase upgrade! Added live 3D Showroom Garage turntable (12 vehicles & paints across all 7 Blender models), 8-slice rotating Lucky Spin Wheel, 7-Day Daily Rewards streak, 8 Achievements with live progress bars & coin rewards, live XP Rank progression bar, 25 crisp supersampled icons across every screen, Quick-Action Dock with red notification dots, 1-tap mute & fixed non-looping audio, and in-app Update Modal with live download progress bar & SHA-256 verification.'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean
@@ -249,11 +249,12 @@ jobs:
               "title": "${TITLE}",
               "releaseNotes": "${NOTES}",
               "newFeatures": [
-                  "Native Godot 3.6.3 LTS 3D engine with 7 Blender 5.3 sculpted vehicles",
-                  "Hero Garage with 6 unlockable paint skins",
-                  "Crane Lift & Free Green power-ups",
-                  "English / Hinglish UI toggle + stereo OGG audio",
-                  "All 150 BFS-verified levels & 5 modes"
+                  "Live 3D Showroom Garage turntable with 12 vehicles & paints across 7 Blender 5.3 models",
+                  "8-slice custom-drawn rotating Lucky Spin Wheel (1 free spin daily)",
+                  "7-Day Daily Rewards streak with mega Day 7 bonus pack",
+                  "8 Achievements & Stats modal with live progress bars and XP Rank progression",
+                  "25 crisp supersampled anti-aliased icons across Menu, Modes, HUD & Modals",
+                  "In-app Update Modal with live HTTPS download progress bar & SHA-256 verifier"
               ],
               "bugFixes": [],
               "apkUrl": "${APK_URL}",

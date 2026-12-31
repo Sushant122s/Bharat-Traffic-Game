@@ -28,6 +28,10 @@ func default_save():
 			"monsoon_night": {"unlocked": 1, "completed": {}}
 		},
 		"xp": 0,
+		"daily_streak": 0,
+		"last_daily_date": "",
+		"last_free_spin_date": "",
+		"claimed_achievements": [],
 		"settings": {
 			"music_enabled": true,
 			"music_volume": 0.45,
@@ -39,9 +43,75 @@ func default_save():
 		"stats": {
 			"total_moves": 0,
 			"total_wins": 0,
-			"total_coins": 120
+			"total_coins": 120,
+			"total_spins": 0
 		}
 	}
+
+func can_claim_daily(today):
+	return str(data.get("last_daily_date", "")) != today
+
+func claim_daily_reward(today, reward_info):
+	if not can_claim_daily(today):
+		return {"ok": false}
+	var streak = int(data.get("daily_streak", 0))
+	streak = (streak % 7) + 1
+	data["daily_streak"] = streak
+	data["last_daily_date"] = today
+	data["coins"] = int(data.get("coins", 0)) + int(reward_info["coins"])
+	data["stats"]["total_coins"] = int(data["stats"].get("total_coins", 0)) + int(reward_info["coins"])
+	data["crane_lifts"] = int(data.get("crane_lifts", 0)) + int(reward_info["crane"])
+	data["free_greens"] = int(data.get("free_greens", 0)) + int(reward_info["green"])
+	data["xp"] = int(data.get("xp", 0)) + 40
+	save_data()
+	return {"ok": true, "day": streak}
+
+func can_free_spin(today):
+	return str(data.get("last_free_spin_date", "")) != today
+
+func apply_spin_reward(today, is_free, slice_info):
+	if is_free:
+		data["last_free_spin_date"] = today
+	else:
+		var c = int(data.get("coins", 0))
+		if c < 50:
+			return {"ok": false}
+		data["coins"] = c - 50
+	data["coins"] = int(data.get("coins", 0)) + int(slice_info["coins"])
+	data["stats"]["total_coins"] = int(data["stats"].get("total_coins", 0)) + int(slice_info["coins"])
+	data["crane_lifts"] = int(data.get("crane_lifts", 0)) + int(slice_info["crane"])
+	data["free_greens"] = int(data.get("free_greens", 0)) + int(slice_info["green"])
+	data["stats"]["total_spins"] = int(data["stats"].get("total_spins", 0)) + 1
+	data["xp"] = int(data.get("xp", 0)) + 25
+	save_data()
+	return {"ok": true}
+
+func get_achievement_progress(stat_key):
+	if stat_key == "wins":
+		return int(data.get("stats", {}).get("total_wins", 0))
+	elif stat_key == "moves":
+		return int(data.get("stats", {}).get("total_moves", 0))
+	elif stat_key == "stars":
+		return get_total_stars()
+	elif stat_key == "coins":
+		return int(data.get("stats", {}).get("total_coins", 0))
+	elif stat_key == "skins":
+		return data.get("unlocked_skins", ["saffron"]).size()
+	elif stat_key == "spins":
+		return int(data.get("stats", {}).get("total_spins", 0))
+	return 0
+
+func claim_achievement(ach_id, reward_coins):
+	var claimed = data.get("claimed_achievements", [])
+	if ach_id in claimed:
+		return false
+	claimed.append(ach_id)
+	data["claimed_achievements"] = claimed
+	data["coins"] = int(data.get("coins", 0)) + int(reward_coins)
+	data["stats"]["total_coins"] = int(data["stats"].get("total_coins", 0)) + int(reward_coins)
+	data["xp"] = int(data.get("xp", 0)) + 60
+	save_data()
+	return true
 
 func select_or_buy_skin(skin_id, cost):
 	var unlocked = data.get("unlocked_skins", ["saffron"])
