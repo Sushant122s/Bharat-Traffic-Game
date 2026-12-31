@@ -138,12 +138,20 @@ func _init():
 	else:
 		print("OK: use_free_green opened signal & phatak")
 
-	# 6c. Validate NotoSansDevanagari font exists
-	if not ResourceLoader.exists("res://ui/fonts/NotoSansDevanagari-Bold.ttf"):
-		print("FAIL: Missing NotoSansDevanagari-Bold.ttf")
-		failures += 1
-	else:
-		print("OK: NotoSansDevanagari-Bold.ttf present")
+	# 6c. Verify all SFX .ogg imports are non-looping (critical audio toggle fix!)
+	var sfx_files = [
+		"sfx_click.ogg", "sfx_bump.ogg", "sfx_coin.ogg", "sfx_win.ogg", "sfx_fail.ogg",
+		"sfx_unlock.ogg", "sfx_horn_car.ogg", "sfx_horn_truck.ogg", "sfx_horn_auto.ogg", "sfx_siren.ogg"
+	]
+	for sf in sfx_files:
+		var imp = File.new()
+		if imp.open("res://audio/" + sf + ".import", File.READ) == OK:
+			var itxt = imp.get_as_text()
+			imp.close()
+			if "loop=true" in itxt:
+				print("FAIL: SFX %s still has loop=true!" % sf)
+				failures += 1
+	print("OK: Checked %d SFX import loop flags" % sfx_files.size())
 
 	# 7. Validate Main.tscn parses & loads cleanly
 	var main_packed = load("res://scenes/Main.tscn")

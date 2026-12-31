@@ -6,11 +6,11 @@ on:
       release_title:
         description: 'Release Title'
         required: true
-        default: 'Bharat Traffic Escape v7.0.0 — Native 3D Edition'
+        default: 'Bharat Traffic Escape v7.1.0 — Audio Fix & UI Redesign'
       release_notes:
         description: 'What''s New summary'
         required: false
-        default: 'Major native 3D engine upgrade (Godot 3.6.3 LTS + Blender 5.3 sculpted vehicles)! Includes all 150 BFS-verified levels, 5 modes, Railway Phatak & Signal gates, Hero Garage (6 skins), Crane Lift & Free Green power-ups, English/Hinglish toggle, and stereo OGG audio. Note: Local progress starts fresh in the new 3D engine.'
+        default: 'Fixed SFX/Music toggle root cause (stopped infinite OGG looping + added instant mute buses & Pause quick toggles), redesigned full-screen tall AAA Game Mode cards, upgraded Main Menu & Gameplay HUD framing (unclipped Bazaar shops & EXIT sign), fixed truck/bus roof accents, added Out-of-Moves/Time-Up Fail modal, and prevented taps on UI buttons from dragging vehicles.'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean
@@ -166,7 +166,7 @@ jobs:
         run: |
           GODOT_BIN="${RUNNER_TEMP}/godot/godot"
           mkdir -p godot_app/build
-          SIGNED_APK="godot_app/build/bharat-traffic-escape-v7.0.0.apk"
+          SIGNED_APK="godot_app/build/bharat-traffic-escape-release.apk"
 
           echo "--- CHECK TEMPLATES ---"
           ls -lh ~/.local/share/godot/templates/3.6.3.stable/android_*.apk
@@ -194,7 +194,7 @@ jobs:
           MANDATORY: ${{ inputs.mandatory || false }}
           MIN_CODE: ${{ inputs.min_supported_version_code || '1' }}
         run: |
-          APK="godot_app/build/bharat-traffic-escape-v7.0.0.apk"
+          APK="godot_app/build/bharat-traffic-escape-release.apk"
 
           # Gate 1: Cert SHA-256 MUST match existing keystore!
           APK_CERT=$("$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$APK" \

@@ -104,7 +104,12 @@ func save_data():
 	var dir = Directory.new()
 	if dir.file_exists(SAVE_PATH):
 		dir.copy(SAVE_PATH, BAK_PATH)
-	dir.rename(TMP_PATH, SAVE_PATH)
+	var err = dir.rename(TMP_PATH, SAVE_PATH)
+	if err != OK:
+		var f2 = File.new()
+		if f2.open(SAVE_PATH, File.WRITE) == OK:
+			f2.store_string(json_str)
+			f2.close()
 
 func _read_json(path):
 	var f = File.new()
