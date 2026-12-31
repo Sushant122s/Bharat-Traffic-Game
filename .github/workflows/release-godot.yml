@@ -6,11 +6,11 @@ on:
       release_title:
         description: 'Release Title'
         required: true
-        default: 'Bharat Traffic Escape v8.2.0 — Visual Juice, Lane Guides, Headlights & Slim APK'
+        default: 'Bharat Traffic Escape v8.2.1 — Crisp Vehicle Contrast & Night Pop'
       release_notes:
         description: 'What''s New summary'
         required: false
-        default: 'Big polish & game-feel update! Added glowing 3D slide corridor guide & tactile lift on drag, pulsing Exit Road arrows, cinematic hero car headlight beams + warm Chai Tapri lamp in Monsoon & Night mode, 3D Showroom rarity badges (VIP/EPIC/RARE/COMMON), star target indicator in HUD, centered Figma-style PLAY NOW button, and compressed native libs for a much smaller APK download! Plus live zero-browser in-app auto-install test!'
+        default: 'Rebalanced vehicle contrast across all 150 levels, all 5 modes & 3D Showroom! Eliminated blown-out white roofs in Day mode, deep tinted windshields, crisp chrome trim & matte tires, and added subtle night rim glow so the saffron hero car and every bus/truck/tractor stay vibrant on dark Monsoon & Night roads!'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean

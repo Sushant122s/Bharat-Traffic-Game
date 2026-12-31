@@ -12,8 +12,8 @@ const PuzzleCoreScript = preload("res://scripts/PuzzleCore.gd")
 const RewardsData = preload("res://scripts/Rewards.gd")
 const SpinWheelScript = preload("res://scripts/SpinWheel.gd")
 
-const APP_VERSION_NAME = "8.2.0"
-const APP_VERSION_CODE = 31
+const APP_VERSION_NAME = "8.2.1"
+const APP_VERSION_CODE = 32
 const UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/Sushant122s/Bharat-Traffic-Game/main/releases/latest.json"
 
 const CELL = 1.28
@@ -89,14 +89,14 @@ const MODE_META = {
 }
 
 const ENV_THEME = {
-	"indian_city": {"sky_tex": "res://textures/sky_day.jpg", "road_alb": "res://textures/asphalt_tile_day.png", "sky": Color("#3b82f6"), "horizon": Color("#fde68a"), "fog": Color("#cfc5b2"), "ground": Color("#466e40"), "sun": Color("#fff5d6"), "sun_i": 1.24, "amb": Color("#cbd5e1"), "amb_i": 0.62, "exposure": 1.05, "curb": Color("#f59e0b"), "road": Color("#ffffff"), "road_rough": 0.84, "road_metal": 0.04, "night": false, "rain": false, "village": false, "festival": false},
-	"mumbai_city": {"sky_tex": "res://textures/sky_day.jpg", "road_alb": "res://textures/asphalt_tile_day.png", "sky": Color("#0284c7"), "horizon": Color("#fed7aa"), "fog": Color("#d0bfa9"), "ground": Color("#435061"), "sun": Color("#ffedd5"), "sun_i": 1.20, "amb": Color("#cbd5e1"), "amb_i": 0.60, "exposure": 1.04, "curb": Color("#facc15"), "road": Color("#f1f5f9"), "road_rough": 0.82, "road_metal": 0.05, "night": false, "rain": false, "village": false, "festival": false},
-	"delhi_city": {"sky_tex": "res://textures/sky_day.jpg", "road_alb": "res://textures/asphalt_tile_day.png", "sky": Color("#2563eb"), "horizon": Color("#fef08a"), "fog": Color("#cbd9ea"), "ground": Color("#4c7947"), "sun": Color("#fffbeb"), "sun_i": 1.22, "amb": Color("#dbeafe"), "amb_i": 0.64, "exposure": 1.05, "curb": Color("#16a34a"), "road": Color("#ffffff"), "road_rough": 0.84, "road_metal": 0.04, "night": false, "rain": false, "village": false, "festival": false},
-	"highway": {"sky_tex": "res://textures/sky_sunset.jpg", "road_alb": "res://textures/asphalt_tile_highway.png", "sky": Color("#3730a3"), "horizon": Color("#fb923c"), "fog": Color("#c99978"), "ground": Color("#8e7245"), "sun": Color("#fdba74"), "sun_i": 1.24, "amb": Color("#fed7aa"), "amb_i": 0.56, "exposure": 1.04, "curb": Color("#facc15"), "road": Color("#f8fafc"), "road_rough": 0.80, "road_metal": 0.05, "night": false, "rain": false, "village": false, "festival": false},
-	"indian_village": {"sky_tex": "res://textures/sky_day.jpg", "road_alb": "res://textures/asphalt_tile_village.png", "sky": Color("#38bdf8"), "horizon": Color("#fef3c7"), "fog": Color("#c6d9c9"), "ground": Color("#558227"), "sun": Color("#fef9c3"), "sun_i": 1.22, "amb": Color("#e0f2fe"), "amb_i": 0.64, "exposure": 1.06, "curb": Color("#b45309"), "road": Color("#ffffff"), "road_rough": 0.90, "road_metal": 0.02, "night": false, "rain": false, "village": true, "festival": false},
-	"rainy_city": {"sky_tex": "res://textures/sky_rain.jpg", "road_alb": "res://textures/asphalt_tile_rain.png", "sky": Color("#0f2238"), "horizon": Color("#4b6782"), "fog": Color("#1b2e44"), "ground": Color("#192634"), "sun": Color("#93c5fd"), "sun_i": 0.94, "amb": Color("#60a5fa"), "amb_i": 0.56, "exposure": 1.08, "curb": Color("#38bdf8"), "road": Color("#dbeafe"), "road_rough": 0.26, "road_metal": 0.24, "night": true, "rain": true, "village": false, "festival": false},
-	"coastal_night": {"sky_tex": "res://textures/sky_night.jpg", "road_alb": "res://textures/asphalt_tile_night.png", "sky": Color("#070e26"), "horizon": Color("#1e3a6e"), "fog": Color("#0c1832"), "ground": Color("#0c1730"), "sun": Color("#93c5fd"), "sun_i": 0.88, "amb": Color("#3b82f6"), "amb_i": 0.54, "exposure": 1.10, "curb": Color("#38bdf8"), "road": Color("#cbd5e1"), "road_rough": 0.36, "road_metal": 0.20, "night": true, "rain": false, "village": false, "festival": false},
-	"festival_city": {"sky_tex": "res://textures/sky_festival.jpg", "road_alb": "res://textures/asphalt_tile_night.png", "sky": Color("#240b36"), "horizon": Color("#c2410c"), "fog": Color("#3f1612"), "ground": Color("#241932"), "sun": Color("#fcd34d"), "sun_i": 1.02, "amb": Color("#f59e0b"), "amb_i": 0.52, "exposure": 1.08, "curb": Color("#f97316"), "road": Color("#e2e8f0"), "road_rough": 0.44, "road_metal": 0.16, "night": true, "rain": false, "village": false, "festival": true}
+	"indian_city": {"sky_tex": "res://textures/sky_day.jpg", "road_alb": "res://textures/asphalt_tile_day.png", "sky": Color("#3b82f6"), "horizon": Color("#fde68a"), "fog": Color("#cfc5b2"), "ground": Color("#466e40"), "sun": Color("#fff5d6"), "sun_i": 1.08, "amb": Color("#cbd5e1"), "amb_i": 0.52, "exposure": 0.98, "curb": Color("#f59e0b"), "road": Color("#e5e7eb"), "road_rough": 0.88, "road_metal": 0.04, "night": false, "rain": false, "village": false, "festival": false},
+	"mumbai_city": {"sky_tex": "res://textures/sky_day.jpg", "road_alb": "res://textures/asphalt_tile_day.png", "sky": Color("#0284c7"), "horizon": Color("#fed7aa"), "fog": Color("#d0bfa9"), "ground": Color("#435061"), "sun": Color("#ffedd5"), "sun_i": 1.06, "amb": Color("#cbd5e1"), "amb_i": 0.52, "exposure": 0.98, "curb": Color("#facc15"), "road": Color("#e2e8f0"), "road_rough": 0.86, "road_metal": 0.05, "night": false, "rain": false, "village": false, "festival": false},
+	"delhi_city": {"sky_tex": "res://textures/sky_day.jpg", "road_alb": "res://textures/asphalt_tile_day.png", "sky": Color("#2563eb"), "horizon": Color("#fef08a"), "fog": Color("#cbd9ea"), "ground": Color("#4c7947"), "sun": Color("#fffbeb"), "sun_i": 1.08, "amb": Color("#dbeafe"), "amb_i": 0.54, "exposure": 0.98, "curb": Color("#16a34a"), "road": Color("#e5e7eb"), "road_rough": 0.88, "road_metal": 0.04, "night": false, "rain": false, "village": false, "festival": false},
+	"highway": {"sky_tex": "res://textures/sky_sunset.jpg", "road_alb": "res://textures/asphalt_tile_highway.png", "sky": Color("#3730a3"), "horizon": Color("#fb923c"), "fog": Color("#c99978"), "ground": Color("#8e7245"), "sun": Color("#fdba74"), "sun_i": 1.10, "amb": Color("#fed7aa"), "amb_i": 0.50, "exposure": 0.98, "curb": Color("#facc15"), "road": Color("#e2e8f0"), "road_rough": 0.84, "road_metal": 0.05, "night": false, "rain": false, "village": false, "festival": false},
+	"indian_village": {"sky_tex": "res://textures/sky_day.jpg", "road_alb": "res://textures/asphalt_tile_village.png", "sky": Color("#38bdf8"), "horizon": Color("#fef3c7"), "fog": Color("#c6d9c9"), "ground": Color("#558227"), "sun": Color("#fef9c3"), "sun_i": 1.08, "amb": Color("#e0f2fe"), "amb_i": 0.54, "exposure": 0.99, "curb": Color("#b45309"), "road": Color("#e5e7eb"), "road_rough": 0.90, "road_metal": 0.02, "night": false, "rain": false, "village": true, "festival": false},
+	"rainy_city": {"sky_tex": "res://textures/sky_rain.jpg", "road_alb": "res://textures/asphalt_tile_rain.png", "sky": Color("#0f2238"), "horizon": Color("#4b6782"), "fog": Color("#1b2e44"), "ground": Color("#192634"), "sun": Color("#cbd5e1"), "sun_i": 1.04, "amb": Color("#94a3b8"), "amb_i": 0.62, "exposure": 1.04, "curb": Color("#38bdf8"), "road": Color("#cbd5e1"), "road_rough": 0.28, "road_metal": 0.22, "night": true, "rain": true, "village": false, "festival": false},
+	"coastal_night": {"sky_tex": "res://textures/sky_night.jpg", "road_alb": "res://textures/asphalt_tile_night.png", "sky": Color("#070e26"), "horizon": Color("#1e3a6e"), "fog": Color("#0c1832"), "ground": Color("#0c1730"), "sun": Color("#cbd5e1"), "sun_i": 1.00, "amb": Color("#94a3b8"), "amb_i": 0.60, "exposure": 1.05, "curb": Color("#38bdf8"), "road": Color("#cbd5e1"), "road_rough": 0.36, "road_metal": 0.20, "night": true, "rain": false, "village": false, "festival": false},
+	"festival_city": {"sky_tex": "res://textures/sky_festival.jpg", "road_alb": "res://textures/asphalt_tile_night.png", "sky": Color("#240b36"), "horizon": Color("#c2410c"), "fog": Color("#3f1612"), "ground": Color("#241932"), "sun": Color("#fde68a"), "sun_i": 1.04, "amb": Color("#e2e8f0"), "amb_i": 0.54, "exposure": 1.02, "curb": Color("#f97316"), "road": Color("#cbd5e1"), "road_rough": 0.44, "road_metal": 0.16, "night": true, "rain": false, "village": false, "festival": true}
 }
 
 const I18N = {
@@ -110,7 +110,7 @@ const I18N = {
 		"retry": "Try Again", "next_level": "Next Level", "replay": "Replay", "settings": "SETTINGS",
 		"music": "Music", "sfx": "Sound FX", "on": "ON", "off": "OFF", "lang_btn": "Language: English",
 		"check_update": "Check for Update", "checking_update": "Checking for updates...",
-		"up_to_date": "Latest version installed (v8.0.0)!", "update_err": "Could not check updates. Check internet.",
+		"up_to_date": "Latest version installed (v8.2.1)!", "update_err": "Could not check updates. Check internet.",
 		"garage_title": "3D SHOWROOM", "equipped": "EQUIPPED", "use": "EQUIP", "buy": "BUY",
 		"spin_title": "LUCKY WHEEL", "daily_title": "DAILY REWARDS", "awards_title": "TROPHIES & STATS",
 		"free_spin": "FREE SPIN!", "paid_spin": "SPIN • ₹50", "claim": "CLAIM", "claimed": "CLAIMED",
@@ -133,7 +133,7 @@ const I18N = {
 		"retry": "Dobara Koshish", "next_level": "Agla Level", "replay": "Dobara Khelein", "settings": "SETTINGS",
 		"music": "Sangeet", "sfx": "Sound FX", "on": "CHALU", "off": "BAND", "lang_btn": "Bhasha: Hinglish",
 		"check_update": "Update Check Karein", "checking_update": "Update check ho raha hai...",
-		"up_to_date": "Latest version hai (v8.2.0)!", "update_err": "Update check nahi hua. Internet check karein.",
+		"up_to_date": "Latest version hai (v8.2.1)!", "update_err": "Update check nahi hua. Internet check karein.",
 		"garage_title": "3D SHOWROOM", "equipped": "LAGA HAI", "use": "CHUNEIN", "buy": "KHARIDEIN",
 		"spin_title": "LUCKY WHEEL", "daily_title": "DAILY INAM", "awards_title": "TROPHIES & STATS",
 		"free_spin": "FREE SPIN!", "paid_spin": "SPIN • ₹50", "claim": "LE LO", "claimed": "MIL GAYA",
@@ -534,7 +534,7 @@ func _setup_garage_showroom():
 	var l1 = OmniLight.new()
 	l1.translation = Vector3(2.8, 3.6, 3.2)
 	l1.light_color = Color("#fff3c4")
-	l1.light_energy = 2.6
+	l1.light_energy = 1.80
 	l1.omni_range = 12.0
 	garage_root.add_child(l1)
 
@@ -954,7 +954,7 @@ func _get_model_scene(vtype):
 			model_cache[path] = load(path)
 	return model_cache.get(path, null)
 
-func _tint_body_recursive(node, col, vtype = "sedan", collect_strobes = false, strobe_list = []):
+func _tint_body_recursive(node, col, vtype = "sedan", collect_strobes = false, strobe_list = [], is_night = false, is_hero = false):
 	if node is MeshInstance and node.mesh:
 		for s in range(node.mesh.get_surface_count()):
 			var mat = node.get_active_material(s)
@@ -962,31 +962,57 @@ func _tint_body_recursive(node, col, vtype = "sedan", collect_strobes = false, s
 				var rn = mat.resource_name
 				if "BodyPaint" in rn:
 					var copy = mat.duplicate() as SpatialMaterial
-					copy.albedo_color = col
-					copy.roughness = 0.22
-					copy.metallic = 0.16
+					copy.albedo_color = col if is_night else col.darkened(0.06)
+					copy.roughness = 0.36
+					copy.metallic = 0.14
+					if is_night:
+						copy.emission_enabled = true
+						copy.emission = col
+						copy.emission_energy = 0.30 if is_hero else 0.18
 					node.set_surface_material(s, copy)
 				elif "Accent" in rn:
 					var acopy = mat.duplicate() as SpatialMaterial
 					if vtype in ["truck", "mini_truck"]:
 						acopy.albedo_color = Color("#1e3a5f")
 					elif vtype == "fire_engine":
-						acopy.albedo_color = Color("#f8fafc")
+						acopy.albedo_color = Color("#cbd5e1")
 					elif vtype in ["auto", "e_rickshaw"]:
-						acopy.albedo_color = Color("#facc15")
+						acopy.albedo_color = Color("#eab308")
 					elif vtype in ["bus", "school_bus"]:
-						acopy.albedo_color = Color("#fef3c7")
+						acopy.albedo_color = Color("#f3e2b8")
 					elif vtype == "ambulance":
-						acopy.albedo_color = Color("#dc2626")
+						acopy.albedo_color = Color("#b91c1c")
 					else:
-						acopy.albedo_color = col.lightened(0.25)
-					acopy.roughness = 0.42
+						acopy.albedo_color = col.lightened(0.16)
+					acopy.roughness = 0.50
 					acopy.metallic = 0.08
+					if is_night:
+						acopy.emission_enabled = true
+						acopy.emission = acopy.albedo_color
+						acopy.emission_energy = 0.12
 					node.set_surface_material(s, acopy)
+				elif "Glass" in rn:
+					var gcopy = mat.duplicate() as SpatialMaterial
+					gcopy.albedo_color = Color("#0b1220")
+					gcopy.roughness = 0.14
+					gcopy.metallic = 0.45
+					node.set_surface_material(s, gcopy)
+				elif "Chrome" in rn:
+					var ccopy = mat.duplicate() as SpatialMaterial
+					ccopy.albedo_color = Color("#cbd5e1")
+					ccopy.roughness = 0.24
+					ccopy.metallic = 0.85
+					node.set_surface_material(s, ccopy)
+				elif "DarkTrim" in rn:
+					var dcopy = mat.duplicate() as SpatialMaterial
+					dcopy.albedo_color = Color("#1e293b")
+					dcopy.roughness = 0.72
+					dcopy.metallic = 0.10
+					node.set_surface_material(s, dcopy)
 				elif "Rubber" in rn or "Tire" in rn:
 					var tcopy = mat.duplicate() as SpatialMaterial
-					tcopy.albedo_color = Color("#141923")
-					tcopy.roughness = 0.94
+					tcopy.albedo_color = Color("#0d111a")
+					tcopy.roughness = 0.96
 					tcopy.metallic = 0.0
 					node.set_surface_material(s, tcopy)
 				elif collect_strobes and ("StrobeRed" in rn or "StrobeBlue" in rn):
@@ -995,7 +1021,7 @@ func _tint_body_recursive(node, col, vtype = "sedan", collect_strobes = false, s
 					node.set_surface_material(s, scopy)
 					strobe_list.append({"mat": scopy, "is_red": "StrobeRed" in rn})
 	for c in node.get_children():
-		_tint_body_recursive(c, col, vtype, collect_strobes, strobe_list)
+		_tint_body_recursive(c, col, vtype, collect_strobes, strobe_list, is_night, is_hero)
 
 func _spawn_vehicles():
 	_clear_children(vehicles_root)
@@ -1026,7 +1052,7 @@ func _spawn_vehicles():
 				elif vtype in ["auto", "e_rickshaw"]: col = Color("#16a34a")
 				elif vtype == "ambulance": col = Color("#f8fafc")
 			var is_emerg = vtype in ["ambulance", "police", "fire_engine"]
-			_tint_body_recursive(inst, col, vtype, is_emerg, strobe_list)
+			_tint_body_recursive(inst, col, vtype, is_emerg, strobe_list, is_night, is_hero)
 			root.add_child(inst)
 
 			if is_emerg and is_night:
