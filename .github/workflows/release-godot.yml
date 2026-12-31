@@ -6,11 +6,11 @@ on:
       release_title:
         description: 'Release Title'
         required: true
-        default: 'Bharat Traffic Escape v8.1.0 — True Zero-Browser In-App Auto-Updater'
+        default: 'Bharat Traffic Escape v8.2.0 — Visual Juice, Lane Guides, Headlights & Slim APK'
       release_notes:
         description: 'What''s New summary'
         required: false
-        default: 'True native in-app OTA updater is now built right into the APK! Download updates directly inside Bharat Traffic Escape with live progress bar, SHA-256 + signing certificate verification, and automatic Android Package Installer launch via FileProvider — ZERO Chrome or GitHub redirects from v8.1.0 onward!'
+        default: 'Big polish & game-feel update! Added glowing 3D slide corridor guide & tactile lift on drag, pulsing Exit Road arrows, cinematic hero car headlight beams + warm Chai Tapri lamp in Monsoon & Night mode, 3D Showroom rarity badges (VIP/EPIC/RARE/COMMON), star target indicator in HUD, centered Figma-style PLAY NOW button, and compressed native libs for a much smaller APK download! Plus live zero-browser in-app auto-install test!'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean
@@ -253,7 +253,15 @@ jobs:
           PYDEX
           echo "PASS: Native zero-browser BteUpdater plugin 100% verified inside APK!"
 
-          # Gate 4: Size bounds (<200 MB)
+          # Gate 4: Size bounds (<200 MB) + inspect top 10 largest APK entries
+          python3 - <<PYTOP
+          import zipfile
+          with zipfile.ZipFile("${APK}", "r") as zf:
+              top = sorted(zf.infolist(), key=lambda i: i.compress_size, reverse=True)[:10]
+              print("=== TOP 10 LARGEST APK ENTRIES (compressed) ===")
+              for it in top:
+                  print(f"  {it.compress_size/1048576:5.2f} MB (raw {it.file_size/1048576:5.2f} MB)  {it.filename}")
+          PYTOP
           SIZE=$(stat -c%s "$APK")
           if [ "$SIZE" -lt 100000 ] || [ "$SIZE" -gt 209715200 ]; then
             echo "::error::APK size out of UpdateManager bounds: $SIZE bytes"

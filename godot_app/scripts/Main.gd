@@ -12,8 +12,8 @@ const PuzzleCoreScript = preload("res://scripts/PuzzleCore.gd")
 const RewardsData = preload("res://scripts/Rewards.gd")
 const SpinWheelScript = preload("res://scripts/SpinWheel.gd")
 
-const APP_VERSION_NAME = "8.1.0"
-const APP_VERSION_CODE = 30
+const APP_VERSION_NAME = "8.2.0"
+const APP_VERSION_CODE = 31
 const UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/Sushant122s/Bharat-Traffic-Game/main/releases/latest.json"
 
 const CELL = 1.28
@@ -133,7 +133,7 @@ const I18N = {
 		"retry": "Dobara Koshish", "next_level": "Agla Level", "replay": "Dobara Khelein", "settings": "SETTINGS",
 		"music": "Sangeet", "sfx": "Sound FX", "on": "CHALU", "off": "BAND", "lang_btn": "Bhasha: Hinglish",
 		"check_update": "Update Check Karein", "checking_update": "Update check ho raha hai...",
-		"up_to_date": "Latest version hai (v8.1.0)!", "update_err": "Update check nahi hua. Internet check karein.",
+		"up_to_date": "Latest version hai (v8.2.0)!", "update_err": "Update check nahi hua. Internet check karein.",
 		"garage_title": "3D SHOWROOM", "equipped": "LAGA HAI", "use": "CHUNEIN", "buy": "KHARIDEIN",
 		"spin_title": "LUCKY WHEEL", "daily_title": "DAILY INAM", "awards_title": "TROPHIES & STATS",
 		"free_spin": "FREE SPIN!", "paid_spin": "SPIN • ₹50", "claim": "LE LO", "claimed": "MIL GAYA",
@@ -198,6 +198,8 @@ var drag_bounds = null
 var drag_start_world = Vector3.ZERO
 var drag_start_grid = Vector2.ZERO
 var drag_axis = "H"
+var drag_guide: MeshInstance = null
+var exit_chevrons = []
 var exit_anim_t = -1.0
 var exit_start_x = 0.0
 var crane_mode = false
@@ -637,6 +639,7 @@ func _apply_environment(env_id):
 	_clear_children(env_root)
 	_clear_children(traffic_root)
 	outer_traffic.clear()
+	exit_chevrons.clear()
 
 	var g_mesh = MeshInstance.new()
 	var gp = PlaneMesh.new()
@@ -709,6 +712,20 @@ func _apply_environment(env_id):
 	ex_top.translation = Vector3(HALF + 4.5, -0.002, exit_z)
 	board_root.add_child(ex_top)
 	_add_box(board_root, Vector3(HALF + 4.5, -0.032, exit_z), Vector3(9.0, 0.056, CELL * 0.96), _make_mat(Color("#1e293b"), 0.8))
+
+	# Pulsing glowing Exit Arrows showing exact escape direction!
+	for ci in range(3):
+		var ch = MeshInstance.new()
+		var cm = CylinderMesh.new()
+		cm.top_radius = 0.02; cm.bottom_radius = 0.24; cm.height = 0.36; cm.radial_segments = 4
+		ch.mesh = cm
+		var ccol = Color("#38bdf8") if pal["night"] else Color("#facc15")
+		ch.material_override = _make_mat(ccol, 0.2, 0.2, ccol, 2.2)
+		ch.rotation_degrees = Vector3(0.0, 45.0, -90.0)
+		ch.scale = Vector3(0.28, 1.0, 1.0)
+		ch.translation = Vector3(HALF + 1.15 + ci * 0.85, 0.035, exit_z)
+		board_root.add_child(ch)
+		exit_chevrons.append({"node": ch, "base_x": HALF + 1.15 + ci * 0.85, "mat": ch.material_override, "idx": ci})
 
 	var cm_a = _make_mat(pal["curb"], 0.45, 0.08)
 	var cm_b = _make_mat(Color("#f8fafc"), 0.45, 0.08)
@@ -896,7 +913,14 @@ func _add_chai_tapri(pos, is_night):
 	csign.translation = pos + Vector3(0, 2.26, 0.32)
 	env_root.add_child(csign)
 	_add_sphere(env_root, pos + Vector3(-0.35, 1.06, 0.10), 0.12, _make_mat(Color("#e2e8f0"), 0.22, 0.88))
-	_add_sphere(env_root, pos + Vector3(0.0, 1.66, 0.16), 0.085, _make_mat(Color("#fef08a"), 0.1, 0.0, Color("#fbbf24"), 2.6 if is_night else 0.8))
+	_add_sphere(env_root, pos + Vector3(0.0, 1.66, 0.16), 0.085, _make_mat(Color("#fef08a"), 0.1, 0.0, Color("#fbbf24"), 2.8 if is_night else 0.8))
+	if is_night:
+		var cl = OmniLight.new()
+		cl.translation = pos + Vector3(0.0, 1.55, 0.45)
+		cl.light_color = Color("#fdba74")
+		cl.light_energy = 2.0
+		cl.omni_range = 4.6
+		env_root.add_child(cl)
 
 func _add_tree(pos):
 	_add_box(env_root, pos + Vector3(0, 0.58, 0), Vector3(0.22, 1.16, 0.22), _make_mat(Color("#6d3f18"), 0.92))
@@ -1049,6 +1073,32 @@ func _spawn_vehicles():
 			ring.scale = Vector3(1.18, 1.0, 0.56)
 			root.add_child(ring)
 
+			# Cinematic warm headlight beam cones in Night & Monsoon modes!
+			if is_night:
+				for hz in [-0.26, 0.26]:
+					var beam = MeshInstance.new()
+					var bm_mesh = CylinderMesh.new()
+					bm_mesh.top_radius = 0.06; bm_mesh.bottom_radius = 0.34; bm_mesh.height = 1.65; bm_mesh.radial_segments = 10
+					beam.mesh = bm_mesh
+					var bmat = SpatialMaterial.new()
+					bmat.albedo_color = Color(1.0, 0.96, 0.78, 0.11)
+					bmat.emission_enabled = true
+					bmat.emission = Color("#fef3c7")
+					bmat.emission_energy = 0.85
+					bmat.flags_transparent = true
+					bmat.flags_unshaded = true
+					bmat.params_blend_mode = SpatialMaterial.BLEND_MODE_ADD
+					beam.material_override = bmat
+					beam.rotation_degrees.z = 90.0
+					beam.translation = Vector3(int(v["len"]) * CELL * 0.46 + 0.82, 0.22, hz)
+					root.add_child(beam)
+				var hlight = OmniLight.new()
+				hlight.translation = Vector3(int(v["len"]) * CELL * 0.48 + 1.15, 0.45, 0.0)
+				hlight.light_color = Color("#fef08a")
+				hlight.light_energy = 1.45
+				hlight.omni_range = 3.8
+				root.add_child(hlight)
+
 		vehicles_root.add_child(root)
 		vehicle_nodes[vid] = {"root": root, "target": root.translation, "data": v, "strobes": strobe_list, "strobe_light": strobe_light}
 
@@ -1124,6 +1174,10 @@ func _process(delta):
 		hero_beacon.rotation.y += delta * 2.4
 	if hint_group:
 		hint_group.translation.y = sin(clock * 6.0) * 0.10
+	for ch in exit_chevrons:
+		var pulse = 0.5 + 0.5 * sin(clock * 5.2 - float(ch["idx"]) * 1.1)
+		ch["mat"].emission_energy = 1.2 + pulse * 2.2
+		ch["node"].translation.x = float(ch["base_x"]) + pulse * 0.16
 
 	if exit_anim_t >= 0.0:
 		exit_anim_t += delta
@@ -1176,10 +1230,14 @@ func _tick_capture():
 			capture_step = 6; capture_wait = 6
 		6:
 			vp_img.save_png(capture_dir + "/shot_07_gameplay.png")
-			_open_settings()
-			capture_step = 7; capture_wait = 4
+			_start_level("monsoon_night", 1)
+			capture_step = 7; capture_wait = 6
 		7:
-			vp_img.save_png(capture_dir + "/shot_08_settings.png")
+			vp_img.save_png(capture_dir + "/shot_08_monsoon.png")
+			_open_settings()
+			capture_step = 8; capture_wait = 4
+		8:
+			vp_img.save_png(capture_dir + "/shot_09_settings.png")
 			capture_active = false
 			get_tree().quit(0)
 
@@ -1237,6 +1295,32 @@ func _begin_drag(screen_pos):
 	drag_axis = str(v["dir"])
 	drag_start_world = hit
 	drag_start_grid = Vector2(float(v["x"]), float(v["y"]))
+	_show_drag_guide(v, drag_bounds)
+
+func _show_drag_guide(v, bounds):
+	_clear_drag_guide()
+	var span_cells = float(bounds["max"] - bounds["min"] + int(v["len"]))
+	var mid = (float(bounds["min"]) + float(bounds["max"]) + float(v["len"])) * 0.5
+	var pos = Vector3(mid * CELL - HALF, 0.016, (float(v["y"]) + 0.5) * CELL - HALF) if drag_axis == "H" else Vector3((float(v["x"]) + 0.5) * CELL - HALF, 0.016, mid * CELL - HALF)
+	drag_guide = MeshInstance.new()
+	var pm = PlaneMesh.new()
+	pm.size = Vector2(span_cells * CELL - 0.14, CELL * 0.80) if drag_axis == "H" else Vector2(CELL * 0.80, span_cells * CELL - 0.14)
+	drag_guide.mesh = pm
+	var gmat = SpatialMaterial.new()
+	gmat.albedo_color = Color(0.22, 0.74, 0.97, 0.28)
+	gmat.emission_enabled = true
+	gmat.emission = Color("#38bdf8")
+	gmat.emission_energy = 1.2
+	gmat.flags_transparent = true
+	gmat.flags_unshaded = true
+	drag_guide.material_override = gmat
+	drag_guide.translation = pos
+	board_root.add_child(drag_guide)
+
+func _clear_drag_guide():
+	if drag_guide:
+		drag_guide.queue_free()
+		drag_guide = null
 
 func _move_drag(screen_pos):
 	if drag_vid == "" or not vehicle_nodes.has(drag_vid): return
@@ -1246,12 +1330,15 @@ func _move_drag(screen_pos):
 	var delta_g = (hit.x - drag_start_world.x) / CELL if drag_axis == "H" else (hit.z - drag_start_world.z) / CELL
 	var base_p = drag_start_grid.x if drag_axis == "H" else drag_start_grid.y
 	var clamped = clamp(base_p + delta_g, float(drag_bounds["min"]), float(drag_bounds["max"]))
-	vehicle_nodes[drag_vid]["root"].translation = _grid_to_world(clamped if drag_axis == "H" else drag_start_grid.x, drag_start_grid.y if drag_axis == "H" else clamped, int(v["len"]), drag_axis)
+	var p = _grid_to_world(clamped if drag_axis == "H" else drag_start_grid.x, drag_start_grid.y if drag_axis == "H" else clamped, int(v["len"]), drag_axis)
+	p.y = 0.055
+	vehicle_nodes[drag_vid]["root"].translation = p
 
 func _end_drag():
 	if drag_vid == "": return
 	var vid = drag_vid
 	drag_vid = ""
+	_clear_drag_guide()
 	var v = core.get_vehicle(vid)
 	if v == null or not vehicle_nodes.has(vid): return
 	var pos = vehicle_nodes[vid]["root"].translation
@@ -1504,7 +1591,19 @@ func _setup_ui():
 	m_bot_card.add_stylebox_override("panel", _style_box(Color(0.03, 0.06, 0.12, 0.92), Color(0.96, 0.72, 0.26, 0.42), 22, 1, 14, 12))
 	var m_bot = VBoxContainer.new()
 	m_bot.add_constant_override("separation", 10)
-	var btn_play = _make_btn(_tr("play_now"), COL_SAFFRON, Color.white, 16, 60, font_head, 16, COL_GOLD_SOFT, 2, "res://ui/icons/ic_play.png")
+	# Dead-centered Figma-style PLAY NOW button!
+	var btn_play = _make_btn("", COL_SAFFRON, Color.white, 16, 60, font_head, 16, COL_GOLD_SOFT, 2)
+	var pb_hb = HBoxContainer.new()
+	pb_hb.anchor_right = 1.0; pb_hb.anchor_bottom = 1.0
+	pb_hb.alignment = BoxContainer.ALIGN_CENTER
+	pb_hb.add_constant_override("separation", 10)
+	pb_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pb_hb.add_child(_make_icon("res://ui/icons/ic_play.png", 26))
+	var pb_lbl = _make_lbl(_tr("play_now"), font_head, Color.white)
+	pb_lbl.name = "PlayLbl"
+	pb_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pb_hb.add_child(pb_lbl)
+	btn_play.add_child(pb_hb)
 	btn_play.connect("pressed", self, "_open_modes")
 	var dock = HBoxContainer.new()
 	dock.add_constant_override("separation", 8)
@@ -1523,7 +1622,7 @@ func _setup_ui():
 	ui_refs["menu_stars"] = m_stars.find_node("Val", true, false)
 	ui_refs["quick_mute"] = b_qmute
 	ui_refs["title_sub"] = lbl_sub
-	ui_refs["play_btn"] = btn_play
+	ui_refs["play_btn"] = pb_lbl
 	ui_refs["rank_lbl"] = rk_lbl
 	ui_refs["rank_bar"] = rk_bar
 	ui_refs["rank_xp"] = rk_xp
@@ -1608,7 +1707,7 @@ func _setup_ui():
 
 	var g_bot_card = PanelContainer.new()
 	g_bot_card.anchor_left = 0.04; g_bot_card.anchor_right = 0.96; g_bot_card.anchor_top = 1.0; g_bot_card.anchor_bottom = 1.0
-	g_bot_card.margin_left = 0; g_bot_card.margin_right = 0; g_bot_card.margin_top = -200; g_bot_card.margin_bottom = -18
+	g_bot_card.margin_left = 0; g_bot_card.margin_right = 0; g_bot_card.margin_top = -222; g_bot_card.margin_bottom = -18
 	g_bot_card.add_stylebox_override("panel", _style_box(Color(0.04, 0.07, 0.14, 0.94), COL_GOLD, 20, 2, 12, 12))
 	var g_vb = VBoxContainer.new()
 	g_vb.add_constant_override("separation", 9)
@@ -1617,10 +1716,14 @@ func _setup_ui():
 	var g_prev = _make_btn("<", COL_CARD_HI, Color.white, 12, 46, font_btn, 10, COL_GOLD, 1)
 	g_prev.rect_min_size = Vector2(44, 46)
 	g_prev.connect("pressed", self, "_garage_step", [-1])
-	var g_info = VBoxContainer.new(); g_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL; g_info.alignment = BoxContainer.ALIGN_CENTER; g_info.rect_clip_content = true
+	var g_info = VBoxContainer.new(); g_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL; g_info.alignment = BoxContainer.ALIGN_CENTER; g_info.rect_clip_content = true; g_info.add_constant_override("separation", 2)
 	var g_name = _make_lbl("Bharat Sedan • Saffron", font_btn, Color.white); g_name.clip_text = true
 	var g_cls = _make_lbl("Hero Sedan  •  1 / 12", font_tiny, COL_GOLD_SOFT)
-	g_info.add_child(g_name); g_info.add_child(g_cls)
+	var g_rar_wrap = CenterContainer.new()
+	var g_rarity = _make_lbl("COMMON", font_tiny, Color.white)
+	g_rarity.add_stylebox_override("normal", _style_box(Color("#334155"), Color("#94a3b8"), 8, 1, 10, 1))
+	g_rar_wrap.add_child(g_rarity)
+	g_info.add_child(g_name); g_info.add_child(g_cls); g_info.add_child(g_rar_wrap)
 	var g_next = _make_btn(">", COL_CARD_HI, Color.white, 12, 46, font_btn, 10, COL_GOLD, 1)
 	g_next.rect_min_size = Vector2(44, 46)
 	g_next.connect("pressed", self, "_garage_step", [1])
@@ -1637,6 +1740,7 @@ func _setup_ui():
 	ui_refs["garage_coins"] = g_coins.find_node("Val", true, false)
 	ui_refs["garage_name"] = g_name
 	ui_refs["garage_cls"] = g_cls
+	ui_refs["garage_rarity"] = g_rarity
 	ui_refs["garage_act"] = g_act
 	ui_refs["garage_back"] = g_done
 
@@ -1907,7 +2011,22 @@ func _refresh_garage_ui():
 	_spawn_garage_preview()
 	var item = RewardsData.GARAGE_CATALOG[garage_idx]
 	ui_refs["garage_name"].text = item["name"]
-	ui_refs["garage_cls"].text = item["class"] + "   •   " + str(garage_idx + 1) + " / " + str(RewardsData.GARAGE_CATALOG.size())
+	ui_refs["garage_cls"].text = item["class"] + "  •  " + str(garage_idx + 1) + " / " + str(RewardsData.GARAGE_CATALOG.size())
+	var cost = int(item["cost"])
+	var rar_lbl = ui_refs.get("garage_rarity") as Label
+	if rar_lbl:
+		if cost >= 320:
+			rar_lbl.text = "VIP SHOWPIECE"
+			rar_lbl.add_stylebox_override("normal", _style_box(Color("#78350f"), COL_GOLD_SOFT, 8, 1, 10, 1))
+		elif cost >= 240:
+			rar_lbl.text = "EPIC"
+			rar_lbl.add_stylebox_override("normal", _style_box(Color("#4c1d95"), Color("#c084fc"), 8, 1, 10, 1))
+		elif cost >= 160:
+			rar_lbl.text = "RARE"
+			rar_lbl.add_stylebox_override("normal", _style_box(Color("#0c4a6e"), COL_CYAN, 8, 1, 10, 1))
+		else:
+			rar_lbl.text = "CLASSIC"
+			rar_lbl.add_stylebox_override("normal", _style_box(Color("#334155"), Color("#cbd5e1"), 8, 1, 10, 1))
 	var unlocked = SaveManager.data.get("unlocked_skins", ["saffron"])
 	var selected = str(SaveManager.data.get("selected_skin", "saffron"))
 	var act = ui_refs["garage_act"] as Button
@@ -2290,9 +2409,11 @@ func _update_hud():
 
 	var hi = panel_hud.find_node("HudInfo", true, false) as Label
 	if hi and core.current_level:
-		var t_str = (" • " + str(int(ceil(core.time_remaining))) + "s") if int(core.active_mode["time_sec"]) > 0 else ""
+		var opt = int(core.current_level.get("optimalMoves", 8))
+		var par3 = opt + 2
+		var t_str = (" • " + str(int(ceil(core.time_remaining))) + "s") if int(core.active_mode["time_sec"]) > 0 else (" • PAR:" + str(par3))
 		var p_str = (" • " + (_tr("gate_open") if core.phatak_open else _tr("gate_shut"))) if core.has_phatak else ""
-		hi.text = "L" + str(core.current_level["id"]) + " • " + str(core.moves) + "/" + str(core.move_limit) + t_str + p_str
+		hi.text = "L" + str(core.current_level["id"]) + " • " + str(core.moves) + "/" + str(core.move_limit) + (p_str if core.has_phatak else t_str)
 		hi.add_color_override("font_color", Color("#fca5a5") if (core.move_limit < 999 and (core.move_limit - core.moves) <= 2) else COL_GOLD_SOFT)
 
 	var bc = ui_refs.get("btn_crane") as Button

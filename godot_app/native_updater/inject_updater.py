@@ -71,6 +71,17 @@ def main():
             if "srcDirs" in line or "sourceSets" in line:
                 print("  BG:", line)
 
+    if "useLegacyPackaging" not in bg:
+        # Compress native .so libs inside APK to cut size roughly in half (~71 MB -> ~34 MB)!
+        bg, pn = re.subn(
+            r"(?m)^android\s*\{",
+            "android {\n    packagingOptions {\n        jniLibs {\n            useLegacyPackaging = true\n        }\n    }",
+            bg,
+            count=1,
+        )
+        if pn:
+            print("Enabled jniLibs.useLegacyPackaging = true in android {} for slim APK!")
+
     with open(bg_path, "w", encoding="utf-8") as f:
         f.write(bg)
 
