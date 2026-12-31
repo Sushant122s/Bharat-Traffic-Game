@@ -116,9 +116,13 @@ def main():
     print("  manifest patched OK (REQUEST_INSTALL_PACKAGES + FileProvider + BteUpdater meta-data)")
 
     # Print sourceSets block so we catch any Godot 3.6 quirk immediately
-    for i, ln in enumerate(bg.splitlines(), 1):
+    bg_lines = bg.splitlines()
+    for i, ln in enumerate(bg_lines, 1):
         if any(k in ln for k in ("java.srcDirs", "compileSdk", "targetSdk", "minSdk", "androidx.core")):
             print(f"  build.gradle:{i}: {ln.strip()}")
+            if "java.srcDirs" in ln:
+                for extra in bg_lines[i:i+5]:
+                    print(f"    {extra.strip()}")
 
 if __name__ == "__main__":
     main()
