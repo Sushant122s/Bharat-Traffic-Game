@@ -6,11 +6,11 @@ on:
       release_title:
         description: 'Release Title'
         required: true
-        default: 'Bharat Traffic Escape v8.0.1 — Real-Phone Crisp DPI & 9:20 Fullscreen Fix'
+        default: 'Bharat Traffic Escape v8.1.0 — True Zero-Browser In-App Auto-Updater'
       release_notes:
         description: 'What''s New summary'
         required: false
-        default: 'Critical real-phone display fix! Fixed Godot 3.6.3 stretch mode (canvas_items -> 2d + expand) so all menus, fonts, icons, mode cards, level tiles, Spin Wheel, Daily Rewards & 3D Showroom render crisp & full-size on 1080x2400 phones! Added dynamic 9:20 camera zoom so Bazaar shops & EXIT never clip, and bottom-anchored dock/HUD cards with zero empty dark void.'
+        default: 'True native in-app OTA updater is now built right into the APK! Download updates directly inside Bharat Traffic Escape with live progress bar, SHA-256 + signing certificate verification, and automatic Android Package Installer launch via FileProvider — ZERO Chrome or GitHub redirects from v8.1.0 onward!'
       mandatory:
         description: 'Mark this update as mandatory?'
         type: boolean
@@ -127,7 +127,7 @@ jobs:
           export/android/debug_keystore = "${DBG_KS}"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
-          export/android/use_custom_build = false
+          export/android/use_custom_build = true
           export/android/force_system_user = false
           EOF
 
@@ -162,6 +162,10 @@ jobs:
           ANDROID_HOME=/tmp/no_sdk ANDROID_SDK_ROOT=/tmp/no_sdk LIBGL_ALWAYS_SOFTWARE=1 \
             xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --script res://scripts/TestCore.gd
 
+      - name: Inject Native BteUpdater Android Plugin (Custom Gradle Build)
+        run: |
+          python3 "$GITHUB_WORKSPACE/godot_app/native_updater/inject_updater.py" "$GITHUB_WORKSPACE/godot_app"
+
       - name: Export, Zipalign & Sign Release APK with Exact Existing Keystore
         env:
           STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
@@ -174,12 +178,12 @@ jobs:
 
           echo "--- CHECK TEMPLATES ---"
           ls -lh ~/.local/share/godot/templates/3.6.3.stable/android_*.apk
-          echo "--- RUNNING GODOT --export (Godot 3.6.3 release export!) ---"
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 180 xvfb-run -a stdbuf -o0 -e0 "$GODOT_BIN" \
+          echo "--- RUNNING GODOT --export (Custom Gradle Build with BteUpdater!) ---"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 600 xvfb-run -a stdbuf -o0 -e0 "$GODOT_BIN" \
             --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --verbose \
             --export "Android" "$GITHUB_WORKSPACE/$SIGNED_APK" > godot_app/build/export.log 2>&1 || echo "EXPORT_RC=$?"
           echo "--- EXPORT LOG TAIL ---"
-          tail -n 100 godot_app/build/export.log || true
+          tail -n 140 godot_app/build/export.log || true
           ls -lh godot_app/build/
           if [ ! -f "$SIGNED_APK" ]; then
             echo "::error::Godot did not produce signed APK!"
@@ -225,7 +229,31 @@ jobs:
             exit 1
           fi
 
-          # Gate 3: Size bounds (<200 MB)
+          # Gate 3: Verify native BteUpdater plugin, REQUEST_INSTALL_PACKAGES & FileProvider are baked into APK!
+          echo "--- VERIFYING NATIVE BteUpdater IN MERGED APK ---"
+          PERMS=$("$BUILD_TOOLS_DIR/aapt2" dump permissions "$APK")
+          echo "$PERMS"
+          echo "$PERMS" | grep -q "REQUEST_INSTALL_PACKAGES" || { echo "::error::Missing REQUEST_INSTALL_PACKAGES permission!"; exit 1; }
+          TREE=$("$BUILD_TOOLS_DIR/aapt2" dump xmltree "$APK" --file AndroidManifest.xml)
+          echo "$TREE" | grep -q "org.godotengine.plugin.v1.BteUpdater" || { echo "::error::Missing BteUpdater meta-data in AndroidManifest.xml!"; exit 1; }
+          echo "$TREE" | grep -q "btefileprovider" || { echo "::error::Missing FileProvider in AndroidManifest.xml!"; exit 1; }
+          python3 - <<PYDEX
+          import zipfile
+          needle = b"Lcom/bharattrafficescape/game/BteUpdater;"
+          found = False
+          with zipfile.ZipFile("${APK}", "r") as zf:
+              for n in zf.namelist():
+                  if n.startswith("classes") and n.endswith(".dex"):
+                      if needle in zf.read(n):
+                          print("PASS: Found BteUpdater class in", n)
+                          found = True
+                          break
+          if not found:
+              raise SystemExit("::error::BteUpdater class missing from compiled APK DEX!")
+          PYDEX
+          echo "PASS: Native zero-browser BteUpdater plugin 100% verified inside APK!"
+
+          # Gate 4: Size bounds (<200 MB)
           SIZE=$(stat -c%s "$APK")
           if [ "$SIZE" -lt 100000 ] || [ "$SIZE" -gt 209715200 ]; then
             echo "::error::APK size out of UpdateManager bounds: $SIZE bytes"
@@ -278,6 +306,7 @@ jobs:
         if: always()
         run: |
           rm -f "$RUNNER_TEMP/upload-keystore.jks" "$RUNNER_TEMP/debug.keystore"
+          rm -rf godot_app/android/build
           git checkout -- godot_app/export_presets.cfg || true
 
       - name: Upload Godot Release Artifacts (Dry-Run & Publish)

@@ -12,8 +12,8 @@ const PuzzleCoreScript = preload("res://scripts/PuzzleCore.gd")
 const RewardsData = preload("res://scripts/Rewards.gd")
 const SpinWheelScript = preload("res://scripts/SpinWheel.gd")
 
-const APP_VERSION_NAME = "8.0.1"
-const APP_VERSION_CODE = 29
+const APP_VERSION_NAME = "8.1.0"
+const APP_VERSION_CODE = 30
 const UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/Sushant122s/Bharat-Traffic-Game/main/releases/latest.json"
 
 const CELL = 1.28
@@ -133,7 +133,7 @@ const I18N = {
 		"retry": "Dobara Koshish", "next_level": "Agla Level", "replay": "Dobara Khelein", "settings": "SETTINGS",
 		"music": "Sangeet", "sfx": "Sound FX", "on": "CHALU", "off": "BAND", "lang_btn": "Bhasha: Hinglish",
 		"check_update": "Update Check Karein", "checking_update": "Update check ho raha hai...",
-		"up_to_date": "Latest version hai (v8.0.0)!", "update_err": "Update check nahi hua. Internet check karein.",
+		"up_to_date": "Latest version hai (v8.1.0)!", "update_err": "Update check nahi hua. Internet check karein.",
 		"garage_title": "3D SHOWROOM", "equipped": "LAGA HAI", "use": "CHUNEIN", "buy": "KHARIDEIN",
 		"spin_title": "LUCKY WHEEL", "daily_title": "DAILY INAM", "awards_title": "TROPHIES & STATS",
 		"free_spin": "FREE SPIN!", "paid_spin": "SPIN • ₹50", "claim": "LE LO", "claimed": "MIL GAYA",
@@ -208,6 +208,8 @@ var update_http: HTTPRequest
 var download_http: HTTPRequest
 var update_manifest = null
 var downloading_update = false
+var update_apk_verified = false
+var bte_updater = null
 
 # UI references
 var ui_layer: CanvasLayer
@@ -251,10 +253,20 @@ func _ready():
 	update_http.connect("request_completed", self, "_on_update_manifest_response")
 
 	download_http = HTTPRequest.new()
-	download_http.timeout = 120
+	download_http.timeout = 180
+	download_http.max_redirects = 8
 	download_http.download_file = "user://bte-update.apk"
 	add_child(download_http)
 	download_http.connect("request_completed", self, "_on_update_download_done")
+
+	if Engine.has_singleton("BteUpdater"):
+		bte_updater = Engine.get_singleton("BteUpdater")
+		if bte_updater.has_signal("status_changed"):
+			bte_updater.connect("status_changed", self, "_on_updater_status")
+		if bte_updater.has_signal("permission_required"):
+			bte_updater.connect("permission_required", self, "_on_updater_permission")
+		if bte_updater.has_signal("install_error"):
+			bte_updater.connect("install_error", self, "_on_updater_error")
 
 	_load_stage_visuals("classic", 1, true)
 	_apply_language()
@@ -2325,21 +2337,27 @@ func _on_update_manifest_response(result, response_code, _headers, body):
 	var apk_url = str(m.get("apkUrl", ""))
 	if remote_code > APP_VERSION_CODE and _is_allowed_apk_url(apk_url):
 		update_manifest = m
+		update_apk_verified = false
 		var mb = float(m.get("apkSize", 0)) / 1048576.0
 		ui_refs["upd_title"].text = str(m.get("title", "v" + str(m.get("versionName", ""))))
 		ui_refs["upd_notes"].text = str(m.get("releaseNotes", "")) + ("\nSize: %.1f MB" % mb)
 		ui_refs["upd_bar"].value = 0.0
-		ui_refs["upd_status"].text = "Ready to download & verify SHA-256 in-app"
+		ui_refs["upd_status"].text = "Ready to download & auto-install in-app"
 		ui_refs["upd_btn"].disabled = false
-		ui_refs["upd_btn"].text = "Download In-App (%.1f MB)" % mb
+		ui_refs["upd_btn"].text = "Download & Install (%.1f MB)" % mb
 		_show_screen("update")
 	else:
 		_show_toast(_tr("up_to_date"))
 
 func _start_inapp_download():
 	if not update_manifest or downloading_update: return
+	if update_apk_verified and File.new().file_exists("user://bte-update.apk"):
+		_launch_native_installer()
+		return
 	downloading_update = true
+	update_apk_verified = false
 	ui_refs["upd_btn"].disabled = true
+	ui_refs["upd_bar"].value = 0.0
 	ui_refs["upd_status"].text = "Starting secure HTTPS download..."
 	if download_http.request(str(update_manifest["apkUrl"]), ["User-Agent: BharatTrafficEscape/" + APP_VERSION_NAME], true) != OK:
 		downloading_update = false
@@ -2357,15 +2375,37 @@ func _on_update_download_done(result, response_code, _headers, _body):
 	var expect_sha = str(update_manifest.get("sha256", "")).to_lower()
 	if expect_sha != "" and actual_sha != expect_sha:
 		Directory.new().remove("user://bte-update.apk")
+		update_apk_verified = false
 		ui_refs["upd_status"].text = "SHA-256 mismatch! File deleted safely."
 		return
+	update_apk_verified = true
 	ui_refs["upd_bar"].value = 100.0
-	if Engine.has_singleton("BteUpdater"):
-		ui_refs["upd_status"].text = "SHA-256 Verified! Launching installer..."
-		Engine.get_singleton("BteUpdater").installApk(ProjectSettings.globalize_path("user://bte-update.apk"))
+	ui_refs["upd_btn"].text = "Install Verified Update"
+	_launch_native_installer()
+
+func _launch_native_installer():
+	if bte_updater != null:
+		ui_refs["upd_status"].text = "SHA-256 Verified! Opening Android installer..."
+		bte_updater.installApk(ProjectSettings.globalize_path("user://bte-update.apk"))
 	else:
-		ui_refs["upd_status"].text = "SHA-256 Verified! Tap to install update."
-		OS.shell_open(str(update_manifest["apkUrl"]))
+		ui_refs["upd_status"].text = "Verified! Native Android installer unavailable on this device."
+
+func _on_updater_status(msg):
+	if ui_refs.get("upd_status"):
+		ui_refs["upd_status"].text = str(msg)
+
+func _on_updater_permission(msg):
+	if ui_refs.get("upd_status"):
+		ui_refs["upd_status"].text = str(msg)
+	if ui_refs.get("upd_btn"):
+		ui_refs["upd_btn"].disabled = false
+		ui_refs["upd_btn"].text = "Install Verified Update"
+
+func _on_updater_error(msg):
+	if ui_refs.get("upd_status"):
+		ui_refs["upd_status"].text = str(msg)
+	if ui_refs.get("upd_btn"):
+		ui_refs["upd_btn"].disabled = false
 
 func _close_update_modal():
 	if downloading_update and download_http:
