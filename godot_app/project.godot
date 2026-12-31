@@ -13,9 +13,15 @@ _global_script_classes=[ {
 "class": "PuzzleCore",
 "language": "GDScript",
 "path": "res://scripts/PuzzleCore.gd"
+}, {
+"base": "Reference",
+"class": "RewardsData",
+"language": "GDScript",
+"path": "res://scripts/Rewards.gd"
 } ]
 _global_script_class_icons={
-"PuzzleCore": ""
+"PuzzleCore": "",
+"RewardsData": ""
 }
 
 [application]
@@ -33,12 +39,12 @@ AudioManager="*res://scripts/AudioManager.gd"
 
 [display]
 
-window/size/width=720
-window/size/height=1280
+window/size/width=405
+window/size/height=720
 window/size/test_width=405
 window/size/test_height=720
 window/handheld/orientation="portrait"
-window/stretch/mode="canvas_items"
+window/stretch/mode="2d"
 window/stretch/aspect="expand"
 
 [input_devices]

@@ -12,8 +12,8 @@ const PuzzleCoreScript = preload("res://scripts/PuzzleCore.gd")
 const RewardsData = preload("res://scripts/Rewards.gd")
 const SpinWheelScript = preload("res://scripts/SpinWheel.gd")
 
-const APP_VERSION_NAME = "8.0.0"
-const APP_VERSION_CODE = 28
+const APP_VERSION_NAME = "8.0.1"
+const APP_VERSION_CODE = 29
 const UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/Sushant122s/Bharat-Traffic-Game/main/releases/latest.json"
 
 const CELL = 1.28
@@ -552,15 +552,18 @@ func _spawn_garage_preview():
 		garage_model_holder.add_child(inst)
 
 func _position_camera(is_menu):
+	var vp = get_viewport().get_visible_rect().size
+	var aspect = vp.x / max(1.0, vp.y)
+	var zoom = clamp(0.5625 / max(0.32, aspect), 1.0, 1.48)
 	if screen_name == "garage":
-		cam.look_at_from_position(GARAGE_ORIGIN + Vector3(0.0, 3.35, 8.8), GARAGE_ORIGIN + Vector3(0.0, 0.05, 0.0), Vector3.UP)
+		cam.look_at_from_position(GARAGE_ORIGIN + Vector3(0.0, 3.35 * zoom, 8.8 * zoom), GARAGE_ORIGIN + Vector3(0.0, 0.05, 0.0), Vector3.UP)
 		return
 	var shake_x = sin(clock * 65.0) * bump_shake * 0.12 if bump_shake > 0.001 else 0.0
 	if is_menu:
 		var ang = sin(clock * 0.22) * 0.14
-		cam.look_at_from_position(Vector3(-1.3 + sin(ang) * 0.8, 10.6, 18.8 + cos(ang) * 0.4), Vector3(0.18, 0.2, -0.5), Vector3.UP)
+		cam.look_at_from_position(Vector3(0.0 + sin(ang) * 0.55, 10.6 * zoom, 18.8 * zoom + cos(ang) * 0.35), Vector3(0.22, 0.2, -0.5), Vector3.UP)
 	else:
-		cam.look_at_from_position(Vector3(0.28 + shake_x, 19.6, 15.2), Vector3(0.28, -0.1, -0.15), Vector3.UP)
+		cam.look_at_from_position(Vector3(0.28 + shake_x, 19.6 * zoom, 15.2 * zoom), Vector3(0.28, -0.1, -0.15), Vector3.UP)
 
 func _grid_to_world(gx, gy, vlen, dir):
 	var sx = float(vlen) if dir == "H" else 1.0
@@ -1386,14 +1389,19 @@ func _make_dock_btn(icon_path, label_txt, cb_method):
 	b.add_child(dot)
 	return b
 
-func _make_modal_panel(title, a_top = 0.12, a_bot = 0.88):
+func _make_modal_panel(title, a_top = 0.12, a_bot = 0.88, fill_height = false):
 	var back = ColorRect.new()
 	back.color = Color(0.02, 0.04, 0.09, 0.84)
 	back.anchor_right = 1.0; back.anchor_bottom = 1.0
 	var card = PanelContainer.new()
 	card.name = "Card"
-	card.anchor_left = 0.04; card.anchor_right = 0.96; card.anchor_top = a_top; card.anchor_bottom = a_bot
-	card.margin_left = 0; card.margin_right = 0; card.margin_top = 0; card.margin_bottom = 0
+	if fill_height:
+		card.anchor_left = 0.04; card.anchor_right = 0.96; card.anchor_top = a_top; card.anchor_bottom = a_bot
+		card.margin_left = 0; card.margin_right = 0; card.margin_top = 0; card.margin_bottom = 0
+	else:
+		card.anchor_left = 0.04; card.anchor_right = 0.96; card.anchor_top = 0.5; card.anchor_bottom = 0.5
+		card.margin_left = 0; card.margin_right = 0; card.margin_top = 0; card.margin_bottom = 0
+		card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	card.add_stylebox_override("panel", _style_box(COL_CARD, COL_GOLD, 22, 2, 14, 16))
 	var vb = VBoxContainer.new()
 	vb.name = "VBox"
@@ -1477,10 +1485,11 @@ func _setup_ui():
 	title_box.add_child(rk_wrap)
 	panel_menu.add_child(title_box)
 
-	# Luxury bottom dock card: PLAY NOW + 4-Icon Quick Action Hub (Spin, Daily, Garage, Awards)
+	# Luxury bottom dock card: tight bottom-anchored so ZERO empty void on tall 9:20 phones!
 	var m_bot_card = PanelContainer.new()
-	m_bot_card.anchor_left = 0.04; m_bot_card.anchor_right = 0.96; m_bot_card.anchor_top = 0.690; m_bot_card.anchor_bottom = 0.972
-	m_bot_card.add_stylebox_override("panel", _style_box(Color(0.03, 0.06, 0.12, 0.90), Color(0.96, 0.72, 0.26, 0.38), 22, 1, 14, 12))
+	m_bot_card.anchor_left = 0.04; m_bot_card.anchor_right = 0.96; m_bot_card.anchor_top = 1.0; m_bot_card.anchor_bottom = 1.0
+	m_bot_card.margin_left = 0; m_bot_card.margin_right = 0; m_bot_card.margin_top = -222; m_bot_card.margin_bottom = -18
+	m_bot_card.add_stylebox_override("panel", _style_box(Color(0.03, 0.06, 0.12, 0.92), Color(0.96, 0.72, 0.26, 0.42), 22, 1, 14, 12))
 	var m_bot = VBoxContainer.new()
 	m_bot.add_constant_override("separation", 10)
 	var btn_play = _make_btn(_tr("play_now"), COL_SAFFRON, Color.white, 16, 60, font_head, 16, COL_GOLD_SOFT, 2, "res://ui/icons/ic_play.png")
@@ -1586,8 +1595,8 @@ func _setup_ui():
 	panel_garage.add_child(g_top)
 
 	var g_bot_card = PanelContainer.new()
-	g_bot_card.anchor_left = 0.04; g_bot_card.anchor_right = 0.96; g_bot_card.anchor_top = 0.695; g_bot_card.anchor_bottom = 0.970
-	g_bot_card.margin_left = 0; g_bot_card.margin_right = 0; g_bot_card.margin_top = 0; g_bot_card.margin_bottom = 0
+	g_bot_card.anchor_left = 0.04; g_bot_card.anchor_right = 0.96; g_bot_card.anchor_top = 1.0; g_bot_card.anchor_bottom = 1.0
+	g_bot_card.margin_left = 0; g_bot_card.margin_right = 0; g_bot_card.margin_top = -200; g_bot_card.margin_bottom = -18
 	g_bot_card.add_stylebox_override("panel", _style_box(Color(0.04, 0.07, 0.14, 0.94), COL_GOLD, 20, 2, 12, 12))
 	var g_vb = VBoxContainer.new()
 	g_vb.add_constant_override("separation", 9)
@@ -1664,7 +1673,7 @@ func _setup_ui():
 	ui_refs["daily_close"] = dl_close
 
 	# ---------------- 7. ACHIEVEMENTS & STATS MODAL ----------------
-	panel_awards = _make_modal_panel(_tr("awards_title"), 0.06, 0.94)
+	panel_awards = _make_modal_panel(_tr("awards_title"), 0.06, 0.94, true)
 	var aw_v = panel_awards.get_node("Card/VBox")
 	var aw_stats = _make_lbl("Wins: 0 • Stars: 0 • Moves: 0 • Spins: 0", font_tiny, COL_GOLD_SOFT)
 	aw_stats.autowrap = true
@@ -1698,7 +1707,8 @@ func _setup_ui():
 	panel_hud.add_child(h_top)
 
 	var h_pow = HBoxContainer.new()
-	h_pow.anchor_left = 0.04; h_pow.anchor_right = 0.96; h_pow.anchor_top = 0.816; h_pow.anchor_bottom = 0.878
+	h_pow.anchor_left = 0.04; h_pow.anchor_right = 0.96; h_pow.anchor_top = 1.0; h_pow.anchor_bottom = 1.0
+	h_pow.margin_left = 0; h_pow.margin_right = 0; h_pow.margin_top = -132; h_pow.margin_bottom = -84
 	h_pow.alignment = BoxContainer.ALIGN_CENTER; h_pow.add_constant_override("separation", 10)
 	var b_crane = _make_btn("Crane (2)", Color(0.06, 0.10, 0.18, 0.94), COL_GOLD_SOFT, 14, 46, font_btn_sm, 12, Color(0.96, 0.72, 0.26, 0.55), 1, "res://ui/icons/ic_crane.png")
 	b_crane.rect_min_size = Vector2(158, 46); b_crane.connect("pressed", self, "_on_crane_toggle")
@@ -1711,7 +1721,8 @@ func _setup_ui():
 	ui_refs["hud_coins"] = h_coins.find_node("Val", true, false)
 
 	var h_bot = HBoxContainer.new()
-	h_bot.anchor_left = 0.025; h_bot.anchor_right = 0.975; h_bot.anchor_top = 0.892; h_bot.anchor_bottom = 0.972
+	h_bot.anchor_left = 0.025; h_bot.anchor_right = 0.975; h_bot.anchor_top = 1.0; h_bot.anchor_bottom = 1.0
+	h_bot.margin_left = 0; h_bot.margin_right = 0; h_bot.margin_top = -76; h_bot.margin_bottom = -18
 	h_bot.add_constant_override("separation", 5)
 	var b_undo = _make_btn(_tr("undo"), COL_CARD_HI, Color.white, 13, 56, font_tiny, 4, Color(1, 1, 1, 0.16), 1, "res://ui/icons/ic_undo.png"); b_undo.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b_undo.connect("pressed", self, "_on_undo")
 	var b_reset = _make_btn(_tr("reset"), COL_CARD_HI, Color.white, 13, 56, font_tiny, 4, Color(1, 1, 1, 0.16), 1, "res://ui/icons/ic_reset.png"); b_reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b_reset.connect("pressed", self, "_on_reset")
@@ -1791,7 +1802,8 @@ func _setup_ui():
 
 	toast_lbl = _make_lbl("", font_btn_sm, COL_GOLD_SOFT)
 	toast_lbl.visible = false
-	toast_lbl.anchor_left = 0.06; toast_lbl.anchor_right = 0.94; toast_lbl.anchor_top = 0.742; toast_lbl.margin_bottom = 48
+	toast_lbl.anchor_left = 0.06; toast_lbl.anchor_right = 0.94; toast_lbl.anchor_top = 1.0; toast_lbl.anchor_bottom = 1.0
+	toast_lbl.margin_left = 0; toast_lbl.margin_right = 0; toast_lbl.margin_top = -194; toast_lbl.margin_bottom = -146
 	toast_lbl.add_stylebox_override("normal", _style_box(Color(0.04, 0.07, 0.14, 0.96), COL_GOLD, 14, 1, 14, 8))
 	ui_layer.add_child(toast_lbl)
 
@@ -2079,7 +2091,7 @@ func _open_levels(mode_id):
 		var done = comp.has(str(i)); var locked = i > unl
 		var col = COL_GREEN_BG if done else (COL_SAFFRON if i == unl else Color("#111a2b"))
 		var bc = COL_GREEN if done else (COL_GOLD_SOFT if i == unl else Color(1, 1, 1, 0.08))
-		var b = _make_btn(str(i) + (" ★" if done else ""), col, Color.white if not locked else Color(1, 1, 1, 0.42), 12, 54, font_btn_sm, 4, bc, 2 if i == unl else 1)
+		var b = _make_btn(str(i) + (" ★" if done else ""), col, Color.white if not locked else Color(1, 1, 1, 0.42), 13, 62, font_btn, 4, bc, 2 if i == unl else 1)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.disabled = locked
 		b.connect("pressed", self, "_start_level", [mode_id, i])
 		grid.add_child(b)
