@@ -1,9 +1,9 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 32,
-  "versionName": "8.2.1",
-  "title": "Bharat Traffic Escape v8.2.1 \u2014 Crisp Vehicle Contrast & Night Pop",
-  "releaseNotes": "Rebalanced vehicle contrast across all 150 levels, all 5 modes & 3D Showroom! Eliminated blown-out white roofs in Day mode, deep tinted windshields, crisp chrome trim & matte tires, and added subtle night rim glow so the saffron hero car and every bus/truck/tractor stay vibrant on dark Monsoon & Night roads!",
+  "versionCode": 33,
+  "versionName": "8.3.0",
+  "title": "Bharat Traffic Escape v8.3.0 \u2014 AAA Main Menu Redesign & 3D Emblem",
+  "releaseNotes": "Complete Main Menu overhaul! Replaced the flat dashboard with a movie-poster AAA home screen: custom 3D metallic BHARAT wordmark emblem with tricolour highway stripe, glossy 3D extruded PLAY button, floating colored-rim glass icon medallions (Spin/Daily/Garage/Awards), royal-indigo atmospheric sky fades, and a heroic close-up 3/4 street camera!",
   "newFeatures": [
     "Live 3D Showroom Garage turntable with 12 vehicles & paints across 7 Blender 5.3 models",
     "8-slice custom-drawn rotating Lucky Spin Wheel (1 free spin daily)",
@@ -13,10 +13,10 @@
     "In-app Update Modal with live HTTPS download progress bar & SHA-256 verifier"
   ],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v8.2.1/bharat-traffic-escape-v8.2.1.apk",
-  "apkSize": 32507429,
-  "sha256": "86314986c369fa7f738a8948a34cca22c26c832e278fff1571075730d8911645",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v8.3.0/bharat-traffic-escape-v8.3.0.apk",
+  "apkSize": 32630963,
+  "sha256": "0bb9369ea36fa37089a419e093597e92ba9831abddaf37b4ea5bb1be8bc74f1a",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-31T06:46:51Z"
+  "publishedAt": "2026-12-31T07:12:32Z"
 }
