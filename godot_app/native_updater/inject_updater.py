@@ -31,6 +31,10 @@ def main():
     with open(ver_file, "w", encoding="utf-8") as f:
         f.write("3.6.3.stable\n")
 
+    # CRITICAL: .gdignore stops Godot 3.6 editor from creating .png.import inside res/drawable-*/!
+    with open(os.path.join(BUILD_DIR, ".gdignore"), "w", encoding="utf-8") as f:
+        f.write("")
+
     # 2. Copy BteUpdater.java into src/com/bharattrafficescape/game/ (verify sourceSets in build.gradle)
     java_dst_dir = os.path.join(BUILD_DIR, "src", "com", "bharattrafficescape", "game")
     os.makedirs(java_dst_dir, exist_ok=True)
