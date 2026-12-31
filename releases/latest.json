@@ -1,9 +1,9 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 30,
-  "versionName": "8.1.0",
-  "title": "Bharat Traffic Escape v8.1.0 \u2014 True Zero-Browser In-App Auto-Updater",
-  "releaseNotes": "True native in-app OTA updater is now built right into the APK! Download updates directly inside Bharat Traffic Escape with live progress bar, SHA-256 + signing certificate verification, and automatic Android Package Installer launch via FileProvider \u2014 ZERO Chrome or GitHub redirects from v8.1.0 onward!",
+  "versionCode": 31,
+  "versionName": "8.2.0",
+  "title": "Bharat Traffic Escape v8.2.0 \u2014 Visual Juice, Lane Guides, Headlights & Slim APK",
+  "releaseNotes": "Big polish & game-feel update! Added glowing 3D slide corridor guide & tactile lift on drag, pulsing Exit Road arrows, cinematic hero car headlight beams + warm Chai Tapri lamp in Monsoon & Night mode, 3D Showroom rarity badges (VIP/EPIC/RARE/COMMON), star target indicator in HUD, centered Figma-style PLAY NOW button, and compressed native libs for a much smaller APK download! Plus live zero-browser in-app auto-install test!",
   "newFeatures": [
     "Live 3D Showroom Garage turntable with 12 vehicles & paints across 7 Blender 5.3 models",
     "8-slice custom-drawn rotating Lucky Spin Wheel (1 free spin daily)",
@@ -13,10 +13,10 @@
     "In-app Update Modal with live HTTPS download progress bar & SHA-256 verifier"
   ],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v8.1.0/bharat-traffic-escape-v8.1.0.apk",
-  "apkSize": 74130781,
-  "sha256": "506b90ac46930288351fad81b04e95da0b7a4988c650ee472be9458825f618c1",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v8.2.0/bharat-traffic-escape-v8.2.0.apk",
+  "apkSize": 32507137,
+  "sha256": "00d1808219dbdef7ed0deaf301430f46585d389718790de6a10f382a5a884302",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-31T06:00:52Z"
+  "publishedAt": "2026-12-31T06:32:27Z"
 }
