@@ -1,9 +1,9 @@
 {
   "packageName": "com.bharattrafficescape.game",
-  "versionCode": 28,
-  "versionName": "8.0.0",
-  "title": "Bharat Traffic Escape v8.0.0 \u2014 3D Showroom, Spin Wheel & Complete AAA Redesign",
-  "releaseNotes": "Massive v8.0.0 showcase upgrade! Added live 3D Showroom Garage turntable (12 vehicles & paints across all 7 Blender models), 8-slice rotating Lucky Spin Wheel, 7-Day Daily Rewards streak, 8 Achievements with live progress bars & coin rewards, live XP Rank progression bar, 25 crisp supersampled icons across every screen, Quick-Action Dock with red notification dots, 1-tap mute & fixed non-looping audio, and in-app Update Modal with live download progress bar & SHA-256 verification.",
+  "versionCode": 29,
+  "versionName": "8.0.1",
+  "title": "Bharat Traffic Escape v8.0.1 \u2014 Real-Phone Crisp DPI & 9:20 Fullscreen Fix",
+  "releaseNotes": "Critical real-phone display fix! Fixed Godot 3.6.3 stretch mode (canvas_items -> 2d + expand) so all menus, fonts, icons, mode cards, level tiles, Spin Wheel, Daily Rewards & 3D Showroom render crisp & full-size on 1080x2400 phones! Added dynamic 9:20 camera zoom so Bazaar shops & EXIT never clip, and bottom-anchored dock/HUD cards with zero empty dark void.",
   "newFeatures": [
     "Live 3D Showroom Garage turntable with 12 vehicles & paints across 7 Blender 5.3 models",
     "8-slice custom-drawn rotating Lucky Spin Wheel (1 free spin daily)",
@@ -13,10 +13,10 @@
     "In-app Update Modal with live HTTPS download progress bar & SHA-256 verifier"
   ],
   "bugFixes": [],
-  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v8.0.0/bharat-traffic-escape-v8.0.0.apk",
-  "apkSize": 32722916,
-  "sha256": "102ba7264de6ed3145d251b7215de399e1f2f280d735247d272d00e9d91cf7e2",
+  "apkUrl": "https://github.com/Sushant122s/Bharat-Traffic-Game/releases/download/v8.0.1/bharat-traffic-escape-v8.0.1.apk",
+  "apkSize": 32706532,
+  "sha256": "fed77746cb9c7551e1ed8af23b638759310946c243c40a2179cc1006cd932b1c",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "publishedAt": "2026-12-31T04:48:06Z"
+  "publishedAt": "2026-12-31T05:34:33Z"
 }
