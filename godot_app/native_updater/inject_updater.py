@@ -47,16 +47,16 @@ def main():
         bg = f.read()
 
     if "androidx.core:core:" not in bg:
-        # Insert inside dependencies { ... }
+        # Insert ONLY inside top-level app dependencies { ... } (NOT buildscript { dependencies { ... } }!)
         bg, n = re.subn(
-            r"(dependencies\s*\{)",
-            r"\1\n    implementation 'androidx.core:core:1.12.0'\n    implementation 'androidx.annotation:annotation:1.7.1'",
+            r"(?m)^dependencies\s*\{",
+            "dependencies {\n    implementation 'androidx.core:core:1.12.0'\n    implementation 'androidx.annotation:annotation:1.7.1'",
             bg,
             count=1,
         )
         if n == 0:
-            raise SystemExit("Could not find dependencies { block in build.gradle")
-        print("Added androidx.core:core:1.12.0 & annotation:1.7.1 to build.gradle")
+            raise SystemExit("Could not find top-level dependencies { block in build.gradle")
+        print("Added androidx.core:core:1.12.0 & annotation:1.7.1 to top-level dependencies {}")
 
     if "main.java.srcDirs" in bg:
         print("Confirmed main.java.srcDirs present in build.gradle")
