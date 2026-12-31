@@ -154,6 +154,10 @@ jobs:
           GODOT_BIN="${RUNNER_TEMP}/godot/godot"
           ANDROID_HOME=/tmp/no_sdk ANDROID_SDK_ROOT=/tmp/no_sdk LIBGL_ALWAYS_SOFTWARE=1 \
             xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --editor --quit
+          # Force loop=false on ALL one-shot SFX .ogg imports (Godot 3.6 defaults OGG to loop=true!)
+          sed -i 's/loop=true/loop=false/g' godot_app/audio/sfx_*.ogg.import
+          ANDROID_HOME=/tmp/no_sdk ANDROID_SDK_ROOT=/tmp/no_sdk LIBGL_ALWAYS_SOFTWARE=1 \
+            xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --editor --quit
           echo "IMPORT_COUNT=$(ls -1 godot_app/.import | wc -l)"
           ANDROID_HOME=/tmp/no_sdk ANDROID_SDK_ROOT=/tmp/no_sdk LIBGL_ALWAYS_SOFTWARE=1 \
             xvfb-run -a "$GODOT_BIN" --path "$GITHUB_WORKSPACE/godot_app" --audio-driver Dummy --script res://scripts/TestCore.gd
